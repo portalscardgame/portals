@@ -1539,7 +1539,7 @@ html.movil{--mf:11px;--cw:min(21.5vh,calc((100vw - 23vh)/9.2));-webkit-text-size
 <div id="campaign" class="screen hidden center"></div>
 <div id="pickdeck" class="screen hidden center">
   <h2>Elige tu mazo</h2>
-  <p class="mutetxt tip" id="pd-tip">La computadora usará otro de los mazos armados. Cada mazo trae hasta 3 Campos de Batalla; antes de cada juego eliges uno.</p>
+  <p class="mutetxt tip" id="pd-tip">La computadora usará otro mazo: uno de los armados o uno de los que solo juega ella. Cada mazo trae hasta 3 Campos de Batalla; antes de cada juego eliges uno.</p>
   <div class="dcar"><button class="secondary carbtn" id="car-prev" title="Anterior (←)">◀</button><div class="carview" id="carview"><div class="cartrack" id="decktiles"></div></div><button class="secondary carbtn" id="car-next" title="Siguiente (→)">▶</button></div>
   <div class="carbar"><span class="mutetxt" id="car-info"></span><button id="car-pick">⚔ Jugar con este mazo</button></div>
   <p class="mutetxt tip" data-m="Usa las flechas ◀ ▶ o desliza el mazo hacia los lados para cambiarlo. Tócalo para elegirlo.">Usa las flechas ◀ ▶ (o las del teclado) para cambiar de mazo. Clic en el mazo o Enter para elegirlo.</p>
@@ -3902,6 +3902,12 @@ const AI = {
           const diff = ctx.atk.total - ctx.def.total;
           if ((mine === 'atk' && diff === 0) || (mine === 'def' && diff === 1)) return v;
         }
+        // Trébol de 7 hojas y Mercenario pirata: solo si cambian el resultado (o si el golpe va directo al mazo)
+        const falta = !ctx.def ? 0 : mine === 'atk' ? 1 - (ctx.atk.total - ctx.def.total) : ctx.atk.total - ctx.def.total;
+        for (const o of opts) {
+          if (o.label.startsWith('Trébol de 7 hojas') && (ctx.def ? falta >= 1 && falta <= 7 : mine === 'atk')) return o.value;
+          if (o.label.startsWith('Mercenario pirata') && ctx.def && falta === 1 && o.label.endsWith(mine === 'atk' ? '+1 al dado de ataque' : '+1 al dado de defensa')) return o.value;
+        }
         for (const o of opts) {
           const l = o.label.toLowerCase();
           if (l.includes('texto sagrado')) return o.value;
@@ -3955,6 +3961,8 @@ const AI = {
       case 'la marca de la bestia': return p.warriors.some(w => !g.immune(w) && !w.marked && AI.power(g, w) <= 3) ? 3 : -1;
       case 'agua bendita': return o.pacts.some(x => !g.immune(x)) && p.warriors.some(w => AI.power(g, w) <= 2) ? 4 : -1;
       case 'el ultimo llamado de la muerte': return p.discard.filter(c => c.d.type === 'guerrero' && (c.d.kw.includes('sacrificio'))).length >= 1 ? 3 : 1;
+      case 'vela negra': return 2.5;
+      case 'el cantar del sol negro': return p.deck.some(c => c.d.type === 'pacto') ? 0.6 : -1; // al final: termina las acciones
       case 'maquina genesis': return g.maxWarriors(p) - g.slotsUsed(p) > 0 ? 6 : -1;
       case 'celulas del doctor bacter': return o.warriors.some(w => !g.immune(w) && !w.cells && (w.d.kw.length || w.d.gen || w.d.atkText || w.d.defText)) ? 3 : -1;
       case 'sangre por sangre': return o.blood - p.blood >= 3 + 3 * p.warriors.length ? 5 : -1;
@@ -4011,20 +4019,22 @@ const AI = {
   LEVEL: 'medio', SEED: 1, HORIZON: 2,
   W: { wb: 1, bl: 0.35, hd: 0.45, pc: 0.9 },
   CFG: { facil: null, medio: { rollouts: 4, noise: 1.5 }, dificil: { rollouts: 12, noise: 0 } },
-  // Fuerza medida en simulación (IA básica en ambos lados, cada mazo con su mejor campo): % de victoria fila vs columna.
-  MATCHUP: {"pre-piratas":{"pre-piratas":49,"pre-sangre":39,"pre-imperio":41,"pre-mago":60,"pre-forja":29,"pre-cripta":53},"pre-sangre":{"pre-piratas":66,"pre-sangre":53,"pre-imperio":84,"pre-mago":81,"pre-forja":38,"pre-cripta":72},"pre-imperio":{"pre-piratas":65,"pre-sangre":26,"pre-imperio":52,"pre-mago":62,"pre-forja":36,"pre-cripta":74},"pre-mago":{"pre-piratas":42,"pre-sangre":19,"pre-imperio":36,"pre-mago":53,"pre-forja":14,"pre-cripta":35},"pre-forja":{"pre-piratas":74,"pre-sangre":58,"pre-imperio":60,"pre-mago":92,"pre-forja":46,"pre-cripta":61},"pre-cripta":{"pre-piratas":59,"pre-sangre":43,"pre-imperio":24,"pre-mago":67,"pre-forja":36,"pre-cripta":55}},
+  // Fuerza medida en simulación (IA en nivel medio en ambos lados, cada mazo con su mejor campo; 1.19.0): % de victoria fila vs columna.
+  MATCHUP: {"pre-piratas":{"pre-piratas":50,"pre-sangre":71,"pre-imperio":56,"pre-mago":68,"pre-forja":47,"pre-cripta":57,"bot-peste":70,"bot-casino":50,"bot-coronas":58},"pre-sangre":{"pre-piratas":29,"pre-sangre":50,"pre-imperio":48,"pre-mago":53,"pre-forja":33,"pre-cripta":43,"bot-peste":55,"bot-casino":43,"bot-coronas":52},"pre-imperio":{"pre-piratas":44,"pre-sangre":52,"pre-imperio":50,"pre-mago":62,"pre-forja":43,"pre-cripta":48,"bot-peste":42,"bot-casino":51,"bot-coronas":49},"pre-mago":{"pre-piratas":32,"pre-sangre":47,"pre-imperio":38,"pre-mago":50,"pre-forja":33,"pre-cripta":54,"bot-peste":50,"bot-casino":43,"bot-coronas":58},"pre-forja":{"pre-piratas":53,"pre-sangre":67,"pre-imperio":57,"pre-mago":67,"pre-forja":50,"pre-cripta":63,"bot-peste":62,"bot-casino":57,"bot-coronas":63},"pre-cripta":{"pre-piratas":43,"pre-sangre":57,"pre-imperio":52,"pre-mago":46,"pre-forja":37,"pre-cripta":50,"bot-peste":55,"bot-casino":44,"bot-coronas":46},"bot-peste":{"pre-piratas":30,"pre-sangre":45,"pre-imperio":58,"pre-mago":50,"pre-forja":38,"pre-cripta":45,"bot-peste":50,"bot-casino":61,"bot-coronas":46},"bot-casino":{"pre-piratas":50,"pre-sangre":57,"pre-imperio":49,"pre-mago":57,"pre-forja":43,"pre-cripta":56,"bot-peste":39,"bot-casino":50,"bot-coronas":48},"bot-coronas":{"pre-piratas":42,"pre-sangre":48,"pre-imperio":51,"pre-mago":42,"pre-forja":37,"pre-cripta":54,"bot-peste":54,"bot-casino":52,"bot-coronas":50}},
   // Campos de cada mazo armado, del más fuerte al más débil (medido en simulación).
-  FIELD_RANK: {'pre-piratas':['Kurbeti','Inyección','Arenas'],'pre-sangre':['Kurbeti','Vasija','Torre'],'pre-imperio':['Trincheras','Zona','Orgullo'],'pre-mago':['Soorajinti','panteonero','Torre'],'pre-forja':['Impuestos','Coliseo','rajatabla'],'pre-cripta':['Manto','Plaga','Irú-Mo']},
+  FIELD_RANK: {"pre-piratas":["Inyección de fuerza","Arenas voladoras","Kurbeti, capital de la codicia"],"pre-sangre":["Torre del mago","Vasija de ritual","Kurbeti, capital de la codicia"],"pre-imperio":["Zona de juegos","Aduana Imperial","Orgullo militar"],"pre-mago":["Soorajinti, la estrella viva","Torre del mago","El panteonero astral"],"pre-forja":["Impuestos transdimensionales","Cumplir a rajatabla","El Gran Coliseo"],"pre-cripta":["El eterno Manto Oscuro","Ciudad Viviente, Irú-Mo","Plaga de Svaba"],"bot-peste":["Campo minado","Cárcel del Crono-crimen","Plaga de Svaba"],"bot-casino":["El eterno Manto Oscuro","Kurbeti, capital de la codicia","Ensayo sobre la ceguera"],"bot-coronas":["Corona bendita de Javome","Américas Unidas","Ruinas Celestiales de Shamaim"]},
   // Elige el mazo de la IA según el nivel. pool: mazos posibles; playerId: id del mazo del jugador si es uno armado.
   pickDeck(level, pool, playerId, rnd = Math.random) {
     const rand = () => pool[Math.floor(rnd() * pool.length)];
     if (level !== 'dificil') return rand();
     const M = AI.MATCHUP, known = pool.filter(d => M[d.id]);
     if (!known.length) return rand();
-    const score = d => M[playerId] ? M[d.id][playerId] : Object.values(M[d.id]).reduce((s, x) => s + x, 0) / 6;
+    const score = d => M[playerId] ? M[d.id][playerId] : Object.values(M[d.id]).reduce((s, x) => s + x, 0);
     const best = known.slice().sort((x, y) => score(y) - score(x));
-    // Con mazo desconocido alterna entre los dos más fuertes para no repetir siempre el mismo.
-    return M[playerId] ? best[0] : best[Math.floor(rnd() * Math.min(2, best.length))];
+    // Con mazo desconocido sortea entre los dos más fuertes y los que solo usa la computadora, para no repetir siempre el mismo.
+    if (M[playerId]) return best[0];
+    const top = best.filter((d, i) => i < 2 || d.bot);
+    return top[Math.floor(rnd() * top.length)];
   },
   // Elige el campo: Medio y Difícil usan el mejor campo del mazo; Fácil uno al azar.
   pickField(level, deckId, fields, rnd = Math.random) {
@@ -4628,73 +4638,110 @@ const DECK_SIZE = 40, MAX_COPIES = 3, MAX_FIELDS = 3;
 const PREBUILT_DECKS = [
   {
     id: 'pre-piratas', name: 'Piratas del Multiverso', prebuilt: true,
-    desc: 'Agresivo. Guerreros que roban cartas al dañar el mazo rival, armas baratas y Gancho a vapor para que el daño llegue aunque te defiendan. Arenas voladoras impide defender: el Carnicero planetario aprovecha para destruir Pactos, Timochenko arrasa con todas las defensas y Bushi Rebelado busca su Katana.',
+    desc: 'Agresivo. Guerreros que roban cartas al dañar el mazo rival, armas baratas y Gancho a vapor para que el daño llegue aunque te defiendan. El Mercenario pirata mueve los dados a tu favor y la Cuadrilla Scrap-Hunter, la banda de Timochenko, golpea fuerte y roba al destruir a quien la defiende. Arenas voladoras impide defender: el Carnicero planetario aprovecha para destruir Pactos.',
     cards: {
-      'Wyrdem el pirata': 1, 'Jóvenes pandilleros': 3, 'Bandido Cyborg': 3, 'Ubakabú': 2, 'Recluta del imperio Gladerco': 1,
-      'Sulfiriano': 3, 'Srratiz, Rey Sulfuriano': 1, 'Timochenko': 1, 'Bushi E-27 Rebelado': 1, 'El carnicero planetario': 2,
-      'La caja del pirata Wyrdem': 2, 'Mapa del tesoro': 3, 'Katana': 3, 'Daga envenenada': 2, 'Gancho a vapor': 3, 'Loro Mecánico Lanza Misilies': 2,
-      'Formación militar de estrella': 3, 'Coordinación Artificial': 2, 'Un golpe de suerte': 2
+      'Wyrdem el pirata': 1, 'Jóvenes pandilleros': 3, 'Bandido Cyborg': 3, 'Mercenario pirata': 3, 'Cuadrilla Scrap-Hunter': 3, 'Ubakabú': 2,
+      'Recluta del imperio Gladerco': 1, 'Sulfiriano': 3, 'Srratiz, Rey Sulfuriano': 1, 'Timochenko': 1, 'Bushi E-27 Rebelado': 1,
+      'El carnicero planetario': 2, 'Mapa del tesoro': 3, 'Katana': 3, 'Daga envenenada': 2, 'Gancho a vapor': 3, 'Formación militar de estrella': 3,
+      'Coordinación Artificial': 2
     },
     fields: ['Arenas voladoras', 'Inyección de fuerza', 'Kurbeti, capital de la codicia']
   },
   {
     id: 'pre-sangre', name: 'Culto de Sangre', prebuilt: true,
-    desc: 'Genera y gasta sangre. Sacrificios que dan sangre al morir (y con Torre del mago no ocupan casilla), Inmoritel y la Cruz de Virmel pagan Réplica para no morir, La marca de la Bestia convierte a cualquier Guerrero en Sacrificio, Larga condena revive a los caídos y la Vasija de ritual es una victoria alternativa.',
+    desc: 'Genera y gasta sangre. Sacrificios que dan sangre al morir (y con Torre del mago no ocupan casilla); el Compuesto W les suma un dado y, si los mata, también te da sangre. Las Garras de insectoide convierten a cualquiera en un golpe mortal, Tar deja a todos en +1 por 3 de sangre, Inmoritel y la Cruz de Virmel pagan Réplica para no morir, La marca de la Bestia convierte a cualquier Guerrero en Sacrificio, Larga condena revive a los caídos y la Vasija de ritual es una victoria alternativa.',
     cards: {
       'Chktalem, serpiente de magma': 3, 'Rana de sangre': 3, 'Raíces hematófagas': 2, 'Ladrón de almas': 3, 'Secuaces del Gran Mago': 2,
       'Muñeco Vudú': 2, 'Roger Mortis': 1, 'Filomena Mortis': 1, 'El monstruo marino de Largelville': 2, 'Inmoritel Horoxes, el Maléfico': 2,
-      'Sello Partoriano': 3, 'Nigromancia': 2, 'Agua bendita': 1, 'El texto sagrado': 2, 'La marca de la Bestia': 2, 'Larga condena': 2,
-      'Tridente de la purga': 1, 'Daga envenenada': 3, 'Guadaña de la muerte': 2, 'Cruz de Virmel, general de Gladerco': 1
+      'Tar, sin rostro': 1, 'Sello Partoriano': 3, 'La marca de la Bestia': 2, 'Larga condena': 2, 'Daga envenenada': 3, 'Garras de insectoide': 3,
+      'Compuesto W': 2, 'Guadaña de la muerte': 2, 'Cruz de Virmel, general de Gladerco': 1
     },
     fields: ['Kurbeti, capital de la codicia', 'Vasija de ritual', 'Torre del mago']
   },
   {
     id: 'pre-imperio', name: 'Imperio Galáctico', prebuilt: true,
-    desc: 'Tecnología y control. Erón y la Máquina Génesis llenan el campo de fichas, unidades blindadas con Servoarmadura, Bushi E-27 que ataca y vuelve a defensa, Jaula Láser para inmovilizar y la Computadora Infernal para quitarle cartas al rival.',
+    desc: 'Tecnología y poder de fuego. Erón y la Máquina Génesis llenan el campo de fichas; el Antiaéreo, los Cañones Gemelos y las Garras de insectoide ponen el ataque, el Arma-dillo es el único capaz de llevar el Brazo mecánico de El General, Bushi E-27 ataca y vuelve a defensa, y la Jaula Láser inmoviliza al rival.',
     cards: {
-      'Comandante Erón de Mirlask': 3, 'CDR-42, unidad de combate': 3, 'Fuerzas especiales militares': 3, 'Gilubert, guardaespaldas': 2,
-      'El arma-dillo': 2, 'Bushi E-27': 3,
-      "Buque espacial B'Dahli-3500": 3, 'Servoarmadura Mecatrónica': 3, 'Dimensión de bolsillo': 1, 'Loro Mecánico Lanza Misilies': 1, 'Ataque de clones': 2,
-      'Jaula Láser': 3, 'Implante cerebral telequinético': 1, 'Coordinación Artificial': 2, 'Kit de salvación': 1, 'Amalgama biológica': 1,
-      'Interceptor de fuerza': 1, 'Objeción del más allá': 1, 'Máquina Génesis': 3, 'Computadora Infernal': 1
+      'Comandante Erón de Mirlask': 3, 'CDR-42, unidad de combate': 3, 'Fuerzas especiales militares': 3, 'Cuadrilla Scrap-Hunter': 3, 'Antiaéreo': 2,
+      'El arma-dillo': 2, 'Bushi E-27': 3, "Buque espacial B'Dahli-3500": 3, 'Cañones Gemelos': 3, 'Katana': 3, 'Garras de insectoide': 2,
+      'Brazo mecánico de El General': 1, 'Loro Mecánico Lanza Misilies': 1, 'Jaula Láser': 2, 'Coordinación Artificial': 2, 'Kit de salvación': 1,
+      'Máquina Génesis': 3
     },
-    fields: ['Orgullo militar', 'Trincheras', 'Zona de juegos']
+    fields: ['Orgullo militar', 'Aduana Imperial', 'Zona de juegos']
   },
   {
     id: 'pre-mago', name: 'La Torre del Gran Mago', prebuilt: true,
-    desc: 'Defensa y magia. En la Torre del mago los Sacrificios (Secuaces, Muñeco Vudú, Monstruo marino) no ocupan casilla y forman un muro junto a la Comarca Marciana (que vuelve a la mano en vez de morir) y la marca de la Bestia; la Tejedora absorbe aliados, Té Verde da Inmunidad, y los Pactos generan dragones, retiran o silencian al rival.',
+    desc: 'Defensa y magia. En la Torre del mago los Sacrificios (Secuaces, Muñeco Vudú, Monstruo marino) no ocupan casilla y forman un muro junto a la Comarca Marciana. Los Espejos del desierto crecen con cada empate, Chktalem y Tar contraatacan, la Tejedora absorbe aliados y los Pactos generan dragones, muelen el mazo rival con el Sello Partoriano o lo retiran con Silencio. El Cantar del Sol Negro busca el Pacto que necesites.',
     cards: {
-      'Magnostidius Barbosa, el Gran Mago': 1, 'Secuaces del Gran Mago': 3, 'El guardián de piedra': 3, 'Roca Viva': 1, 'Muñeco Vudú': 3,
-      'El monstruo marino de Largelville': 2, 'Tejedora de la seda': 2, 'Inmoritel Horoxes, el Maléfico': 1, 'La Comarca Marciana': 2,
-      'Dragón embotellado': 3, 'Proyección astral': 2, 'Silencio': 2, 'Retiro espiritual': 2, 'Posecius maleficio': 1, 'Mono aeronauta': 1,
-      'El texto sagrado': 2, "El grito final de Oggladh'oth": 1, 'La marca de la Bestia': 1,
-      'Escoba voladora': 3, 'Prestidigitación': 2, 'Té Verde': 2
+      'Magnostidius Barbosa, el Gran Mago': 1, 'Secuaces del Gran Mago': 3, 'Muñeco Vudú': 3, 'El monstruo marino de Largelville': 2,
+      'Tejedora de la seda': 2, 'Inmoritel Horoxes, el Maléfico': 1, 'La Comarca Marciana': 2, 'Espejos del desierto': 3,
+      'Chktalem, serpiente de magma': 3, 'Tar, sin rostro': 1, 'Dragón embotellado': 3, 'Proyección astral': 2, 'Silencio': 2, 'Sello Partoriano': 2,
+      'El texto sagrado': 2, 'Mono aeronauta': 1, 'La marca de la Bestia': 1, 'El Cantar del Sol Negro': 1, 'Escoba voladora': 3, 'Té Verde': 2
     },
     fields: ['Torre del mago', 'Soorajinti, la estrella viva', 'El panteonero astral']
   },
   {
     id: 'pre-forja', name: 'La Forja de Gladerco', prebuilt: true,
-    desc: 'Acero sin magia: ningún Pacto y mucho equipo. Guerreros Permanentes y Gladiadores cargados de armas (Katana, Sartén, Contrato con el Rey, Anillo del Vigía) y Ambidiestros que llevan dos. El Gran Coliseo convierte cada ataque en un duelo de campeones, Impuestos castiga al rival que depende de Pactos y Cumplir a rajatabla desordena sus posiciones mientras las tuyas (Permanentes y Gladiadores) no se mueven.',
+    desc: 'Acero sin magia: ningún Pacto y mucho equipo. Guerreros Permanentes y Gladiadores cargados de armas (Katana, Sartén, Contrato con el Rey, Anillo del Vigía) y Ambidiestros que llevan dos. Los Cañones Gemelos repiten el ataque o destruyen al atacante si sale un 3, y la Cuadrilla Scrap-Hunter pone 5 de ATK sin costo. El Gran Coliseo convierte cada ataque en un duelo de campeones, Impuestos castiga al rival que depende de Pactos y Cumplir a rajatabla desordena sus posiciones mientras las de tus Permanentes y Gladiadores no se mueven.',
     cards: {
       'CDR-42, unidad de combate': 3, 'Recluta del imperio Gladerco': 3, 'Ubakabú': 3, 'Gilubert, guardaespaldas': 3, 'Bushi E-27': 3,
-      'Sulfiriano': 2, 'Srratiz, Rey Sulfuriano': 1, 'Bandido Cyborg': 1, 'Timochenko': 1, 'Bushi E-27 Rebelado': 1,
-      'Katana': 2, 'Sartén': 3, 'Contrato con el Rey': 3, 'Daga envenenada': 2, 'Mapa del tesoro': 2, 'Palo': 2, 'El anillo del Vigía': 1,
-      'Cruz de Virmel, general de Gladerco': 2, 'Gancho a vapor': 1, 'Té Verde': 1
+      'Cuadrilla Scrap-Hunter': 3, 'Bandido Cyborg': 1, 'Timochenko': 1, 'Bushi E-27 Rebelado': 1,
+      'Katana': 2, 'Sartén': 3, 'Cañones Gemelos': 3, 'Contrato con el Rey': 3, 'Daga envenenada': 2, 'Mapa del tesoro': 2,
+      'El anillo del Vigía': 1, 'Cruz de Virmel, general de Gladerco': 2, 'Gancho a vapor': 1
     },
     fields: ['El Gran Coliseo', 'Impuestos transdimensionales', 'Cumplir a rajatabla']
   },
   {
     id: 'pre-cripta', name: 'La Cripta de Gürrdenm', prebuilt: true,
-    desc: 'Tu pila de descartes es tu segunda mano. Los Guerreros con Sacrificio y los Jóvenes pandilleros llenan el descarte; Sombra remanente vuelve a la batalla desde allí, Nigromancia y Larga condena recuperan aliados y El Último llamado de la Muerte los hace pelear otra vez para darte sangre. El Corazón vivo cuenta seis turnos para despertar a Gürrdenm el vampiro. El eterno Manto Oscuro suma tu descarte al ataque, Irú-Mo muele tu mazo para ganar tiradas y la Plaga de Svaba llena el descarte de ambos.',
+    desc: 'Tu pila de descartes es tu segunda mano. Los Guerreros con Sacrificio, los Jóvenes pandilleros y la Cuadrilla Scrap-Hunter llenan el descarte; Sombra remanente vuelve a la batalla desde allí, Nigromancia y Larga condena recuperan aliados y El Último llamado de la Muerte los hace pelear otra vez. Tar descarta cartas para no morir y el Corazón vivo cuenta seis turnos para despertar a Gürrdenm el vampiro. El eterno Manto Oscuro suma tu descarte al ataque, Irú-Mo muele tu mazo para ganar tiradas y la Plaga de Svaba llena el descarte de ambos.',
     cards: {
-      'Sombra remanente': 3, 'El corazón vivo de Gürrdenm': 3, 'Gürrdenm el vampiro': 1, 'Jóvenes pandilleros': 3, 'Ladrón de almas': 3,
-      'Secuaces del Gran Mago': 3, 'Muñeco Vudú': 2, 'Roger Mortis': 1, 'Filomena Mortis': 1,
-      'El Último llamado de la Muerte': 2, 'Nigromancia': 3, 'Larga condena': 2, 'Mono aeronauta': 3,
-      'Guadaña de la muerte': 2, 'Daga envenenada': 3, 'Helicóptero en cápsula': 2, 'Sartén': 3
+      'Sombra remanente': 3, 'El corazón vivo de Gürrdenm': 3, 'Gürrdenm el vampiro': 1, 'Tar, sin rostro': 1, 'Cuadrilla Scrap-Hunter': 3,
+      'Jóvenes pandilleros': 3, 'Ladrón de almas': 3, 'Secuaces del Gran Mago': 3, 'Muñeco Vudú': 2, 'Roger Mortis': 1, 'Filomena Mortis': 1,
+      'El Último llamado de la Muerte': 2, 'Nigromancia': 3, 'Larga condena': 2, 'Guadaña de la muerte': 2, 'Daga envenenada': 3,
+      'Garras de insectoide': 1, 'Sartén': 3
     },
     fields: ['El eterno Manto Oscuro', 'Ciudad Viviente, Irú-Mo', 'Plaga de Svaba']
   }
 ];
+
+// Mazos que solo usa la computadora (partida rápida y torneos): no salen en el constructor ni entre los mazos iniciales.
+const BOT_DECKS = [
+  {
+    id: 'bot-peste', name: 'El Laboratorio del Dr. Peste', bot: true,
+    desc: 'Guerra química: mutaciones, sueros y la Cárcel del Crono-crimen, que deja a los Guerreros sin sus palabras clave.',
+    cards: {
+      'Dr. Peste': 3, 'Aráqnides Mater': 1, 'Raíces hematófagas': 3, 'Tejedora de la seda': 2, 'Tar, sin rostro': 1,
+      'Chktalem, serpiente de magma': 3, 'Rana de sangre': 3, 'Cuadrilla Scrap-Hunter': 3, 'Compuesto W': 3, 'Garras de insectoide': 3,
+      'Daga envenenada': 3, 'Chaleco explosivo': 2, 'Tridente de la purga': 1, 'Sello Partoriano': 3, 'Células del Doctor Bacter': 2,
+      'Amalgama biológica': 2, 'Máquina Génesis': 2
+    },
+    fields: ['Cárcel del Crono-crimen', 'Campo minado', 'Plaga de Svaba']
+  },
+  {
+    id: 'bot-casino', name: 'El Casino del Destino', bot: true,
+    desc: 'Todo se decide a los dados: tréboles, golpes críticos y Guerreros que premian el número exacto.',
+    cards: {
+      'Sulfiriano': 3, 'Srratiz, Rey Sulfuriano': 1, 'Bushi E-27 Rebelado': 1, 'Wyrdem el pirata': 1, 'Mercenario pirata': 3, 'Bandido Cyborg': 3,
+      'Recluta del imperio Gladerco': 3, 'Ubakabú': 2, 'Espejos del desierto': 3, "Buque espacial B'Dahli-3500": 1, 'Trébol de 7 hojas': 3,
+      'Golpe Crítico': 2, 'Cañones Gemelos': 3, 'Compuesto W': 3, 'Helicóptero en cápsula': 2, 'Katana': 3, 'Daga envenenada': 3
+    },
+    fields: ['El eterno Manto Oscuro', 'Kurbeti, capital de la codicia', 'Ensayo sobre la ceguera']
+  },
+  {
+    id: 'bot-coronas', name: 'La Corte de las Dos Coronas', bot: true,
+    desc: 'Reyes, emperadores y sus guardias, armados hasta los dientes, se disputan la corona bendita y la maldita.',
+    cards: {
+      'Tierinha, Emperadora Oceánica': 3, 'Srratiz, Rey Sulfuriano': 1, 'Comandante Erón de Mirlask': 2, 'Magnostidius Barbosa, el Gran Mago': 1,
+      'Tar, sin rostro': 1, 'Wyrdem el pirata': 1, 'Timochenko': 1, 'CDR-42, unidad de combate': 3, 'Gilubert, guardaespaldas': 2,
+      'Recluta del imperio Gladerco': 3, 'Antiaéreo': 2, 'Corona maldita de Vejoma': 3, 'Contrato con el Rey': 3, 'Katana': 3,
+      'Cruz de Virmel, general de Gladerco': 2, 'El anillo del Vigía': 1, "Buque espacial B'Dahli-3500": 2, 'Sartén': 3, 'Daga envenenada': 3
+    },
+    fields: ['Américas Unidas', 'Corona bendita de Javome', 'Ruinas Celestiales de Shamaim']
+  }
+];
+const AI_DECKS = [...PREBUILT_DECKS, ...BOT_DECKS];
+const aiDeck = id => AI_DECKS.find(d => d.id === id);
+
 const DeckStore = {
   KEY: 'portals.mazos.v1',
   mem: null,
@@ -5760,8 +5807,7 @@ function go(id) {
 function shuffled(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
 function startMatch(deck) {
-  const others = PREBUILT_DECKS.filter(d => d.id !== deck.id);
-  const pool = MODE === 'comp' ? PREBUILT_DECKS : (others.length ? others : PREBUILT_DECKS);
+  const pool = MODE === 'comp' ? AI_DECKS : AI_DECKS.filter(d => d.id !== deck.id);
   MATCH = { deckP: deck, deckAI: AI.pickDeck(AI.LEVEL, shuffled(pool), deck.id), score: [0, 0], gameNo: 1, starter: null, comp: MODE === 'comp', earned: 0, backAI: randomBackId(Cosmetics.equipped()), diceAI: randomDiceId() };
   showFieldSel();
 }
@@ -7768,7 +7814,7 @@ var Tour = {
     if (s.mid < t.fee) return `Te faltan ${(t.fee - s.mid).toLocaleString('es-CL')} MID para la cuota`;
     s.mid -= t.fee;
     const names = shuffled(TOUR_NAMES).slice(0, 7);
-    const players = names.map(n => { const d = PREBUILT_DECKS[Math.floor(Math.random() * PREBUILT_DECKS.length)]; return { name: n, deckId: d.id, deckName: d.name, back: randomBackId(Cosmetics.equipped()), dice: randomDiceId() }; });
+    const players = names.map(n => { const d = AI_DECKS[Math.floor(Math.random() * AI_DECKS.length)]; return { name: n, deckId: d.id, deckName: d.name, back: randomBackId(Cosmetics.equipped()), dice: randomDiceId() }; });
     const me = { name: 'Tú', you: true, deckName: deck.name, back: Cosmetics.equipped() };
     const seat = Math.floor(Math.random() * 8); players.splice(seat, 0, me);
     s.tourActive = { tid, name: t.name, fee: t.fee, prizes: tourPrizes(t.fee), level: t.level || tourLevel(t.fee), deck: clone(deck), players, me: seat, qf: [null, null, null, null], sf: [null, null], fin: null, third: null, phase: 'qf', paid: false };
@@ -7821,7 +7867,7 @@ var Tour = {
 // Simula un combate entre dos jugadores de la computadora (un solo juego, sin animaciones)
 async function tourSimMatch(T, a, b) {
   const pa = T.players[a], pb = T.players[b];
-  const da = resolveDeck(PREBUILT_DECKS.find(d => d.id === pa.deckId), DEFS), db = resolveDeck(PREBUILT_DECKS.find(d => d.id === pb.deckId), DEFS);
+  const da = resolveDeck(aiDeck(pa.deckId), DEFS), db = resolveDeck(aiDeck(pb.deckId), DEFS);
   const sc = [0, 0];
   while (sc[0] < 1 && sc[1] < 1) {
     const g = new Game(DEFS, AI.silentIO); g.aiLevel = ['facil', 'facil'];
@@ -7970,7 +8016,7 @@ async function tourAdvance() {
 function tourPlayMine() {
   const T = Tour.active(), my = Tour.myPair(T); if (!my) return;
   const foe = T.players[my[0] === T.me ? my[1] : my[0]];
-  MATCH = { deckP: T.deck, deckAI: PREBUILT_DECKS.find(d => d.id === foe.deckId), score: [0, 0], gameNo: 1, starter: null, comp: false, tour: true, earned: 0, backAI: foe.back, diceAI: foe.dice || randomDiceId(), level: T.level, foeName: foe.name };
+  MATCH = { deckP: T.deck, deckAI: aiDeck(foe.deckId), score: [0, 0], gameNo: 1, starter: null, comp: false, tour: true, earned: 0, backAI: foe.back, diceAI: foe.dice || randomDiceId(), level: T.level, foeName: foe.name };
   showFieldSel();
 }
 // Al terminar tu combate: guarda el resultado, disputa el resto de la fase y vuelve al cuadro
@@ -10913,7 +10959,7 @@ function rvStart(id, deck) {
 function rvField(level, fields) { const n = level === 'dificil' ? 1 : level === 'medio' ? 2 : fields.length; return fields.length ? fields[Math.floor(Math.random() * Math.min(n, fields.length))] : null; }
 function rvPickTip() {
   const r = RV_PICK && RV_BY_ID.get(RV_PICK);
-  $('#pd-tip').textContent = r ? `Rival: ${r.name}, ${r.title.replace(/^(El|La|Un|Una) /, m => m.toLowerCase())}. Dificultad ${RV_LVN[r.level].toLowerCase()}. Juega con su propio mazo.` : 'La computadora usará otro de los mazos armados. Cada mazo trae hasta 3 Campos de Batalla; antes de cada juego eliges uno.';
+  $('#pd-tip').textContent = r ? `Rival: ${r.name}, ${r.title.replace(/^(El|La|Un|Una) /, m => m.toLowerCase())}. Dificultad ${RV_LVN[r.level].toLowerCase()}. Juega con su propio mazo.` : 'La computadora usará otro mazo: uno de los armados o uno de los que solo juega ella. Cada mazo trae hasta 3 Campos de Batalla; antes de cada juego eliges uno.';
   $('#pickdeck [data-go]').textContent = r ? '← Volver a la campaña' : '← Volver al inicio';
 }
 
@@ -11002,7 +11048,7 @@ function rvEndHTML(won, done) {
 // ================= MULTIJUGADOR (PeerJS, modo competitivo) =================
 // Paso sincronizado: ambos navegadores corren la misma partida con la misma semilla.
 // Solo viajan las decisiones (índice de opción) y las jugadas ({k, u}) de cada jugador.
-const VERSION = '1.18.1';
+const VERSION = '1.19.0';
 const MP_FORFEIT = 3000, MP_PENDING_KEY = 'portals.mp.pending';
 const MP_PREFIX = 'portals-v1-';
 // ---------- salas públicas (Cloud Firestore de Firebase, por REST) ----------
