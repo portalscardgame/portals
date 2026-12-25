@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Portals</title>
+<meta name="description" content="Portals: La Guerra de los Portales. Juego de cartas para celular y computador.">
+<meta name="theme-color" content="#0d0b14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Portals">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="icon" type="image/png" href="icono-192.png">
+<style>
+/* Esta página es el marco: deja fuera de la muesca y de la barra inferior del iPhone al juego, que va en juego.html.
+   Así, dentro del juego, vw, vh y los toques se miden sobre la parte útil de la pantalla. */
+:root{--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d0b14;color:#ece6f5;font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;overscroll-behavior:none;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+.hidden{display:none!important}
+#juego{position:fixed;left:var(--sl);top:var(--st);width:calc(100% - var(--sl) - var(--sr));height:calc(100% - var(--st) - var(--sb));border:0;background:#0d0b14}
+.capa{position:fixed;inset:0;z-index:2;background:radial-gradient(ellipse at 50% 40%,#2a1b4c,#0d0b14 72%);overflow:auto;-webkit-user-select:none;user-select:none}
+#girar{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px}
+#girar div{font-size:60px;line-height:1.2}#girar b{font-size:24px}#girar small{color:#b9afcc;max-width:300px;font-size:14px}
+#guia{display:grid;place-items:center;padding:calc(var(--st) + 14px) calc(var(--sr) + 18px) calc(var(--sb) + 14px) calc(var(--sl) + 18px)}
+#guia main{width:100%;max-width:620px}
+#guia header{display:flex;align-items:center;gap:14px}#guia header img{width:60px;height:60px;border-radius:14px}
+h1{font:700 24px/1.15 Georgia,"Times New Roman",serif;margin:0}header p{margin:2px 0 0;color:#b9afcc;font-size:15px}
+ol{list-style:none;counter-reset:n;margin:14px 0;padding:0;display:grid;gap:10px}
+li{counter-increment:n;display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start}
+li::before{content:counter(n);width:28px;height:28px;border-radius:50%;background:#8f5cff;color:#fff;font-weight:700;display:grid;place-items:center}
+li span{padding-top:2px}li small{display:block;color:#b9afcc;font-size:14px}
+li svg{width:20px;height:20px;vertical-align:-4px}
+.nota{color:#b9afcc;font-size:14px;margin:0 0 12px}
+button{font:600 16px system-ui,-apple-system,sans-serif;min-height:44px;border:0;border-radius:10px;padding:.5em 1.1em;background:#8f5cff;color:#fff;cursor:pointer;touch-action:manipulation}
+button.sec{background:#3a3150}.bot{display:flex;flex-wrap:wrap;gap:10px}
+</style>
+</head>
+<body>
+<div id="guia" class="capa hidden"><main>
+  <header><img src="icono-192.png" alt=""><div><h1>Instala Portals en tu iPhone</h1><p>Queda como una app, a pantalla completa y sin internet.</p></div></header>
+  <ol>
+    <li><span>Toca <b>Compartir</b> <svg viewBox="0 0 24 24" fill="none" stroke="#6ab7ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 6.5 12 3l4 3.5M7 10H5v11h14V10h-2"/></svg> en Safari.<small>Si no lo ves, está dentro del botón «···».</small></span></li>
+    <li><span>Elige <b>Agregar a inicio</b>.<small>También puede llamarse «Añadir a pantalla de inicio». Quizá tengas que bajar en la lista.</small></span></li>
+    <li><span>Toca <b>Agregar</b> y abre Portals desde su ícono.<small>Si aparece «Abrir como app web», déjalo activado.</small></span></li>
+  </ol>
+  <p class="nota">¿Abriste el enlace dentro de WhatsApp u otra app? Cópialo y ábrelo en Safari.</p>
+  <div class="bot"><button id="copiar">Copiar enlace</button><button id="seguir" class="sec">Jugar aquí sin instalar</button></div>
+  <p class="nota" style="margin-top:12px">Lo que avances aquí no pasa a la app instalada.</p>
+</main></div>
+<div id="girar" class="capa hidden"><div>📱↻</div><b>Gira el celular</b><span>Portals se juega en horizontal.</span><small id="bloqueo" class="hidden">Si la pantalla no gira, abre el Centro de control y desactiva el bloqueo de orientación.</small></div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), ve = (id, si) => $(id).classList.toggle('hidden', !si);
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1 || /[?&]ios=1/.test(location.search);
+  const app = navigator.standalone === true || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+  const tactil = matchMedia('(hover: none) and (pointer: coarse)').matches || /[?&](ios|movil)=1/.test(location.search);
+  let marco = null, guia = false;
+
+  // ---- pantalla ----
+  // En vertical el juego se tapa y conserva su tamaño horizontal: así nada se vuelve a acomodar al girar
+  function acomodar() {
+    const vert = tactil && innerHeight > innerWidth;
+    ve('guia', guia); ve('girar', !guia && vert); ve('bloqueo', ios);
+    if (guia) return;
+    if (!vert) { if (!marco) abrir(); marco.style.width = marco.style.height = ''; }
+    else if (marco && !marco.style.width) { marco.style.width = marco.dataset.w + 'px'; marco.style.height = marco.dataset.h + 'px'; }
+    if (!vert) { marco.dataset.w = marco.offsetWidth; marco.dataset.h = marco.offsetHeight; }
+  }
+  function abrir() {
+    marco = document.createElement('iframe'); marco.id = 'juego'; marco.title = 'Portals';
+    marco.allow = 'autoplay; fullscreen; clipboard-write; clipboard-read; screen-wake-lock';
+    // La huella cambia con cada versión: con la misma dirección, Safari puede mostrar el juego anterior después de actualizar
+    marco.src = 'juego.html?v=f23ecee0db' + location.search.replace('?', '&') + location.hash; document.body.prepend(marco);
+    marco.onload = () => { marco.contentWindow.focus(); avisar(); };
+  }
+  addEventListener('resize', acomodar);
+  // Safari no acepta «user-scalable=no»: sin esto un pellizco agranda la página
+  document.addEventListener('gesturestart', e => e.preventDefault());
+
+  // ---- la pantalla no se apaga mientras se juega (igual que en la app de Android) ----
+  let luz = null;
+  const encender = async () => { try { if (tactil && !document.hidden && marco && (!luz || luz.released)) luz = await navigator.wakeLock.request('screen'); } catch (e) { } };
+  setInterval(encender, 20000); document.addEventListener('visibilitychange', encender);
+
+  // ---- guía de instalación ----
+  $('seguir').onclick = () => { try { sessionStorage.setItem('portals.sininstalar', 1); } catch (e) { } guia = false; acomodar(); };
+  $('copiar').onclick = async e => {
+    const b = e.currentTarget, url = location.href.split(/[?#]/)[0];
+    try { await navigator.clipboard.writeText(url); b.textContent = '✓ Enlace copiado'; } catch (er) { prompt('Copia este enlace:', url); }
+  };
+
+  // ---- sin internet y versiones nuevas (sw.js) ----
+  let reg = null, recargar = false;
+  const aplicar = () => { recargar = true; if (reg && reg.waiting) reg.waiting.postMessage('aplicar'); else location.reload(); };
+  function avisar() { try { if (reg && reg.waiting && navigator.serviceWorker.controller && marco.contentWindow.portalsNueva) marco.contentWindow.portalsNueva(aplicar); } catch (e) { } }
+  function seguirVersion() {
+    const mira = w => w && w.addEventListener('statechange', () => { if (w.state === 'installed') avisar(); });
+    mira(reg.installing); reg.addEventListener('updatefound', () => mira(reg.installing)); avisar();
+    let ult = Date.now();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - ult > 3600e3) { ult = Date.now(); reg.update().catch(() => { }); } });
+  }
+  async function preparar() {
+    if (!('serviceWorker' in navigator)) return;
+    const sw = navigator.serviceWorker;
+    sw.addEventListener('controllerchange', () => { if (recargar) { recargar = false; location.reload(); } });
+    reg = await sw.getRegistration();
+    // Si la versión nueva ya se descargó en la visita anterior, se aplica antes de abrir el juego
+    if (reg && reg.waiting && sw.controller) { aplicar(); await new Promise(r => setTimeout(r, 4000)); recargar = false; }
+    sw.register('sw.js', { updateViaCache: 'none' }).then(r => { reg = r; seguirVersion(); return sw.ready; }).then(r => r.active.postMessage('musica')).catch(e => console.warn('sin modo sin conexión', e));
+    if (app && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });
+  }
+  preparar().catch(() => { }).then(() => {
+    let sigue = false; try { sigue = !!sessionStorage.getItem('portals.sininstalar'); } catch (e) { }
+    guia = ios && !app && !sigue; acomodar();
+  });
+})();
+</script>
+</body>
+</html>
