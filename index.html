@@ -73,7 +73,7 @@ button.sec{background:#3a3150}.bot{display:flex;flex-wrap:wrap;gap:10px}
     marco = document.createElement('iframe'); marco.id = 'juego'; marco.title = 'Portals';
     marco.allow = 'autoplay; fullscreen; clipboard-write; clipboard-read; screen-wake-lock';
     // La huella cambia con cada versión: con la misma dirección, Safari puede mostrar el juego anterior después de actualizar
-    marco.src = 'juego.html?v=0e5818768e' + location.search.replace('?', '&') + location.hash; document.body.prepend(marco);
+    marco.src = 'juego.html?v=2df2e5f9d0' + location.search.replace('?', '&') + location.hash; document.body.prepend(marco);
     marco.onload = () => { marco.contentWindow.focus(); avisar(); };
   }
   addEventListener('resize', acomodar);
