@@ -1098,6 +1098,73 @@ html:not(.movil) #cielo{animation:cielo 90s ease-in-out infinite alternate}
 #home h1.ieco{background:none;color:#fff;text-shadow:0 0 .18em #fff,0 0 .5em #b79bff;opacity:0}
 .optmus input[type=range]{width:min(34vw,190px);height:26px;flex:none;padding:0;accent-color:var(--teal);cursor:pointer}.optmus>span{flex:1}.optmus output{width:3.2em;text-align:right;font-weight:700;color:var(--teal)}
 
+/* reacciones de la tienda */
+.rxsvg{display:block;width:100%;height:100%;overflow:visible;stroke:#1b1230;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.rxsvg .nl{stroke:none}.rxsvg .rxt{font-family:system-ui,sans-serif;font-weight:900}
+.rxsvg [class*=rx-]{transform-box:fill-box}
+.rxdib{display:inline-flex;flex-direction:column;align-items:center;gap:.5vh}.rxdib .rxsvg{width:var(--rx,14vh);height:var(--rx,14vh)}
+.rxcap{max-width:24vh;text-align:center;font-weight:900;line-height:1.12;font-size:max(1.9vh,var(--mf));text-wrap:balance}
+.rxfrase{display:inline-block;max-width:30vh;text-align:center;font-weight:900;line-height:1.15;color:var(--rxc);font-size:max(2.6vh,var(--mf));text-wrap:balance}
+.rxfrase i{display:inline-block;font-style:normal}
+.quieto,.quieto *{animation:none!important}
+.rx-bob{animation:rxbob .5s ease-in-out infinite;transform-origin:50% 100%}@keyframes rxbob{50%{transform:translateY(3px) rotate(-3deg)}}
+.rx-pawa{animation:rxpaw .5s ease-in infinite}.rx-pawb{animation:rxpaw .5s ease-in -.25s infinite}@keyframes rxpaw{0%,100%{transform:none}50%{transform:translateY(-17px)}}
+.rx-shake{animation:rxshake .16s linear infinite}@keyframes rxshake{25%{transform:translate(1.2px,-1px)}50%{transform:translate(-1.2px,.8px)}75%{transform:translate(.8px,1px)}}
+.rx-jaw{animation:rxjaw .6s ease-in-out infinite}@keyframes rxjaw{0%,100%{transform:none}40%{transform:translateY(8px)}}
+.rx-glow{animation:rxglow .6s infinite}@keyframes rxglow{50%{opacity:.35}}
+.rx-sword{animation:rxsword .6s ease-in infinite;transform-origin:100% 90%}@keyframes rxsword{0%,100%{transform:translateY(5px) rotate(12deg)}45%,55%{transform:translateY(5px) rotate(-10deg)}}
+.rx-shield{animation:rxshield .6s infinite}@keyframes rxshield{45%{transform:none}52%{transform:translate(-3px,2px)}65%{transform:none}}
+.rx-breath{animation:rxbreath 2.4s ease-in-out infinite;transform-origin:50% 100%}@keyframes rxbreath{50%{transform:scaleY(1.08)}}
+.rx-sip{animation:rxsip 2.4s ease-in-out infinite}@keyframes rxsip{50%{transform:translate(-1.5px,1.5px) rotate(-6deg)}}
+.rx-drink{animation:rxdrink 2.4s linear infinite;transform-origin:50% 100%}@keyframes rxdrink{0%{transform:none}80%,100%{transform:scaleY(.25)}}
+.rx-ball{animation:rxball .9s ease-out infinite alternate}@keyframes rxball{from{transform:translateY(12px)}to{transform:translateY(-8px) rotate(80deg)}}
+.rx-heli{animation:rxheli 1.6s ease-in-out infinite}.rx-cage{animation:rxheli 1.6s ease-in-out infinite;transform-origin:50% 0}@keyframes rxheli{50%{transform:translate(2px,-2.5px) rotate(-2deg)}}
+.rx-rotor{animation:rxrotor .14s linear infinite;transform-origin:50% 50%}@keyframes rxrotor{50%{transform:scaleX(.35)}}
+.rx-rec{animation:rxglow 1s steps(2) infinite}.rx-hud{animation:rxhud 1.6s ease-in-out infinite;transform-origin:50% 50%}@keyframes rxhud{50%{transform:scale(.96)}}
+.rx-faint{animation:rxfaint 2.2s ease-in infinite;transform-origin:60% 100%}@keyframes rxfaint{0%,30%{transform:none}10%,20%{transform:rotate(-4deg)}70%,92%{transform:rotate(14deg)}}
+.rx-spider{animation:rxspider 2.2s ease-in-out infinite}@keyframes rxspider{50%{transform:translateY(9px)}}
+.rx-wobble{animation:rxwobble 1s ease-in-out infinite;transform-origin:50% 100%}@keyframes rxwobble{0%,100%{transform:skewX(-4deg)}50%{transform:skewX(5deg) scale(1.03,.96)}}
+.rx-foil{animation:rxglow .7s infinite}
+.rx-lean{animation:rxlean .7s cubic-bezier(.3,1.6,.5,1) infinite;transform-origin:50% 100%}@keyframes rxlean{0%,100%{transform:none}40%,70%{transform:scale(1.07) rotate(-3deg)}}
+.rx-yell{animation:rxyell .7s infinite;transform-origin:50% 0}@keyframes rxyell{0%,100%{transform:scaleY(.6)}40%,70%{transform:scaleY(1.25)}}
+.rx-lines{animation:rxglow .35s steps(2) infinite}
+.rx-lamp{animation:rxlamp 2.4s steps(1) infinite}@keyframes rxlamp{0%{opacity:0}28%{opacity:.75}}
+.rx-click{animation:rxclick 2.4s ease-in-out infinite}@keyframes rxclick{0%,100%{transform:translateY(2px)}22%,32%{transform:translateY(7px)}45%{transform:translateY(2px)}}
+.rx-pupil{animation:rxpupil .9s steps(1) infinite}@keyframes rxpupil{0%{transform:none}30%{transform:translateX(3px)}60%{transform:translateX(-3px)}}
+.rx-drop{animation:rxdrop 1.1s ease-in infinite}@keyframes rxdrop{0%{transform:none;opacity:1}100%{transform:translateY(30px);opacity:0}}
+.rx-jester{animation:rxjester .9s ease-in-out infinite;transform-origin:50% 100%}@keyframes rxjester{0%,100%{transform:rotate(-7deg)}25%{transform:translateY(-7px)}50%{transform:rotate(8deg)}75%{transform:translateY(-7px)}}
+.rx-auraa,.rx-aurab{animation:rxaura .4s ease-in-out infinite;transform-origin:50% 100%}.rx-aurab{animation-delay:-.2s}@keyframes rxaura{50%{transform:scale(1.05,1.08)}}
+.rx-posea{animation:rxpose 1.6s cubic-bezier(.3,1.7,.5,1) infinite;transform-origin:50% 100%}.rx-poseb{animation:rxpose 1.6s cubic-bezier(.3,1.7,.5,1) -.8s infinite;transform-origin:50% 100%}@keyframes rxpose{0%,45%{transform:none}50%,95%{transform:translateY(-3px) scale(1.08)}}
+.rx-bolt{animation:rxglow .3s steps(2) infinite}
+.rx-dance{animation:rxdance .8s ease-in-out infinite;transform-origin:50% 100%}@keyframes rxdance{0%,100%{transform:rotate(-10deg)}25%{transform:translateY(-6px)}50%{transform:rotate(10deg)}75%{transform:translateY(-6px)}}
+.rx-notes{animation:rxspider .8s ease-in-out infinite}
+.rx-zoom{animation:rxzoom 3s ease-in-out infinite;transform-origin:50% 45%}@keyframes rxzoom{0%,15%{transform:none}70%,100%{transform:scale(1.18)}}
+.rx-w1,.rx-w2,.rx-w3{animation:rxwork 2.4s steps(1) infinite}.rx-w2{animation-delay:-1.6s}.rx-w3{animation-delay:-.8s}@keyframes rxwork{0%{opacity:1}33.3%{opacity:0}}
+.quieto .rx-w2,.quieto .rx-w3{opacity:0}
+.fx-salta i{animation:rxsalta .55s ease-in-out infinite}@keyframes rxsalta{50%{transform:translateY(-.45em)}}
+.fx-crece i{animation:rxcrece 1.3s ease-in infinite;letter-spacing:.02em}@keyframes rxcrece{0%{transform:scale(.7)}60%{transform:scale(1.1) rotate(-2deg)}70%{transform:scale(1.1) rotate(2deg)}80%{transform:scale(1.1) rotate(-2deg)}90%{transform:scale(1.1) rotate(2deg)}}
+.fx-sube i{animation:rxsube 2.4s ease-in-out infinite}@keyframes rxsube{0%{transform:translateY(.35em)}60%{transform:translateY(-.3em)}}
+.fx-duda i{animation:rxduda 1.4s ease-in-out infinite}@keyframes rxduda{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.fx-proyecta i{animation:rxproy 1.6s infinite;transform-origin:0 50%}@keyframes rxproy{0%{transform:scaleX(.05);opacity:.2}30%{transform:none;opacity:1}36%{opacity:.4}42%{opacity:1}}
+.fx-brilla i{animation:rxbrilla 1.2s ease-in-out infinite}@keyframes rxbrilla{50%{transform:scale(1.15);text-shadow:0 0 .4em #ffd84d}}
+.rhead{display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap}.rclock{font-size:15px;color:var(--mute)}.rclock b{color:#ffd36b;font-variant-numeric:tabular-nums}
+.backshop .rgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}.ritem{width:min(220px,17vw);box-sizing:border-box}
+.rprev{--rx:min(110px,14vh);width:100%;height:min(180px,23vh);display:grid;place-items:center;background:#f4efff;color:#120c22;border-radius:10px;overflow:hidden;box-sizing:border-box;padding:6px}
+.rprev .rxcap{font-size:13px;max-width:170px}.rprev .rxfrase{font-size:18px;max-width:170px}.bconfirm .rprev{width:200px;height:180px;flex:none}
+.rprev.pop{animation:chpop .3s cubic-bezier(.2,1.6,.4,1)}
+.chbubble.rx{max-width:32vh;padding:1.2vh 1.6vh;text-align:center}
+.chatline .rxdib{--rx:2.6em;vertical-align:middle}.chatline .rxfrase{font-size:1em;max-width:none;color:inherit;display:inline;font-weight:700}
+#chrx{position:absolute;bottom:calc(100% + .6vh);left:0;right:0;display:flex;flex-direction:column;gap:.4vh;background:#1b1430f5;border:1px solid var(--line);border-radius:12px;padding:.7vh;z-index:80;box-shadow:0 1vh 3vh #000a;max-height:50vh;overflow:auto}
+#chrx.hidden{display:none}#chrx .rxgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:.5vh}
+#chatbar #chrx .rxgrid button{--rx:min(6vh,100%);padding:.5vh;background:#f4efff;display:grid;place-items:center}#chrx .rxgrid .rxdib{width:100%}#chrx .rxgrid .rxsvg{height:max(6vh,40px)}
+#chatbar #chrx .rxf{font-size:max(min(1.6vh,14px),var(--mf));text-align:left;padding:.6vh .8vh;flex:none;line-height:1.2}
+.rxvacio{margin:.4vh;font-size:max(1.6vh,var(--mf));line-height:1.3;color:var(--mute)}
+.movil #chrx{max-height:70vh;touch-action:pan-y}.movil #chatbar #chrx .rxf{font-size:14px;min-height:36px}.movil .rxvacio{font-size:13px}
+.movil .backshop .rgrid{display:flex;gap:8px}.movil .ritem{width:max(17.5vw,124px)}.movil .rprev{--rx:min(70px,17vh);height:min(116px,30vh);padding:3px}.movil .rprev .rxcap{font-size:11px;max-width:120px}.movil .rprev .rxfrase{font-size:13px;max-width:120px}.movil .bconfirm .rprev{width:130px}
+.movil .rclock{font-size:13px}.movil .chbubble.rx{--rx:24vh;max-width:44vh}
+.movil .rcmp{display:none}.movil #reacshop>.tip{margin:2px 0}.movil .rhead .bsec{margin:3px 0}.movil .ritem{gap:3px;padding:5px}.movil .ritem .bname{min-height:0;white-space:nowrap}.movil .ritem .rprev{height:min(116px,27vh)}
+.chatline .rxfrase i{display:inline}.movil #chrx .rxgrid .rxsvg{height:40px;width:40px}
+
 /* ---------- campaña de rivales ---------- */
 #campaign{display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:1.6vh}#campaign.hidden{display:none}
 .rvhead{display:flex;align-items:baseline;gap:18px}.rvhead h2{margin:0}.rvhead span{color:#ffd36b;font-weight:700}
@@ -1479,9 +1546,10 @@ html.movil{--mf:11px;--cw:min(21.5vh,calc((100vw - 23vh)/9.2));-webkit-text-size
 
 <div id="shop" class="screen hidden center">
   <div class="shophead"><h2>🛒 Tienda</h2><div class="midbal" id="s-mid"></div></div>
-  <div class="shoptabs" id="shoptabs"><button data-tab="packs" class="on">🎴 Sobres</button><button data-tab="backs">🂠 Reversos</button><button data-tab="dice">🎲 Dados</button></div>
+  <div class="shoptabs" id="shoptabs"><button data-tab="packs" class="on">🎴 Sobres</button><button data-tab="backs">🂠 Reversos</button><button data-tab="dice">🎲 Dados</button><button data-tab="reacs">🎭 Reacciones</button></div>
   <div id="backshop" class="backshop hidden"></div>
   <div id="diceshop" class="backshop hidden"></div>
+  <div id="reacshop" class="backshop hidden"></div>
   <div class="shopbody">
     <div class="pstage" id="pstage"></div>
     <div class="shopside" id="shopside">
@@ -5051,7 +5119,8 @@ const TIPS = [
   'Una 4.ª copia de la misma variante no se pierde: se vende sola por MID.',
   'Las variantes holográficas y negativas juegan igual que la normal. Solo cambian el brillo y lo que valen en tu colección.',
   'En el Mercado Nocturno los precios cambian. Si no te convence nada, espera a que vuelva a abrir.',
-  'En los torneos solo el campeón recibe el gran premio. Elige un torneo de tu nivel antes de pagar una cuota alta.'
+  'En los torneos solo el campeón recibe el gran premio. Elige un torneo de tu nivel antes de pagar una cuota alta.',
+  'La tienda vende reacciones animadas para el chat de las partidas. Son 5 por vez y cambian cada 24 horas.'
 ];
 let LAST_TIP = -1;
 function randomTip() {
@@ -6680,8 +6749,10 @@ function renderShop() {
   $('#shop .shopbody').classList.toggle('hidden', SHOP_TAB !== 'packs');
   $('#backshop').classList.toggle('hidden', SHOP_TAB !== 'backs');
   $('#diceshop').classList.toggle('hidden', SHOP_TAB !== 'dice');
+  $('#reacshop').classList.toggle('hidden', SHOP_TAB !== 'reacs');
   if (SHOP_TAB === 'backs') { renderBacks(); return; }
   if (SHOP_TAB === 'dice') { renderDiceShop(); return; }
+  if (SHOP_TAB === 'reacs') { renderReacShop(); return; }
   lvShopState();
   $('#s-buy').disabled = s.mid < PACK_PRICE || PK.phase !== 'idle';
   $('#s-note').textContent = s.mid < PACK_PRICE ? `Te faltan ${(PACK_PRICE - s.mid).toLocaleString('es-CL')} MID para un sobre. Gana batallas en el modo competitivo.` : '';
@@ -7097,7 +7168,7 @@ function renderDev() {
     <div class="row2">Próximos números <input id="dv-lkd" maxlength="3" placeholder="ej. 777" value="${esc(DEV.luckDigits)}" style="width:70px"> bolitas por tiro <input id="dv-lkb" type="number" min="1" max="60" value="${DEV.luckBalls || 7}" style="width:60px"><button id="dv-lkset">Aplicar</button></div>
     <div class="mutetxt" style="color:#8fbfa8">Con números anotados, el próximo tiro hace girar las ruletas sí o sí y salen esos números (se usan una vez).</div>
     <h4>Colección</h4>
-    <div class="row2"><button id="dv-all">Dar 3 copias de todas las cartas</button><button id="dv-allholo">Dar 3 holográficas de todo</button><button id="dv-night">Reabrir Mercado Nocturno</button><button id="dv-allneg">Dar 3 negativas de todo</button></div>
+    <div class="row2"><button id="dv-all">Dar 3 copias de todas las cartas</button><button id="dv-allholo">Dar 3 holográficas de todo</button><button id="dv-night">Reabrir Mercado Nocturno</button><button id="dv-reac">Cambiar reacciones de la tienda</button><button id="dv-allneg">Dar 3 negativas de todo</button></div>
     <h4>Partida</h4>
     ${G ? (() => {
       const me = G.P[0], foe = G.P[1];
@@ -7129,6 +7200,7 @@ function renderDev() {
   box.querySelector('#dv-lkset').onclick = () => { const d = (box.querySelector('#dv-lkd').value || '').replace(/\D/g, ''); DEV.luckDigits = d.length === 3 ? d : ''; DEV.luckBalls = Math.max(1, Math.min(60, Math.floor(+box.querySelector('#dv-lkb').value || 7))); if (d && d.length !== 3) toast({ text: 'Escribe exactamente 3 dígitos.' }); refresh(); if (typeof renderLuck === 'function' && LK.shown) renderLuck(); };
   box.querySelector('#dv-negset').onclick = () => { s.forceNeg = Math.max(0, Math.floor(+box.querySelector('#dv-neg').value || 0)); Comp.save(); refresh(); };
   box.querySelector('#dv-holoset').onclick = () => { s.forceHolo = Math.max(0, Math.floor(+box.querySelector('#dv-holo').value || 0)); Comp.save(); refresh(); };
+  if (box.querySelector('#dv-reac')) box.querySelector('#dv-reac').onclick = () => { Comp.load().reacShop = null; Comp.save(); refresh(); };
   if (box.querySelector('#dv-night')) box.querySelector('#dv-night').onclick = () => { const st = Comp.load(); st.market = null; Comp.save(); nightBtnState(); refresh(); };
   box.querySelector('#dv-allneg').onclick = () => { s.neg = s.neg || {}; s.holo = s.holo || {}; for (const d of DEFS) s.neg[d.key] = MAX_OWNED; Comp.fixDecks(); Comp.save(); refresh(); };
   box.querySelector('#dv-all').onclick = () => { s.holo = s.holo || {}; s.neg = s.neg || {}; for (const d of DEFS) s.coll[d.key] = MAX_OWNED; Comp.save(); refresh(); };
@@ -7403,29 +7475,35 @@ const CHAT_EMOJI = [['😂', 'Risa'], ['😳', 'Sorpresa'], ['🤔', 'Pensando']
 const CHAT_MSGS = ['Hola', '¿PERO QUÉ HA SIDO ESO?', 'Ah bueeeeno', 'Te he pillao eh?', 'Nos vemos del otro lado...', 'Nadie tiene enemigos...', 'Lo mismo pero más barato', 'Maravillosa jugada', 'Bueno... quién tiene hambre', "IT'S TIME TO STOP", 'No, no, hay que cerrar el estadio'];
 function chatBarRender() {
   const bar = $('#chatbar'); if (!bar) return;
-  bar.innerHTML = `${CHAT_EMOJI.map(([e, t], i) => `<button class="chemo" data-che="${i}" title="${esc(t)}">${e}</button>`).join('')}<button class="chmsgbtn" id="chmsgbtn" title="Mensajes predeterminados">💬</button><div id="chmenu" class="hidden">${CHAT_MSGS.map((m, i) => `<button data-chm="${i}">${esc(m)}</button>`).join('')}</div>`;
+  bar.innerHTML = `${CHAT_EMOJI.map(([e, t], i) => `<button class="chemo" data-che="${i}" title="${esc(t)}">${e}</button>`).join('')}<button class="chmsgbtn" id="chrxbtn" title="Tus reacciones">🎭</button><button class="chmsgbtn" id="chmsgbtn" title="Mensajes predeterminados">💬</button><div id="chmenu" class="hidden">${CHAT_MSGS.map((m, i) => `<button data-chm="${i}">${esc(m)}</button>`).join('')}</div><div id="chrx" class="hidden"></div>`;
   bar.querySelectorAll('[data-che]').forEach(b => b.onclick = () => chatSend({ e: +b.dataset.che }));
   bar.querySelectorAll('[data-chm]').forEach(b => b.onclick = () => { $('#chmenu').classList.add('hidden'); chatSend({ m: +b.dataset.chm }); });
-  $('#chmsgbtn').onclick = ev => { ev.stopPropagation(); $('#chmenu').classList.toggle('hidden'); };
+  $('#chmsgbtn').onclick = ev => { ev.stopPropagation(); $('#chrx').classList.add('hidden'); $('#chmenu').classList.toggle('hidden'); };
+  $('#chrxbtn').onclick = ev => {
+    ev.stopPropagation(); $('#chmenu').classList.add('hidden'); const x = $('#chrx');
+    if (x.classList.contains('hidden')) { x.innerHTML = reacMenuHTML(); x.querySelectorAll('[data-chx]').forEach(b => b.onclick = () => { x.classList.add('hidden'); chatSend({ x: b.dataset.chx }); }); }
+    x.classList.toggle('hidden');
+  };
 }
-document.addEventListener('click', e => { const m = $('#chmenu'); if (m && !m.classList.contains('hidden') && !e.target.closest('#chatbar')) m.classList.add('hidden'); });
-function chatText(o) { return o.e != null ? (CHAT_EMOJI[o.e] || [''])[0] : CHAT_MSGS[o.m] || ''; }
+document.addEventListener('click', e => { if (!e.target.closest('#chatbar')) for (const m of [$('#chmenu'), $('#chrx')]) if (m) m.classList.add('hidden'); });
+function chatText(o) { if (o.x != null) return REACS_BY_ID.has(o.x) ? reacText(REACS_BY_ID.get(o.x)) : ''; return o.e != null ? (CHAT_EMOJI[o.e] || [''])[0] : CHAT_MSGS[o.m] || ''; }
 // Muestra el mensaje en el historial y en un globo desde el lugar del jugador (pi = asiento)
 function chatShow(pi, o) {
   if (!G || $('#game').classList.contains('hidden')) return;
-  const txt = chatText(o); if (!txt) return;
+  const txt = chatText(o), rx = o.x != null ? REACS_BY_ID.get(o.x) : null; if (!txt) return;
   const who = SPEC ? specName(pi) : pi === ME ? 'Tú' : (MATCH && MATCH.foeName) || (MP ? 'Rival' : 'Computadora');
   const el = document.createElement('div'); el.className = 'chatline' + (pi === ME ? ' me' : ' foe');
-  el.innerHTML = `<b>${esc(who)}:</b> <span${o.e != null ? ' class="chbig"' : ''}>${esc(txt)}</span>`;
+  el.innerHTML = `<b>${esc(who)}:</b> ${rx ? reacHTML(rx, true) : `<span${o.e != null ? ' class="chbig"' : ''}>${esc(txt)}</span>`}`;
   $('#log').appendChild(el); $('#log').scrollTop = 1e9;
   const side = document.querySelector(`#game .side.${pi === ME ? 'me' : 'foe'} .piles`) || document.querySelector(`#game .side.${pi === ME ? 'me' : 'foe'}`);
   const old = document.querySelector(`.chbubble.p${pi}`); if (old) old.remove();
-  const b = document.createElement('div'); b.className = `chbubble p${pi === ME ? 'me' : 'foe'} p${pi}` + (o.e != null ? ' emo' : '');
-  b.textContent = txt;
+  const b = document.createElement('div'); b.className = `chbubble p${pi === ME ? 'me' : 'foe'} p${pi}` + (rx ? ' rx' : o.e != null ? ' emo' : '');
+  if (rx) b.innerHTML = reacHTML(rx); else b.textContent = txt;
   document.body.appendChild(b);
   if (side) { const r = side.getBoundingClientRect(); b.style.left = (r.right + 8) + 'px'; b.style.top = (pi === ME ? r.top + r.height * .15 : r.top + r.height * .35) + 'px'; }
-  try { Snd.play(o.e != null ? 'chime' : 'swish'); } catch (e) { }
-  setTimeout(() => { b.classList.add('out'); setTimeout(() => b.remove(), 500); }, o.e != null ? 2600 : 3400);
+  if (rx) { const a = b.getBoundingClientRect(); if (a.right > innerWidth - 6) b.style.left = Math.max(6, innerWidth - 6 - a.width) + 'px'; if (a.bottom > innerHeight - 6) b.style.top = Math.max(6, innerHeight - 6 - a.height) + 'px'; }
+  try { if (rx) reacSnd(rx); else Snd.play(o.e != null ? 'chime' : 'swish'); } catch (e) { }
+  setTimeout(() => { b.classList.add('out'); setTimeout(() => b.remove(), 500); }, rx ? 4200 : o.e != null ? 2600 : 3400);
 }
 // Contra el spam: 5 mensajes con menos de 5 s entre uno y otro bloquean el chat durante 5 s
 const CHAT_GAP = 5000, CHAT_BURST = 5, CHAT_COOL = 5000, CHAT_LIM = { last: 0, n: 0, until: 0 };
@@ -7440,13 +7518,13 @@ function chatCool() {
   const bar = $('#chatbar'), left = Math.ceil((CHAT_LIM.until - Date.now()) / 1000);
   bar.classList.toggle('cool', left > 0); bar.dataset.left = left > 0 ? `Espera ${left} s` : '';
   bar.querySelectorAll('button').forEach(b => { b.disabled = left > 0; });
-  if (left > 0) { $('#chmenu').classList.add('hidden'); setTimeout(chatCool, 200); }
+  if (left > 0) { $('#chmenu').classList.add('hidden'); $('#chrx').classList.add('hidden'); setTimeout(chatCool, 200); }
 }
 function chatSend(o) {
   if (!chatAllowed()) return;
   if (!G || G.over && !MP) { /* también se puede reaccionar al final */ }
   chatShow(ME, o);
-  if (MP && MP.game) NET.send({ t: 'chat', e: o.e, m: o.m });
+  if (MP && MP.game) NET.send({ t: 'chat', e: o.e, m: o.m, x: o.x });
   else aiChatReply(o);
 }
 // ---------- la computadora también reacciona (solo contra la COM) ----------
@@ -7687,6 +7765,202 @@ function renderDiceShop() {
     if (ok && DiceCos.buy(d.id)) Snd.play('holo');
     renderShop();
   });
+}
+
+// ===== Portals: reacciones que se compran en la tienda =====
+// Dibujos propios (SVG) con animación en reacciones.css. Las personas son caritas de emoji genéricas, sin parecido con nadie.
+// kind 'dibujo': emoji nuevo, con frase opcional (cap). kind 'frase': mensaje escrito con efecto (fx).
+const REAC_N = 5, REAC_MS = 24 * 3600e3, REAC_MIN = 10000, REAC_MAX = 15000;
+const RX_Y = '#ffd23f', RX_Y2 = '#f2b01e', RX_K = '#1b1230';
+// Piezas que se repiten
+const rxEye = (x, y, r = 4) => `<circle class="nl" cx="${x}" cy="${y}" r="${r}" fill="${RX_K}"/><circle class="nl" cx="${x + r * .3}" cy="${y - r * .35}" r="${r * .35}" fill="#fff"/>`;
+const rxTxt = (x, y, s, t, fill = '#fff', extra = '') => `<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" fill="${fill}" stroke-width="${s * .22}" paint-order="stroke" class="rxt" ${extra}>${t}</text>`;
+const rxPumpkin = (x, y, s, cls) => `<g transform="translate(${x} ${y}) scale(${s})"><g class="${cls}">
+  <path d="M-9 28q-3 9-7 9M9 28q3 9 7 9" fill="none" stroke-width="5"/><path d="M-9 28q-3 9-7 9M9 28q3 9 7 9" fill="none" stroke="#f08a24" stroke-width="2.4"/>
+  <path d="M-15 16L-26 5M15 16L26 5" fill="none" stroke-width="7"/><path d="M-15 16L-26 5M15 16L26 5" fill="none" stroke="#f08a24" stroke-width="3.6"/>
+  <ellipse cx="0" cy="20" rx="14" ry="12" fill="#e87817"/><path d="M-6 10q-4 10 0 20M6 10q4 10 0 20" fill="none" stroke="#b85609" stroke-width="1.6"/>
+  <path d="M-19 -14L-17 -31L-5 -22ZM19 -14L17 -31L5 -22Z" fill="#f08a24"/><path class="nl" d="M-15.500 -18l0-7 6 5ZM15.500 -18l0-7-6 5Z" fill="#ffc27a"/>
+  <path d="M-2-22q-1-8 5-9l2 3q-4 1-3 6Z" fill="#4f8f35"/>
+  <ellipse cx="0" cy="-7" rx="23" ry="17" fill="#f58f27"/><path d="M-9-22q-9 14 0 29M9-22q9 14 0 29" fill="none" stroke="#c96210" stroke-width="1.6"/>
+  <path class="nl" d="M-14-7l5-7 5 7ZM14-7l-5-7-5 7Z" fill="${RX_K}"/><path class="nl" d="M-11-1q11 9 22 0l-3 5-3-2-2 3-3-2-3 2-2-3-3 2Z" fill="${RX_K}"/><path class="nl" d="M-2-4h4l-2 3Z" fill="${RX_K}"/>
+  <path d="M-19-2l-10-2M-19 2l-10 2M19-2l10-2M19 2l10 2" fill="none" stroke-width="1.5"/></g></g>`;
+const rxWorker = (cls, hat, body, tool) => `<g class="${cls}"><path d="M22 98q0-26 28-26t28 26Z" fill="${body}"/>${tool}
+  <circle cx="50" cy="50" r="24" fill="${RX_Y}"/>${rxEye(42, 49)}${rxEye(59, 49)}<path d="M38 41q4-3 8-1M54 40q4-2 8 1" fill="none"/><path d="M42 60q8 6 17-1" fill="none"/>${hat}</g>`;
+const REACS = [
+  { id: 'glorp', name: 'Gatito alien', snd: 'glorp', svg: `<g class="rx-bob"><path d="M22 40L17 11L41 25ZM78 40L83 11L59 25Z" fill="#5fd35a"/><path class="nl" d="M25 32l-3-13 11 8ZM75 32l3-13-11 8Z" fill="#b9f59a"/>
+    <path d="M42 24q-2-12-9-14M58 24q2-12 9-14" fill="none"/><circle cx="32" cy="9" r="4" fill="#d6ff6b"/><circle cx="68" cy="9" r="4" fill="#d6ff6b"/>
+    <path d="M30 88q-2-24 20-24t20 24Z" fill="#4bbd48"/><ellipse cx="50" cy="48" rx="34" ry="27" fill="#6fe066"/><path class="nl" d="M27 34q10-9 24-8" stroke="#c9ffb0" stroke-width="3" fill="none" style="stroke:#c9ffb0"/>
+    <path d="M22 43q14-3 23 13q-18 7-23-13ZM78 43q-14-3-23 13q18 7 23-13Z" fill="#140d26"/><ellipse class="nl" cx="30" cy="48" rx="3.500" ry="2.500" fill="#fff"/><ellipse class="nl" cx="70" cy="48" rx="3.500" ry="2.500" fill="#fff"/>
+    <path class="nl" d="M47.500 59h5l-2.500 3Z" fill="#1b1230"/><path d="M43 64q3.500 4 7 0q3.500 4 7 0" fill="none"/></g>
+    <rect x="4" y="85" width="92" height="12" rx="3" fill="#9a6236"/><path d="M12 91h26M52 92h34" fill="none" stroke="#6d4322" stroke-width="1.6"/>
+    <g class="rx-pawa"><ellipse cx="30" cy="80" rx="9" ry="7.500" fill="#6fe066"/><path d="M27 82v4M32 82v4" fill="none"/></g><g class="rx-pawb"><ellipse cx="70" cy="80" rx="9" ry="7.500" fill="#6fe066"/><path d="M68 82v4M73 82v4" fill="none"/></g>` },
+  { id: 'esqueleto', name: 'Esqueleto guerrero', snd: 'raah', cap: '¡RAAAAH!', svg: `<g class="rx-shake"><path d="M34 98V76h30v22Z" fill="#6b4a33"/><path d="M37 80h24M37 87h24M37 94h24" fill="none" stroke="#e9e2cc" stroke-width="3.200"/>
+    <g class="rx-jaw"><path d="M34 60h30v9q-3 8-15 8t-15-8Z" fill="#d8cfb4"/><path d="M40 61v5M46 61v5M52 61v5M58 61v5" fill="none" stroke-width="1.800"/></g>
+    <path d="M26 38q0-23 23-23t23 23q0 11-6 16v7H33v-7q-7-5-7-16Z" fill="#efe8d2"/><ellipse cx="40" cy="43" rx="6.500" ry="7.500" fill="#1b1230"/><ellipse cx="59" cy="43" rx="6.500" ry="7.500" fill="#1b1230"/><circle class="nl rx-glow" cx="40" cy="44" r="2.600" fill="#63d8ff"/><circle class="nl rx-glow" cx="59" cy="44" r="2.600" fill="#63d8ff"/>
+    <path class="nl" d="M49.500 48l-3 6h6Z" fill="#1b1230"/><path d="M40 56v5M46 56v5M52 56v5M58 56v5" fill="none" stroke-width="1.800"/>
+    <path d="M24 35Q24 9 49 9T74 35Q49 26 24 35Z" fill="#7d8796"/><path d="M46 9h7v20h-7Z" fill="#aab4c2"/><circle class="nl" cx="31" cy="28" r="1.600" fill="#1b1230"/><circle class="nl" cx="67" cy="28" r="1.600" fill="#1b1230"/></g>
+    <g class="rx-shield"><circle cx="25" cy="78" r="18" fill="#8d5a32"/><circle cx="25" cy="78" r="13" fill="#b6783f"/><path d="M25 65v26M12 78h26" fill="none" stroke="#5e3a1d"/><circle cx="25" cy="78" r="5" fill="#aab4c2"/></g>
+    <g class="rx-sword"><path d="M86 90L46 72l-3-4 5 .5L88 84Z" fill="#d5dde8"/><path d="M80 77l-5 13" fill="none" stroke-width="5"/><circle cx="89" cy="88" r="5" fill="#efe8d2"/></g>` },
+  { id: 'sorbo', name: 'Sorbo de campeón', snd: 'sorbo', svg: `<rect x="3" y="22" width="9" height="70" rx="3" fill="#7a4a2a"/><rect x="6" y="66" width="90" height="20" rx="4" fill="#e8e3f5"/><path d="M12 92v-6M90 92v-6" stroke-width="5"/>
+    <rect x="10" y="44" width="28" height="26" rx="9" fill="#fff"/><g class="rx-breath"><path d="M40 70q2-20 24-19 26 1 31 21v8H40Z" fill="#3f7de0"/><path d="M52 57q10 9 40 6" fill="none" stroke="#9cc3ff" stroke-width="3"/></g>
+    <circle cx="35" cy="45" r="18" fill="${RX_Y}"/><path d="M17 43q-1-19 18-18 15 0 18 14-7-5-13-6-14-1-17 4-1 5-6 6Z" fill="#3a2417"/><path d="M27 43q3-3 6 0M39 43q3-3 6 0" fill="none"/><path d="M29 51q7 7 15 0" fill="none"/>
+    <path d="M62 66q-3-14-10-14" fill="none" stroke-width="8"/><path d="M62 66q-3-14-10-14" fill="none" stroke="${RX_Y}" stroke-width="4"/>
+    <g class="rx-sip"><path d="M46 51L58 34l5-3" fill="none" stroke-width="4.500"/><path d="M46 51L58 34l5-3" fill="none" stroke="#ff6f91" stroke-width="2"/><path d="M50 40h17l-3 21H53Z" fill="#dff4ff"/><path class="nl rx-drink" d="M52 47h13.500l-2 12.500H54Z" fill="#ff9a3d"/></g>
+    <g class="rx-ball"><circle cx="84" cy="36" r="10" fill="#fff"/><path class="nl" d="M84 31l5 3.500-2 5.500h-6l-2-5.500Z" fill="#1b1230"/><path d="M84 31v-5M89 34.500l4.500-2M87 40l3 4M81 40l-3 4M79 34.500l-4.500-2" fill="none" stroke-width="1.600"/></g>` },
+  { id: 'captura', name: 'Misión cumplida', snd: 'mision', cap: 'Objetivo capturado', svg: `<rect x="3" y="8" width="94" height="84" rx="8" fill="#0f2a1c"/><path class="nl" d="M5 72q14-9 26-3t24-5 22 4 18-3v20q0 5-6 5H11q-6 0-6-6Z" fill="#1d4a2f"/>
+    <g class="rx-heli"><path d="M34 38q3-10 18-10 13 0 14 9l16 1v4l-18 3q-4 5-14 5-13 0-16-7Z" fill="#7ea98b"/><path d="M38 37q3-6 11-6v8H37Z" fill="#cdf5d8"/><path d="M80 32v12M52 28v-6M42 50v4M60 50v4M36 54h30" fill="none"/><path class="rx-rotor" d="M26 22h52" fill="none" stroke="#bfe8cb" stroke-width="3"/></g>
+    <path class="nl rx-beam" d="M46 54L30 84h40L56 54Z" fill="#e7ffb8" opacity=".35"/><g class="rx-cage"><path d="M51 54v12" fill="none" stroke="#bfe8cb"/><rect x="41" y="66" width="20" height="16" rx="2" fill="#d99b3a"/><path d="M41 74h20M51 66v16" fill="none"/></g>
+    <g fill="none" stroke="#8dffb4" stroke-width="1.800" class="rx-hud"><path d="M10 22v-7h9M90 22v-7h-9M10 78v7h9M90 78v7h-9"/><circle cx="51" cy="60" r="17"/><path d="M51 39v8M51 73v8M30 60h8M64 60h8"/></g>
+    <circle class="nl rx-rec" cx="16" cy="22" r="2.500" fill="#ff4b4b"/>` },
+  { id: 'arana', name: 'Monstruo desmayado', snd: 'grito', cap: '¡Auxilio, me desmayo, hay una araña en el baño!', svg: `<rect x="3" y="4" width="94" height="92" rx="8" fill="#bfe6ee"/><path d="M3 24h94M3 44h94M3 64h94M22 4v78M42 4v78M62 4v78M82 4v78" fill="none" stroke="#9fd0db" stroke-width="1.400"/><path d="M3 80h94v8q0 8-8 8H11q-8 0-8-8Z" fill="#8fb7c9"/>
+    <g class="rx-faint"><path d="M62 90q20 4 26-14-11 5-22-3Z" fill="#4c9a57"/><path d="M34 92q-5-34 16-36t20 36Z" fill="#5db368"/><path d="M42 92q-2-20 9-22t11 22Z" fill="#c9e8a8"/>
+      <path d="M66 58l9-2-4 8 8 1-6 6 6 5-9 1Z" fill="#3b7f8c"/><path d="M28 40q0-17 20-17 17 0 18 16 1 17-18 18-20 1-20-17Z" fill="#5db368"/><path d="M60 27l8-4-1 9 7 1-5 7Z" fill="#3b7f8c"/>
+      <path d="M36 36l7 4-7 3M57 36l-7 4 7 3" fill="none"/><ellipse cx="46" cy="49" rx="6" ry="4.500" fill="#7d1f35"/><path d="M41 46l2 3 2-3M48 46l2 3 2-3" fill="#fff" stroke-width="1.200"/>
+      <path d="M37 66Q22 58 32 32" fill="none" stroke-width="9.500"/><path d="M37 66Q22 58 32 32" fill="none" stroke="#5db368" stroke-width="5"/><path d="M62 70q12 4 14 14" fill="none" stroke-width="9.500"/><path d="M62 70q12 4 14 14" fill="none" stroke="#5db368" stroke-width="5"/></g>
+    <g class="rx-spider"><path d="M83-10v34" fill="none" stroke-width="1.200"/><path d="M83 30l-10-6-3 5M83 32l-11 1-2 6M83 30l10-6 3 5M83 32l11 1 1 6" fill="none" stroke-width="1.800"/><circle cx="83" cy="31" r="7" fill="#3a2a55"/><circle class="nl" cx="80.500" cy="31" r="2" fill="#fff"/><circle class="nl" cx="85.500" cy="31" r="2" fill="#fff"/><circle class="nl" cx="80.500" cy="31.500" r=".9" fill="#1b1230"/><circle class="nl" cx="85.500" cy="31.500" r=".9" fill="#1b1230"/></g>` },
+  { id: 'santa', name: 'Viejito de chocolate', snd: 'gugu', cap: 'Goo goo gaga', svg: `<g class="rx-wobble"><path d="M20 94q-9-20 5-36-5-14 6-23 1-20 21-27 20-1 20 17 13 10 6 28 14 14 5 41-31 7-63 0Z" fill="#d6283b"/>
+    <path d="M27 36q18-13 49-3l-1 9q-24-9-46 3Z" fill="#f7f3ff"/><circle cx="68" cy="13" r="7.500" fill="#f7f3ff"/><path d="M29 45q22-10 46-3 2 12-6 18-19 9-35 0-7-6-5-15Z" fill="#f5c6a5"/>
+    <ellipse cx="41" cy="48" rx="6.500" ry="8" fill="#fff"/><ellipse cx="62" cy="52" rx="8" ry="5" fill="#fff"/><circle class="nl" cx="38.500" cy="51" r="2.800" fill="#1b1230"/><circle class="nl" cx="66" cy="50" r="2.200" fill="#1b1230"/>
+    <path d="M27 58q3 27 28 24 27 0 22-26-9 7-18 5-4 3-10 0-12 4-22-3Z" fill="#fff"/><path d="M46 66q9-5 15 2-5 8-15-2Z" fill="#8f1f35"/><ellipse cx="53" cy="58" rx="5" ry="3.600" fill="#ec7f86"/>
+    <path d="M19 86q32 7 66 0" fill="none" stroke-width="7"/><path d="M19 86q32 7 66 0" fill="none" stroke="#2a2135" stroke-width="4"/><rect x="45" y="83" width="14" height="10" rx="2" fill="#f1c232" transform="rotate(-7 52 88)"/>
+    <path class="nl rx-foil" d="M26 70l5 12M73 66l6 9M34 24l8-9M64 78l3 6M24 60l2 5" fill="none" stroke-width="2.600" style="stroke:#ff97a3"/></g>` },
+  { id: 'cityboy', name: 'Ayudante del sheriff', snd: 'city', cap: '¡CITY BOY!', svg: `<g class="rx-lean"><path d="M18 98q0-23 32-23t32 23Z" fill="#b08a55"/><path d="M43 75l7 23 7-23Z" fill="#6b3f22"/><path d="M31 82l2.500 4.500 5 .5-3.500 3.500 1 5-5-2.500-5 2.500 1-5-3.500-3.500 5-.5Z" fill="#ffd84d" stroke-width="1.600"/>
+    <ellipse cx="50" cy="52" rx="24" ry="27" fill="${RX_Y}"/><path d="M34 44l11 4M66 44l-11 4" fill="none" stroke-width="3.200"/>${rxEye(41, 51, 3.4)}${rxEye(59, 51, 3.4)}<ellipse cx="50" cy="57" rx="4.500" ry="3.500" fill="${RX_Y2}"/>
+    <g class="rx-yell"><ellipse cx="50" cy="69" rx="11" ry="7.500" fill="#7d1f35"/><path class="nl" d="M42 66h16v-2.500q-8-3-16 0Z" fill="#fff"/><ellipse class="nl" cx="50" cy="73" rx="6" ry="2.500" fill="#ff7b8c"/></g>
+    <path d="M12 36q38-13 76 0-4 6-12 3-26-8-52 0-8 3-12-3Z" fill="#8a5a2c"/><path d="M29 32q0-24 9-24 6 0 12 4 6-4 12-4 9 0 9 24-21-7-42 0Z" fill="#a06b37"/><path d="M29 32q21-7 42 0v-5q-21-7-42 0Z" fill="#4a2c14"/></g>
+    <g class="rx-lines" fill="none" stroke="#ff5c3a" stroke-width="3.500"><path d="M82 60l12-5M83 70l13 1M18 60L6 55M17 70L4 71"/></g>` },
+  { id: 'velador', name: 'Prendo el velador', snd: 'clic', cap: 'Prendo el velador', svg: `<rect x="3" y="4" width="94" height="92" rx="8" fill="#2a2550"/><path class="nl rx-lamp" d="M66 47L50 95H95V47Z" fill="#ffe27a" opacity=".55"/><circle class="nl rx-lamp" cx="77" cy="36" r="19" fill="#ffe27a" opacity=".45"/>
+    <path d="M8 96q0-26 27-26t27 26Z" fill="#3fa65a"/><path d="M28 71l7 8 7-8" fill="#2f8447"/><circle cx="35" cy="50" r="22" fill="${RX_Y}"/>
+    <path d="M13 44q0-22 22-22 21 0 22 19-22-6-44 3Z" fill="#8c93a1"/><path d="M42 38q18-3 24 5-10 4-24 1Z" fill="#6c7380"/><circle cx="29" cy="52" r="7" fill="#eaf6ff"/><circle cx="46" cy="52" r="7" fill="#eaf6ff"/><path d="M36 51q1.500-2 3 0" fill="none"/><circle class="nl" cx="31" cy="52" r="2.600" fill="${RX_K}"/><circle class="nl" cx="48" cy="52" r="2.600" fill="${RX_K}"/><path d="M31 65q7 4 13-1" fill="none"/>
+    <path d="M78 46v28" fill="none" stroke-width="5"/><path d="M78 46v28" fill="none" stroke="#c98d4b" stroke-width="2"/><path d="M68 26h20l7 21H61Z" fill="#7a6a4a"/><path class="rx-lamp" d="M68 26h20l7 21H61Z" fill="#fff0a8"/><path d="M68 78q10-8 20 0Z" fill="#c98d4b"/><rect x="60" y="78" width="34" height="18" rx="2" fill="#7a4a2a"/>
+    <g class="rx-click"><path d="M54 86q8-6 13-22" fill="none" stroke-width="8.500"/><path d="M54 86q8-6 13-22" fill="none" stroke="${RX_Y}" stroke-width="4.500"/></g><path d="M69 47v14" fill="none" stroke="#e8e3f5" stroke-width="1.600"/><circle cx="69" cy="62" r="2.200" fill="#e8e3f5"/>` },
+  { id: 'susto', name: 'Streamer aterrorizado', snd: 'susto', svg: `<g class="rx-shake"><path d="M14 98q2-20 36-20t36 20Z" fill="#6f4bd8"/><circle cx="50" cy="48" r="35" fill="${RX_Y}"/><path class="nl" d="M22 32q28-26 56 0-28-12-56 0Z" fill="#a7d8ff" opacity=".75"/>
+    <path d="M13 46q0-39 37-39t37 39" fill="none" stroke-width="8.500"/><path d="M13 46q0-39 37-39t37 39" fill="none" stroke="#59d0c4" stroke-width="4.500"/><rect x="7" y="40" width="12" height="21" rx="5" fill="#2f2a4d"/><rect x="81" y="40" width="12" height="21" rx="5" fill="#2f2a4d"/>
+    <path d="M27 30q6-6 13-4M60 26q7-2 13 4" fill="none" stroke-width="3"/><circle cx="36" cy="45" r="10.500" fill="#fff"/><circle cx="64" cy="45" r="10.500" fill="#fff"/><g class="rx-pupil"><circle class="nl" cx="36" cy="45" r="3" fill="${RX_K}"/><circle class="nl" cx="64" cy="45" r="3" fill="${RX_K}"/></g>
+    <path d="M24 82q-2-19 14-20l13 1q5 3 1 6l1 3q3 4-2 6-5 8-14 8Z" fill="${RX_Y2}"/><path d="M76 82q2-19-14-20l-13 1q-5 3-1 6l-1 3q-3 4 2 6 5 8 14 8Z" fill="${RX_Y2}"/><path d="M40 69h11M40 74.500h10M60 69H49M60 74.500H50" fill="none" stroke-width="1.700"/></g>
+    <path class="rx-drop" d="M85 20q7 9 0 12-7-3 0-12Z" fill="#7fd6ff"/>` },
+  { id: 'bufon', name: 'Bufón de la reina', snd: 'bufon', svg: `<rect x="56" y="24" width="40" height="72" rx="5" fill="#8a2f4b"/><path d="M58 24q18-16 36 0Z" fill="#d8a62c"/><path d="M58 96q1-34 18-34t18 34Z" fill="#7a45c4"/><path d="M71 64l5 32 5-32Z" fill="#f3e9ff"/>
+    <circle cx="76" cy="50" r="13" fill="${RX_Y}"/><path d="M63 50q-3-14 13-14t13 14q0 9 3 12-7 0-7-9-9-1-13-8-3 6-6 7 0 8-6 10 3-4 3-12Z" fill="#5a2f1a"/><path d="M64 37l-2-14 8 6 6-9 6 9 8-6-2 14Z" fill="#ffd84d"/><circle class="nl" cx="76" cy="31" r="2.200" fill="#e8365d"/><path d="M69 51h5M79 51h5" fill="none"/><path d="M73 57q3 1 6-1" fill="none"/>
+    <g class="rx-jester"><path d="M22 74l-9 18h-7M36 74l6 17h8" fill="none" stroke-width="8"/><path d="M22 74l-9 18h-7" fill="none" stroke="#2f9e8f" stroke-width="4"/><path d="M36 74l6 17h8" fill="none" stroke="#e8455a" stroke-width="4"/>
+      <path d="M19 58L6 46M38 58l12-13" fill="none" stroke-width="7.500"/><path d="M19 58L6 46" fill="none" stroke="#e8455a" stroke-width="3.600"/><path d="M38 58l12-13" fill="none" stroke="#2f9e8f" stroke-width="3.600"/>
+      <path d="M29 53h-11l2 23h9Z" fill="#e8455a"/><path d="M29 53h11l-2 23h-9Z" fill="#2f9e8f"/><circle cx="29" cy="40" r="13" fill="${RX_Y}"/><path d="M16 36Q12 18 3 25q1-14 15-12 6 1 11 11Z" fill="#e8455a"/><path d="M42 36q4-18 13-11-1-14-15-12-6 1-11 11Z" fill="#2f9e8f"/><path d="M16 37q13-13 26 0-13-5-26 0Z" fill="#ffd84d"/><circle cx="4" cy="26" r="3" fill="#ffd84d"/><circle cx="54" cy="26" r="3" fill="#ffd84d"/>
+      <path d="M22 41q2-3 4 0M32 41q2-3 4 0" fill="none"/><path d="M23 46q6 7 12 0Z" fill="#7d1f35"/></g>` },
+  { id: 'aura', name: 'Batalla de aura', snd: 'aura', cap: '+1000 de aura', svg: `<g class="rx-auraa"><path d="M4 94q-4-30 6-44-2-18 8-26 0 9 6 10 0-18 9-26 0 16 8 24 7 10 3 26 6 14 2 36Z" fill="#8f5cff"/><path class="nl" d="M11 94q-3-24 5-34 0-12 6-16 4 6 9 4 8 12 5 24 4 9 1 22Z" fill="#d3bdff"/></g>
+    <g class="rx-aurab"><path d="M96 94q4-30-6-44 2-18-8-26 0 9-6 10 0-18-9-26 0 16-8 24-7 10-3 26-6 14-2 36Z" fill="#ffb52e"/><path class="nl" d="M89 94q3-24-5-34 0-12-6-16-4 6-9 4-8 12-5 24-4 9-1 22Z" fill="#ffeaa3"/></g>
+    <g class="rx-posea"><path d="M18 66L10 92M29 66l8 26" fill="none" stroke-width="6.500"/><path d="M16 48h16l-2 22H18Z" fill="#2c2550"/><path d="M17 51L7 60l9 8M31 51l8-9-7-8" fill="none" stroke-width="5.500"/><circle cx="24" cy="38" r="10" fill="${RX_Y}"/><path d="M15 36h19v4H25l-2 3h-5Z" fill="${RX_K}"/><path d="M22 45q4 1 6-1" fill="none" stroke-width="1.700"/></g>
+    <g class="rx-poseb"><path d="M82 66l8 26M71 66l-8 26" fill="none" stroke-width="6.500"/><path d="M84 48H68l2 22h12Z" fill="#a32242"/><path d="M83 51l9-14M69 51l12 8" fill="none" stroke-width="5.500"/><circle cx="76" cy="38" r="10" fill="${RX_Y}"/><path d="M66 34q3-12 14-9 7 2 6 10-6-4-20-1Z" fill="#3a2417"/><path d="M70 38l4 1M82 38l-4 1M73 44q3-2 6 0" fill="none" stroke-width="1.700"/></g>
+    <path class="rx-bolt" d="M53 34l-9 17h6l-4 16 12-20h-7l6-13Z" fill="#fff"/>` },
+  { id: 'calabaza', name: 'Gatos calabaza', snd: 'gatos', svg: `<path class="nl" d="M4 93h92" style="stroke:#8f5cff" stroke-width="4"/>${rxPumpkin(20, 58, .66, 'rx-dance')}${rxPumpkin(80, 58, .66, 'rx-dance')}${rxPumpkin(50, 54, .84, 'rx-dance')}
+    <g class="rx-notes nl" fill="#5cc8ff"><path d="M9 24v-13l9-2v12a3 3 0 1 1-2-3v-6l-5 1v11a3 3 0 1 1-2 0Z"/><path d="M86 22V11l7-2v3l-5 1v9a3 3 0 1 1-2 0Z"/></g>` },
+  { id: 'sincera', name: 'Mirada sincera', snd: 'sincera', cap: '¿Por qué habría de mentirte?', svg: `<g class="rx-zoom"><path d="M12 98q2-21 26-23h24q24 2 26 23Z" fill="#17131f"/><path d="M37 66h26v13q-13 6-26 0Z" fill="#241d33"/><circle cx="68" cy="13" r="9" fill="#e9c46a"/><path d="M19 50Q17 13 50 13t31 37q-2 14-8 18H27q-6-4-8-18Z" fill="#e9c46a"/>
+    <ellipse cx="50" cy="47" rx="26" ry="28" fill="${RX_Y}"/><path d="M24 41q4-24 28-24 22 0 24 24-13-4-22-17-9 14-30 17Z" fill="#f3d484"/><path d="M29 35q8-5 15-1M56 34q8-4 15 1" fill="none"/>
+    <ellipse cx="38" cy="47" rx="8.500" ry="9.500" fill="#fff"/><ellipse cx="62" cy="47" rx="8.500" ry="9.500" fill="#fff"/><circle cx="38" cy="47" r="5.500" fill="#4fa8ff" stroke-width="1.400"/><circle cx="62" cy="47" r="5.500" fill="#4fa8ff" stroke-width="1.400"/><circle class="nl" cx="38" cy="47" r="2.400" fill="${RX_K}"/><circle class="nl" cx="62" cy="47" r="2.400" fill="${RX_K}"/><circle class="nl" cx="40" cy="44.500" r="1.500" fill="#fff"/><circle class="nl" cx="64" cy="44.500" r="1.500" fill="#fff"/>
+    <path d="M36 62q14 11 28 0-14 4-28 0Z" fill="#fff"/><path d="M35 61.500q1 2 3 2M65 61.500q-1 2-3 2" fill="none"/></g>` },
+  { id: 'chamba', name: 'Nos roba la chamba', snd: 'chamba', cap: 'Nos roba la chamba', svg:
+    rxWorker('rx-w1', '<path d="M28 34q-9-17 7-20 5-11 15-9 11-2 15 9 16 3 7 20Z" fill="#fff"/><path d="M29 34h42v7q-21-5-42 0Z" fill="#e8e3f5"/>', '#f7f3ff', '<path d="M50 74v24M42 82h.1M42 90h.1M58 82h.1M58 90h.1" fill="none"/><path d="M82 98V72" fill="none" stroke-width="5"/><ellipse cx="82" cy="65" rx="7" ry="9" fill="#aab4c2"/>')
+    + rxWorker('rx-w2', '<path d="M27 38q0-24 23-24t23 24Z" fill="#ffb52e"/><path d="M22 37q28-6 56 0v5q-28-6-56 0Z" fill="#f29a12"/><path d="M46 15h8v20h-8Z" fill="#ffd36b"/>', '#f2701d', '<path d="M34 76v22M66 76v22" fill="none" stroke="#fff27a" stroke-width="5"/><path d="M83 98V66" fill="none" stroke-width="5"/><path d="M72 58h22v10H72Z" fill="#8c93a1"/>')
+    + rxWorker('rx-w3', '<path d="M26 40q0-26 24-26t24 26q-24-9-48 0Z" fill="#58b7a5"/><circle cx="50" cy="26" r="6" fill="#dff4ff"/>', '#8fdccd', '<path d="M38 75q0 14 12 14t12-14" fill="none" stroke="#3a4668" stroke-width="3"/><circle cx="50" cy="91" r="4.500" fill="#aab4c2"/><path d="M76 72h16v22H76Z" fill="#fff"/><path d="M84 77v11M78.500 82.500h11" fill="none" stroke="#e8365d" stroke-width="3.500"/>') },
+  { id: 'oi', name: 'Oi, oi, oi', kind: 'frase', snd: 'oi', txt: 'Oi, oi, oi, a eye, eye', fx: 'salta', c: '#ff8a1f' },
+  { id: 'fah', name: 'Fahhhhhhh', kind: 'frase', snd: 'fah', txt: 'FAHHHHHHH', fx: 'crece', c: '#e0263f' },
+  { id: 'everest', name: 'La cima del mundo', kind: 'frase', snd: 'cima', txt: 'El monte Everest no tiene nada en contra de mí, porque estoy en la cima del mundo', fx: 'sube', c: '#2f7fd6' },
+  { id: 'ia', name: '¿Esto es IA?', kind: 'frase', snd: 'duda', txt: '¿Esto es IA?', fx: 'duda', c: '#7a45c4' },
+  { id: 'hdmi', name: 'Pásenme el HDMI', kind: 'frase', snd: 'cable', txt: 'Pásenme el HDMI que me voy a proyectar', fx: 'proyecta', c: '#0f8f7d' },
+  { id: 'ysisi', name: 'Y si sí', kind: 'frase', snd: 'sisi', txt: 'Y si sí', fx: 'brilla', c: '#c98a00' }
+];
+for (const r of REACS) r.kind = r.kind || 'dibujo';
+const REACS_BY_ID = new Map(REACS.map(r => [r.id, r]));
+const Reac = {
+  owned(id) { return (Comp.load().reac || []).includes(id); },
+  mine() { return REACS.filter(r => this.owned(r.id)); },
+  // La vitrina: 5 reacciones que aún no tienes, a precio al azar. Cambia cada 24 horas, con el juego abierto o cerrado.
+  shop(now = Date.now()) {
+    const s = Comp.load(); let v = s.reacShop;
+    if (v && v.t > now) { v.t = now; Comp.save(); } // el reloj del equipo se atrasó: la espera nunca pasa de 24 h
+    if (!v || now >= v.t + REAC_MS) {
+      const t = v ? v.t + Math.floor((now - v.t) / REAC_MS) * REAC_MS : now;
+      const pool = REACS.filter(r => !this.owned(r.id)), items = [];
+      while (items.length < REAC_N && pool.length) items.push({ id: pool.splice(Math.floor(Math.random() * pool.length), 1)[0].id, price: REAC_MIN + 50 * Math.floor(Math.random() * ((REAC_MAX - REAC_MIN) / 50 + 1)) });
+      v = s.reacShop = { t, items }; Comp.save();
+    }
+    return v;
+  },
+  left() { return Math.max(0, this.shop().t + REAC_MS - Date.now()); },
+  buy(id) {
+    const s = Comp.load(), it = this.shop().items.find(x => x.id === id);
+    if (!it) return 'La vitrina ya cambió';
+    if (this.owned(id)) return 'Ya tienes esa reacción';
+    if (s.mid < it.price) return `Te faltan ${(it.price - s.mid).toLocaleString('es-CL')} MID`;
+    s.mid -= it.price; (s.reac = s.reac || []).push(id); Comp.save(); return null;
+  }
+};
+// ---------- dibujo ----------
+const reacText = r => r.txt || r.cap || r.name;
+const reacSVG = r => `<svg class="rxsvg" viewBox="0 0 100 100" role="img" aria-label="${esc(r.name)}">${r.svg}</svg>`;
+// quieto: sin animación (historial y botones del chat)
+function reacHTML(r, quieto) {
+  const q = quieto ? ' quieto' : '';
+  if (r.kind === 'frase') return `<span class="rxfrase fx-${r.fx}${q}" style="--rxc:${r.c}">${r.fx === 'salta' ? r.txt.split(' ').map((w, i) => `<i style="animation-delay:${i * .12}s">${esc(w)}</i>`).join(' ') : `<i>${esc(r.txt)}</i>`}</span>`;
+  return `<span class="rxdib${q}">${reacSVG(r)}${r.cap && !quieto ? `<b class="rxcap">${esc(r.cap)}</b>` : ''}</span>`;
+}
+// ---------- sonidos propios, hechos con el sintetizador del juego ----------
+const REAC_SND = {
+  glorp: S => { [0, .16, .32, .48].forEach((d, i) => { S.noise(.07, .25, 260, d); S.tone(420 + i * 60, .13, 'sine', .1, 760 + i * 40, d); }); },
+  raah: S => { S.tone(210, .9, 'sawtooth', .09, 120); S.tone(217, .9, 'square', .04, 128); S.noise(.8, .16, 900); [.1, .4, .7].forEach(d => { S.noise(.09, .3, 2600, d, 4); S.tone(880, .16, 'triangle', .06, 620, d); }); },
+  sorbo: S => { for (let i = 0; i < 9; i++) S.noise(.05, .16, 900 + i * 130, i * .065, 5); S.tone(330, .4, 'sine', .08, 262, .75); },
+  mision: S => { for (let i = 0; i < 8; i++) S.noise(.05, .2, 180, i * .07); [392, 392, 587].forEach((f, i) => S.tone(f, i === 2 ? .6 : .14, 'square', .05, null, .55 + i * .15)); },
+  grito: S => { S.tone(620, .5, 'sawtooth', .06, 1150); S.tone(1150, .45, 'sawtooth', .05, 300, .5); S.noise(.15, .3, 180, 1); S.tone(90, .25, 'sine', .3, 45, 1); },
+  gugu: S => { [[300, 220], [300, 220], [380, 520], [480, 330]].forEach(([a, b], i) => S.tone(a, .19, 'triangle', .13, b, i * .24)); },
+  city: S => { S.tone(330, .2, 'sawtooth', .08, 420); S.tone(300, .1, 'sawtooth', .07, 330, .23); S.tone(440, .55, 'sawtooth', .09, 250, .38); },
+  clic: S => { S.noise(.03, .4, 3200, .25, 3); S.noise(.03, .3, 1800, .32, 3); S.tone(784, .5, 'sine', .07, null, .36); },
+  susto: S => { S.tone(1400, .5, 'sawtooth', .05, 1600); S.tone(1480, .5, 'sawtooth', .05, 1690); for (let i = 0; i < 6; i++) S.noise(.04, .15, 2200, .5 + i * .06); },
+  bufon: S => { [659, 784, 659, 988, 784, 1175].forEach((f, i) => S.tone(f, .15, 'triangle', .1, null, i * .12)); for (let i = 0; i < 6; i++) S.noise(.04, .1, 6000, i * .12, 6); },
+  aura: S => { S.tone(70, 1.2, 'sawtooth', .1, 260); S.noise(1.1, .14, 700); S.tone(523, .7, 'triangle', .08, 1046, .5); },
+  gatos: S => { for (let i = 0; i < 8; i++) { S.tone(130, .12, 'sine', .3, 50, i * .2); S.noise(.04, .12, 7000, i * .2 + .1, 3); } [440, 523, 659, 523, 440, 659, 784, 659].forEach((f, i) => S.tone(f, .11, 'square', .035, null, i * .2)); },
+  sincera: S => { [262, 311, 370].forEach((f, i) => S.tone(f, 1.3, 'sine', .07, null, i * .18)); S.tone(1480, .5, 'sine', .03, null, .7); },
+  chamba: S => { [0, .3, .6].forEach((d, i) => { S.noise(.05, .3, 1500, d, 4); S.tone([392, 494, 587][i], .2, 'triangle', .1, null, d + .04); }); },
+  oi: S => { [0, .2, .4].forEach(d => S.tone(300, .15, 'sawtooth', .08, 430, d)); S.tone(392, .15, 'sawtooth', .07, 330, .7); S.tone(523, .3, 'sawtooth', .07, 392, .9); },
+  fah: S => { S.noise(.25, .25, 3500); S.tone(230, 1.2, 'sawtooth', .1, 170, .06); S.tone(460, 1.2, 'triangle', .07, 330, .06); },
+  cima: S => { S.noise(1.2, .1, 900); [294, 440, 587, 880].forEach((f, i) => S.tone(f, .7, 'triangle', .08, null, i * .18)); },
+  duda: S => { S.tone(440, .16, 'triangle', .1, 415); S.tone(494, .16, 'triangle', .1, null, .2); S.tone(523, .35, 'triangle', .1, 784, .4); },
+  cable: S => { S.noise(.05, .35, 1200, 0, 3); S.tone(523, .18, 'sine', .1, null, .15); S.tone(784, .35, 'sine', .1, null, .32); },
+  sisi: S => { [523, 659, 988].forEach((f, i) => S.tone(f, .4, 'triangle', .1, null, i * .15)); [2093, 2637].forEach((f, i) => S.tone(f, .5, 'sine', .04, null, .45 + i * .1)); }
+};
+function reacSnd(r) { if (!Snd.on || !Snd.ctx) return; try { (REAC_SND[r.snd] || (() => Snd.play('chime')))(Snd); } catch (e) { } }
+// ---------- tienda ----------
+let REAC_TIMER = null;
+const reacClock = ms => { const s = Math.ceil(ms / 1000), z = n => String(n).padStart(2, '0'); return `${z(Math.floor(s / 3600))}:${z(Math.floor(s / 60) % 60)}:${z(s % 60)}`; };
+function renderReacShop() {
+  const box = $('#reacshop'), s = Comp.load(), v = Reac.shop(), mid = n => n.toLocaleString('es-CL'), sig = v.t;
+  const tile = (r, pie) => `<div class="bitem ritem ${pie ? '' : 'on'}"><div class="rprev" data-rprev="${r.id}">${reacHTML(r)}</div><div class="bname">${esc(r.name)}</div><button class="secondary" data-rtry="${r.id}">▶ Probar</button>${pie || '<button disabled>✔ Ya es tuya</button>'}</div>`;
+  const items = v.items.map(it => { const r = REACS_BY_ID.get(it.id); return r ? tile(r, Reac.owned(r.id) ? '' : `<button data-rbuy="${r.id}" ${s.mid < it.price ? 'disabled' : ''}><span class="rcmp">Comprar · </span>${mid(it.price)} MID</button>`) : ''; }).join('');
+  const mine = Reac.mine(), nuevas = new Set(v.items.map(i => i.id)), otras = mine.filter(r => !nuevas.has(r.id));
+  box.innerHTML = `<p class="mutetxt tip">Las reacciones que compres quedan en el botón 🎭 del chat, dentro de las partidas. Tu rival también las ve.</p>
+    <div class="rhead"><h3 class="bsec">Reacciones de hoy</h3><span class="rclock">Cambian en <b id="rclock">${reacClock(Reac.left())}</b></span></div>
+    ${items ? `<div class="bgrid rgrid">${items}</div>` : '<p>🎉 Ya tienes todas las reacciones.</p>'}
+    ${otras.length ? `<h3 class="bsec">Tus reacciones · ${mine.length} de ${REACS.length}</h3><div class="bgrid rgrid">${otras.map(r => tile(r, ' ')).join('')}</div>` : ''}`;
+  box.querySelectorAll('[data-rtry]').forEach(b => b.onclick = () => {
+    const r = REACS_BY_ID.get(b.dataset.rtry), w = box.querySelector(`[data-rprev="${r.id}"]`);
+    w.innerHTML = reacHTML(r); w.classList.remove('pop'); void w.offsetWidth; w.classList.add('pop'); Snd.init(); setTimeout(() => reacSnd(r), 120);
+  });
+  box.querySelectorAll('[data-rbuy]').forEach(b => b.onclick = async () => {
+    const r = REACS_BY_ID.get(b.dataset.rbuy), it = v.items.find(i => i.id === r.id);
+    const ok = await modal(`<h2>Comprar reacción</h2><div class="bconfirm"><div class="rprev">${reacHTML(r)}</div><p>¿Comprar <b>${esc(r.name)}</b> por <b>${mid(it.price)} MID</b>? Podrás usarla en todas tus partidas.</p></div>`,
+      [{ label: 'Comprar', value: true }, { label: 'Cancelar', value: false, cls: 'secondary' }]);
+    if (ok) { const err = Reac.shop().t !== sig ? 'La vitrina ya cambió' : Reac.buy(r.id); if (err) toast({ text: err }); else { Snd.play('holo'); chatBarRender(); } }
+    renderShop();
+  });
+  clearInterval(REAC_TIMER);
+  REAC_TIMER = setInterval(() => {
+    const c = $('#rclock'); if (!c || SHOP_TAB !== 'reacs' || $('#shop').classList.contains('hidden')) return clearInterval(REAC_TIMER);
+    if (Date.now() >= sig + REAC_MS) return renderReacShop();
+    c.textContent = reacClock(Reac.left());
+  }, 1000);
+}
+// ---------- chat ----------
+function reacMenuHTML() {
+  const m = Reac.mine(), d = m.filter(r => r.kind === 'dibujo'), f = m.filter(r => r.kind === 'frase');
+  if (!m.length) return '<p class="rxvacio">Aquí aparecen las reacciones que compres en la tienda del modo competitivo.</p>';
+  return `${d.length ? `<div class="rxgrid">${d.map(r => `<button data-chx="${r.id}" title="${esc(r.name)}">${reacHTML(r, true)}</button>`).join('')}</div>` : ''}${f.map(r => `<button class="rxf" data-chx="${r.id}">${esc(r.txt)}</button>`).join('')}`;
 }
 
 // ================= TUTORIAL: partida guiada por Aorangi =================
@@ -11242,7 +11516,7 @@ function rvEndHTML(won, done) {
 // ================= MULTIJUGADOR (PeerJS, modo competitivo) =================
 // Paso sincronizado: ambos navegadores corren la misma partida con la misma semilla.
 // Solo viajan las decisiones (índice de opción) y las jugadas ({k, u}) de cada jugador.
-const VERSION = '1.21.0';
+const VERSION = '1.22.0';
 const MP_FORFEIT = 3000, MP_PENDING_KEY = 'portals.mp.pending';
 const MP_PREFIX = 'portals-v1-';
 // ---------- salas públicas (Cloud Firestore de Firebase, por REST) ----------
@@ -11313,7 +11587,7 @@ const NET = {
     if (o.t === 'idlelose' && MP && !MP.ton) { if (MP.live) { MP.left = true; mpWinByForfeit('dejó de jugar'); } return; }
     if (o.t === 'idlewin' && MP && !MP.ton) return idleLost();
     if (o.t === 'sum') return mpGotSum(o);
-    if (o.t === 'chat') return chatShow(1 - ME, { e: o.e, m: o.m });
+    if (o.t === 'chat') return chatShow(1 - ME, { e: o.e, m: o.m, x: o.x });
     if (o.t === 'ch' || o.t === 'act' || o.t === 'roll') { if (this.gw) { const w = this.gw; this.gw = null; w(o); } else this.g.push(o); return; }
     if (o.t === 'bye') return mpPeerLeft('Tu rival salió de la sala.');
     const i = this.mw.findIndex(w => w.t === o.t); if (i >= 0) { const w = this.mw.splice(i, 1)[0]; return w.r(o); }
@@ -12369,7 +12643,7 @@ async function tonWatch(m) {
   tonWatchStop(); if (MP) mpLeave();
   const ps = seats.map(s => T.players[s]), ptr = [0, 0], list = i => T.games[m][seats[i]] || [];
   const sp = SPEC = { m, seats, names: ps.map(p => p.name), backs: ps.map(p => p.back), dice: ps.map(p => p.dice), fast: true, over: false, wake: null,
-    feed(a, o) { const i = seats.indexOf(a); if (o.t === 'chat' && !this.fast) chatShow(i, { e: o.e, m: o.m }); const w = this.wake; if (w) { this.wake = null; w(); } } };
+    feed(a, o) { const i = seats.indexOf(a); if (o.t === 'chat' && !this.fast) chatShow(i, { e: o.e, m: o.m, x: o.x }); const w = this.wake; if (w) { this.wake = null; w(); } } };
   const alive = () => SPEC === sp;
   const step = o => o.t === 'ch' || o.t === 'act', left = () => list(0).slice(ptr[0]).filter(step).length + list(1).slice(ptr[1]).filter(step).length;
   // Siguiente mensaje del jugador i que cumpla la condición; si aún no llega, espera
