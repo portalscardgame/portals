@@ -7150,7 +7150,7 @@ function renderDev() {
     <div class="row2">Próximos números <input id="dv-lkd" maxlength="3" placeholder="ej. 777" value="${esc(DEV.luckDigits)}" style="width:70px"> bolitas por tiro <input id="dv-lkb" type="number" min="1" max="60" value="${DEV.luckBalls || 7}" style="width:60px"><button id="dv-lkset">Aplicar</button></div>
     <div class="mutetxt" style="color:#8fbfa8">Con números anotados, el próximo tiro hace girar las ruletas sí o sí y salen esos números (se usan una vez).</div>
     <h4>Colección</h4>
-    <div class="row2"><button id="dv-all">Dar 3 copias de todas las cartas</button><button id="dv-allholo">Dar 3 holográficas de todo</button><button id="dv-night">Reabrir Mercado Nocturno</button><button id="dv-reac">Cambiar reacciones de la tienda</button><button id="dv-allneg">Dar 3 negativas de todo</button></div>
+    <div class="row2"><button id="dv-all">Dar 3 copias de todas las cartas</button><button id="dv-allholo">Dar 3 holográficas de todo</button><button id="dv-night">Reabrir Mercado Nocturno</button><button id="dv-reac">Cambiar reacciones de la tienda</button><button id="dv-allreac">${Reac.mine().length < REACS.length ? 'Desbloquear todas las reacciones' : '✔ Todas las reacciones desbloqueadas'}</button><button id="dv-allneg">Dar 3 negativas de todo</button></div>
     <h4>Partida</h4>
     ${G ? (() => {
       const me = G.P[0], foe = G.P[1];
@@ -7184,6 +7184,7 @@ function renderDev() {
   box.querySelector('#dv-negset').onclick = () => { s.forceNeg = Math.max(0, Math.floor(+box.querySelector('#dv-neg').value || 0)); Comp.save(); refresh(); };
   box.querySelector('#dv-holoset').onclick = () => { s.forceHolo = Math.max(0, Math.floor(+box.querySelector('#dv-holo').value || 0)); Comp.save(); refresh(); };
   if (box.querySelector('#dv-reac')) box.querySelector('#dv-reac').onclick = () => { Comp.load().reacShop = null; Comp.save(); refresh(); };
+  box.querySelector('#dv-allreac').onclick = () => { s.reac = REACS.map(r => r.id); Comp.save(); refresh(); };
   if (box.querySelector('#dv-night')) box.querySelector('#dv-night').onclick = () => { const st = Comp.load(); st.market = null; Comp.save(); nightBtnState(); refresh(); };
   box.querySelector('#dv-allneg').onclick = () => { s.neg = s.neg || {}; s.holo = s.holo || {}; for (const d of DEFS) s.neg[d.key] = MAX_OWNED; Comp.fixDecks(); Comp.save(); refresh(); };
   box.querySelector('#dv-all').onclick = () => { s.holo = s.holo || {}; s.neg = s.neg || {}; for (const d of DEFS) s.coll[d.key] = MAX_OWNED; Comp.save(); refresh(); };
@@ -11958,7 +11959,7 @@ if (typeof document !== 'undefined') {
 // ================= MULTIJUGADOR (PeerJS, modo competitivo) =================
 // Paso sincronizado: ambos navegadores corren la misma partida con la misma semilla.
 // Solo viajan las decisiones (índice de opción) y las jugadas ({k, u}) de cada jugador.
-const VERSION = '1.24.2';
+const VERSION = '1.24.3';
 const MP_FORFEIT = 3000, MP_PENDING_KEY = 'portals.mp.pending';
 const MP_PREFIX = 'portals-v1-';
 // ---------- salas públicas (Cloud Firestore de Firebase, por REST) ----------
