@@ -4402,6 +4402,7 @@ const MARKET_MULT = { n: 1, holo: 11.13, neg: 24 };
 // Muestra Beta(a,b) a partir de dos Gamma (Marsaglia-Tsang; a, b ≥ 1)
 function gammaRand(k) { const d = k - 1 / 3, c = 1 / Math.sqrt(9 * d); for (;;) { let x, v; do { const u1 = Math.random() || 1e-12, u2 = Math.random(); x = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2); v = 1 + c * x; } while (v <= 0); v = v * v * v; const u = Math.random(); if (u < 1 - 0.0331 * x ** 4 || Math.log(u) < 0.5 * x * x + d * (1 - v + Math.log(v))) return d * v; } }
 function betaRand(a, b) { const x = gammaRand(a), y = gammaRand(b); return x / (x + y); }
+const PACK_LIMIT = 5, PACK_COOLDOWN = 90 * 60e3; // sobres comprados seguidos y pausa que viene después
 const PACK_PRICE = 1500, PACK_SIZE = 5, DUP_MID = 100, MAX_OWNED = 3, HOLO_RATE = 0.01, HOLO_SELL_MID = 500, NEG_RATE = 0.00095, NEG_SELL_MID = 1000;
 
 // ¿Alcanzan las copias que tienes (on normales, oh holo, og negativas) para usar dn normales, dh holo y dg negativas?
@@ -4453,17 +4454,18 @@ const Comp = {
   // Sobre de 5 cartas: cualquier carta puede salir. La 4.ª copia se convierte en MID.
   // Variantes: normal < holográfica (1%) < negativa textless (0,095%).
   // Cada variante se guarda por separado (hasta 3 de cada una).
-  // free: sobre de regalo { n: cartas, holo: asegura una holográfica }; no se paga ni cuenta como comprado.
+  // free: sobre de regalo { n: cartas, holo: asegura una holográfica, mult: multiplica la probabilidad de las variantes }; no se paga, no cuenta como comprado ni para el límite.
   openPack(defs, free) {
     const s = this.load();
-    if (!free && s.mid < PACK_PRICE) return null;
+    if (!free && (s.mid < PACK_PRICE || this.packsLeft() <= 0)) return null;
     s.holo = s.holo || {}; s.neg = s.neg || {};
-    if (!free) { s.mid -= PACK_PRICE; s.stats.packs++; }
+    if (!free) { const n = PACK_LIMIT - this.packsLeft(); s.mid -= PACK_PRICE; s.stats.packs++; s.pk = { n: n + 1, at: Date.now() }; }
+    const mult = free && free.mult || 1, negR = NEG_RATE * mult, holoR = HOLO_RATE * mult;
     const out = [], size = free ? free.n : PACK_SIZE, sure = free && free.holo ? Math.floor(Math.random() * size) : -1;
     for (let i = 0; i < size; i++) {
       let d = defs[Math.floor(Math.random() * defs.length)];
       const roll = Math.random();
-      let v = roll < NEG_RATE ? 'neg' : roll < NEG_RATE + HOLO_RATE ? 'holo' : 'n';
+      let v = roll < negR ? 'neg' : roll < negR + holoR ? 'holo' : 'n';
       if (s.forceNeg > 0) { v = 'neg'; s.forceNeg--; } else if (s.forceHolo > 0) { v = 'holo'; s.forceHolo--; }
       if (i === sure) { v = 'holo'; const room = defs.filter(x => (s.holo[x.key] || 0) < MAX_OWNED); if (room.length) d = room[Math.floor(Math.random() * room.length)]; }
       const n = s.coll[d.key] || 0, h = s.holo[d.key] || 0, g = s.neg[d.key] || 0, total = n + h + g;
@@ -4541,6 +4543,17 @@ const Comp = {
         if (nt === 'h') dk.holoFields.push(name); if (nt === 'g') dk.negFields.push(name);
       }
     }
+  },
+  // ===== Límite de compra: s.pk = { n: compras seguidas, at: hora de la última } =====
+  // Tras la 5.ª compra hay que esperar 90 minutos. Si pasan 90 minutos sin comprar, la cuenta también vuelve a cero.
+  packsLeft() { const k = this.load().pk; return !k || Date.now() >= k.at + PACK_COOLDOWN ? PACK_LIMIT : Math.max(0, PACK_LIMIT - k.n); },
+  packsOpenIn() { const k = this.load().pk; return k && k.n >= PACK_LIMIT ? Math.max(0, k.at + PACK_COOLDOWN - Date.now()) : 0; },
+  // Adelanta 1 minuto la pausa pagando 200 MID, igual que en el Mercado Nocturno.
+  skipPackMinute() {
+    const s = this.load();
+    if (this.packsOpenIn() <= 0) return 'Ya puedes comprar sobres';
+    if (s.mid < MARKET_SKIP_COST) return `Te faltan ${(MARKET_SKIP_COST - s.mid).toLocaleString('es-CL')} MID`;
+    s.mid -= MARKET_SKIP_COST; s.pk.at -= 60e3; this.save(); return null;
   },
   // ===== Mercado Nocturno: 5 cartas, máximo 2 compras, reabre 1 hora después de cerrar =====
   marketMin(d) { return (d.kw && d.kw.length) || (d.grants && d.grants.length) ? MARKET_MIN_PERM : MARKET_MIN_BASE; },
@@ -6056,6 +6069,7 @@ function go(id) {
   if (id === 'cqsetup') renderCQSetup();
   if (id === 'cqmap') renderCQMap();
   if (id !== 'cqgame' && typeof CQ !== 'undefined') CQ.g = null;
+  btAnnounce(id);
   lvAnnounce(id);
 }
 function shuffled(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -6756,6 +6770,7 @@ function renderShop() {
   lvShopState();
   $('#s-buy').disabled = s.mid < PACK_PRICE || PK.phase !== 'idle';
   $('#s-note').textContent = s.mid < PACK_PRICE ? `Te faltan ${(PACK_PRICE - s.mid).toLocaleString('es-CL')} MID para un sobre. Gana batallas en el modo competitivo.` : '';
+  btShopState();
   $('#shopside').classList.toggle('hidden', PK.phase !== 'idle');
   if (PK.phase === 'idle' && !$('#pstage .pack3d')) buildPack();
 }
@@ -6849,7 +6864,7 @@ function setPackTilt(rx, ry) {
 async function buyPack() {
   if (PK.phase !== 'idle') return;
   const res = Comp.openPack(DEFS);
-  if (!res) return toast({ text: `Necesitas ${PACK_PRICE} MID para comprar un sobre` });
+  if (!res) { renderShop(); return toast({ text: Comp.packsLeft() ? `Necesitas ${PACK_PRICE} MID para comprar un sobre` : 'Ya compraste 5 sobres seguidos: espera a que termine el reloj' }); }
   PK.res = res; PK.phase = 'carousel';
   renderShop();
   Snd.play('chime');
@@ -6860,6 +6875,12 @@ async function buyPack() {
   renderShop();
   const pack = $('#pack');
   pack.animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1.06)', opacity: 1, offset: .7 }, { transform: 'scale(1)' }], { duration: 450, easing: 'ease-out' });
+  startCut();
+}
+// Sobre de regalo: ya tiene su diseño, se corta directo
+function giftPack(theme, res) {
+  SHOP_TAB = 'packs'; buildPack(theme); PK.res = res; PK.phase = 'cut'; renderShop(); Snd.play('chime');
+  $('#pack').animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1.06)', opacity: 1, offset: .7 }, { transform: 'scale(1)' }], { duration: 450, easing: 'ease-out' });
   startCut();
 }
 // Carrusel: gira con el mouse (o flechas) y elige el sobre que quedó al frente
@@ -7090,13 +7111,16 @@ async function flyAway(c, dir, dx, dy) {
 function showPackSummary() {
   PK.phase = 'summary';
   const gain = PK.res.reduce((s, r) => s + (r.sold || 0), 0), nNew = PK.res.filter(r => r.isNew).length;
-  $('#pstage').innerHTML = `<div class="psummary"><h3 style="margin:0">Tu sobre</h3><div class="packopen">${PK.res.map(r => `<div class="pslot">${cardHTML(variantOf(r.d, r.neg ? (r.tl ? 'tl' : 'neg') : r.holo ? 'holo' : 'n'), { sel: false }).replace('class="card', `data-prev="${esc(r.d.key)}" class="card`)}${cardTag(r)}</div>`).join('')}</div>
+  // «otro»: el siguiente Botín si se venía abriendo uno; si no, comprar otro mientras alcance y no haya pausa
+  const loot = PK.theme === BT_THEME ? btState().loot : 0, can = Comp.load().mid >= PACK_PRICE && Comp.packsLeft() > 0;
+  const again = loot ? `⚔️ Abrir otro Botín de batalla (${loot})` : can && PK.theme !== BT_THEME ? 'Comprar otro sobre · 1500 MID' : '';
+  $('#pstage').innerHTML = `<div class="psummary"><h3 style="margin:0">Tu sobre</h3><div class="packopen n${PK.res.length}">${PK.res.map(r => `<div class="pslot">${cardHTML(variantOf(r.d, r.neg ? (r.tl ? 'tl' : 'neg') : r.holo ? 'holo' : 'n'), { sel: false }).replace('class="card', `data-prev="${esc(r.d.key)}" class="card`)}${cardTag(r)}</div>`).join('')}</div>
     <p class="mutetxt">${nNew} ${nNew === 1 ? 'carta nueva' : 'cartas nuevas'}${gain ? ` · ${gain} MID por copias de más` : ''}</p>
-    <div style="display:flex;gap:10px"><button id="s-again">${Comp.load().mid >= PACK_PRICE ? 'Comprar otro sobre · 1500 MID' : 'Listo'}</button>${Comp.load().mid >= PACK_PRICE ? '<button class="secondary" id="s-done">Listo</button>' : ''}</div></div>`;
+    <div style="display:flex;gap:10px"><button id="s-again">${again || 'Listo'}</button>${again ? '<button class="secondary" id="s-done">Listo</button>' : ''}</div></div>`;
   $('#pstage').style.width = 'auto';
   Snd.play('win');
   const done = () => { $('#pstage').style.width = ''; PK.phase = 'idle'; $('#pstage').innerHTML = ''; renderShop(); };
-  $('#s-again').onclick = () => { done(); if (Comp.load().mid >= PACK_PRICE) buyPack(); };
+  $('#s-again').onclick = () => { done(); if (again) loot ? btOpen() : buyPack(); };
   if ($('#s-done')) $('#s-done').onclick = done;
   renderShop();
 }
@@ -7194,6 +7218,7 @@ function renderDev() {
   const refresh = () => { renderDev(); const cur = document.querySelector('.screen:not(.hidden)'); if (cur && cur.id === 'comp') renderComp(); if (cur && cur.id === 'shop' && PK.phase === 'idle') renderShop(); if (cur && cur.id === 'decks') renderDeckScreen(); };
   box.querySelector('#dv-x').onclick = () => { DEV_OPEN = false; renderDev(); };
   lvDevSection(box);
+  btDevSection(box);
   if (typeof cqDevSection === 'function') cqDevSection(box);
   box.querySelector('#dv-set').onclick = () => { s.mid = Math.max(0, Math.floor(+box.querySelector('#dv-mid').value || 0)); Comp.save(); refresh(); };
   box.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { s.mid += +b.dataset.add; Comp.save(); refresh(); });
@@ -10317,10 +10342,7 @@ const LV_THEME = { name: 'Década', a: '#d9a21b', b: '#2b1503', c: '#fff3b8', s:
 async function lvOpenDecada() {
   const L = lvState(); if (PK.phase !== 'idle') return;
   if (!(L.packs > 0)) return;
-  L.packs--; const res = Comp.openPack(DEFS, LV_DECADA);
-  SHOP_TAB = 'packs'; buildPack(LV_THEME); PK.res = res; PK.phase = 'cut'; renderShop(); Snd.play('chime');
-  $('#pack').animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1.06)', opacity: 1, offset: .7 }, { transform: 'scale(1)' }], { duration: 450, easing: 'ease-out' });
-  startCut();
+  L.packs--; giftPack(LV_THEME, Comp.openPack(DEFS, LV_DECADA));
 }
 // Botón de los sobres pendientes, en la tienda
 function lvShopState() {
@@ -11405,7 +11427,7 @@ function renderCampaign() {
   };
   $('#campaign').innerHTML = `<div class="rvhead"><h2>🗺 Campaña de rivales</h2><span>${rvWonAll()} de ${RIVALS.length} vencidos</span></div>
     <div class="rvmap">${[...Array(RV_LAST)].map((_, i) => node(i + 1)).join('')}</div>
-    <div class="rvuni" style="--rc:${U.c}"><div class="rvut"><h3>${open ? U.i : '🔒'} ${esc(U.n)} <small>${esc(U.s)}</small></h3><p>${open ? esc(U.d) : esc(rvLockText(u))}</p></div>
+    <div class="rvuni" style="--rc:${U.c}"><div class="rvut"><h3>${open ? U.i : '🔒'} ${esc(U.n)} <small>${esc(U.s)}</small></h3><p>${open ? esc(U.d) : esc(rvLockText(u))}</p>${btUniHTML(u)}</div>
     <div class="rvcards n${list.length}">${list.map(card).join('')}</div></div>
     <button class="secondary" data-back>← Volver al modo competitivo</button>`;
   $('#campaign').querySelectorAll('[data-u]').forEach(b => b.onclick = () => { RV_SEL = +b.dataset.u; Snd.init(); Snd.play('swish'); renderCampaign(); });
@@ -11510,13 +11532,98 @@ function rvEndHTML(won, done) {
     if (nuevos.length) { RV_SEL = nuevos[0]; extra = nuevos.map(u => `<p class="rvnew">🗺 ${u === RV_LAST ? 'Apareció un lugar sin nombre en el mapa' : `Se abrió un nuevo universo: <b>${esc(rvUni(u).n)}</b>`}</p>`).join(''); }
     else if (primera && rvWonAll() === RIVALS.length) extra = '<p class="rvnew">👑 Venciste a todos los rivales de la campaña</p>';
   }
+  if (done) extra += btGrant().map(u => `<p class="rvnew">🎁 ¡Venciste a los ${BT_RIVALS} de <b>${esc(rvUni(u).n)}</b>! Ganaste ${BT_PACKS} sobres «Botín de batalla»: te esperan en la Tienda</p>`).join('');
   return rvBubble(r, rvLine(r, done ? won ? 'bl' : 'bw' : won ? 'los' : 'win')) + extra;
+}
+
+// ===== Portals: Botín de batalla y límite de compra de sobres =====
+// Vencer a los 3 rivales de un universo de la campaña regala, una sola vez por universo, 2 sobres «Botín de batalla».
+// Quedan guardados en Comp.load().camp: loot = sobres por abrir · paid[u] = universos ya premiados.
+const BT_PACKS = 2, BT_RIVALS = 3, BT_PACK = { n: 6, mult: 3 };
+const BT_THEME = { name: 'Botín de batalla', a: '#b3261e', b: '#1d0a05', c: '#ffcf5a', s: '⚔️', back: 'Trofeo de campaña: 6 cartas al azar, con el triple de probabilidad de que salgan ✨ holográficas y 🌑 negativas.', foot: 'Sobre de regalo · No se vende' };
+function btState() { const c = rvState(); c.paid = c.paid || {}; if (!(c.loot > 0)) c.loot = 0; return c; }
+const btHasPrize = u => RIVALS.filter(r => r.u === u).length === BT_RIVALS;
+// Entrega los botines que falten y devuelve los universos premiados (también los completados antes de la 1.22.0)
+function btGrant() {
+  const c = btState(), nuevos = [];
+  for (let u = 1; u <= RV_LAST; u++) if (btHasPrize(u) && !c.paid[u] && rvWonIn(u) === BT_RIVALS) { c.paid[u] = 1; c.loot += BT_PACKS; nuevos.push(u); }
+  if (nuevos.length) Comp.save();
+  return nuevos;
+}
+function btOpen() {
+  const c = btState(); if (PK.phase !== 'idle' || !c.loot) return;
+  c.loot--; const res = Comp.openPack(DEFS, BT_PACK); // openPack guarda las cartas y el descuento juntos
+  giftPack(BT_THEME, res);
+}
+// Texto en la ficha del universo
+function btUniHTML(u) {
+  if (!btHasPrize(u)) return '';
+  return btState().paid[u] ? '<p class="btprize got">🎁 Botín de batalla conseguido ✔</p>' : `<p class="btprize">🎁 Vence a los ${BT_RIVALS} y ganas ${BT_PACKS} sobres «Botín de batalla» <b>${rvWonIn(u)}/${BT_RIVALS}</b></p>`;
+}
+// Aviso para quien ya tenía universos completos antes de que existiera el premio
+function btAnnounce(id) {
+  if (MODE !== 'comp' || !['comp', 'campaign', 'shop'].includes(id) || MP || TON || !Comp.load().started) return;
+  setTimeout(() => { // solo si sigue en esa pantalla y sin otra ventana abierta; si no, se entrega la próxima vez
+    if ($('#' + id).classList.contains('hidden') || $('#modal').classList.contains('show') || PK.phase !== 'idle') return;
+    const n = btGrant().length; if (!n) return;
+    if (id === 'campaign') renderCampaign(); if (id === 'shop') renderShop();
+    Snd.play('win');
+    modal(`<h2>🎁 Botín de batalla</h2><p>Ya habías vencido a los ${BT_RIVALS} rivales de ${n} ${n === 1 ? 'universo' : 'universos'} de la campaña, así que ganaste <b>${n * BT_PACKS} sobres «Botín de batalla»</b>.</p><p class="mutetxt">Cada uno trae ${BT_PACK.n} cartas, con el triple de probabilidad de ✨ holográficas y 🌑 negativas. Quedan guardados en la Tienda.</p>`,
+      [{ label: 'Ir a abrirlos', value: 1 }, { label: 'Más tarde', value: null, cls: 'secondary' }]).then(v => { if (v) { SHOP_TAB = 'packs'; go('shop'); } });
+  }, 300);
+}
+
+// ---------- tienda ----------
+function btShopState() {
+  const n = btState().loot, wait = Comp.packsOpenIn(), left = Comp.packsLeft(), mid = Comp.load().mid;
+  let b = $('#bt-open');
+  if (!b) {
+    $('#s-buy').insertAdjacentHTML('beforebegin', '<button id="bt-open" class="btopen"></button>');
+    $('#s-buy').insertAdjacentHTML('afterend', '<div id="pk-lock" class="pklock"><span class="mutetxt">Compraste 5 sobres seguidos. Podrás comprar más en:</span><div class="nclock" id="pk-clock"></div><button id="pk-skip" class="secondary"></button></div>');
+    b = $('#bt-open'); b.onclick = () => { Snd.init(); btOpen(); };
+    $('#pk-skip').textContent = `⏩ Adelantar 1 minuto · ${MARKET_SKIP_COST} MID`;
+    $('#pk-skip').onclick = () => { const err = Comp.skipPackMinute(); if (err) return toast({ text: err }); Snd.init(); Snd.play('chime'); renderShop(); };
+  }
+  b.classList.toggle('hidden', !n); b.textContent = `⚔️ Abrir Botín de batalla (${n})`;
+  $('#s-buy').classList.toggle('hidden', wait > 0); $('#pk-lock').classList.toggle('hidden', !(wait > 0));
+  $('#shopside').classList.toggle('pausa', wait > 0);
+  if (wait > 0) { $('#pk-clock').textContent = fmtClock(wait); $('#pk-skip').disabled = mid < MARKET_SKIP_COST; $('#s-note').textContent = ''; }
+  else if (mid >= PACK_PRICE) $('#s-note').textContent = `Puedes comprar ${left} ${left === 1 ? 'sobre' : 'sobres'} más antes de una pausa de 90 minutos.`;
+}
+setInterval(() => {
+  const l = $('#pk-lock'); if (!l || l.classList.contains('hidden') || $('#shop').classList.contains('hidden') || SHOP_TAB !== 'packs' || PK.phase !== 'idle') return;
+  const w = Comp.packsOpenIn(); if (w > 0) $('#pk-clock').textContent = fmtClock(w); else renderShop();
+}, 500);
+
+// ---------- consola de desarrollo ----------
+function btDevSection(box) {
+  const d = document.createElement('div');
+  d.innerHTML = `<h4>Botín de batalla y límite de sobres</h4><div class="row2">Botines: <b>${btState().loot}</b> · Compras seguidas: <b>${PACK_LIMIT - Comp.packsLeft()}</b> de ${PACK_LIMIT}</div><div class="row2"><button id="dv-btp">+1 Botín de batalla</button><button id="dv-pkr">Reabrir compra de sobres</button></div>`;
+  box.appendChild(d);
+  const re = () => { Comp.save(); renderDev(); if (!$('#shop').classList.contains('hidden')) renderShop(); };
+  d.querySelector('#dv-btp').onclick = () => { btState().loot++; re(); };
+  d.querySelector('#dv-pkr').onclick = () => { Comp.load().pk = null; re(); };
+}
+
+// ---------- estilos ----------
+if (typeof document !== 'undefined') {
+  const st = document.createElement('style'); st.id = 'btstyles';
+  st.textContent = `
+.btopen{background:linear-gradient(135deg,#b3261e,#e08a1e);color:#fff;border:1px solid #ffcf5a;box-shadow:0 0 18px #ff9a2a66}
+.pklock{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center}
+.pklock.hidden,.btopen.hidden{display:none}
+.pklock .nclock{font-size:max(3.4vh,var(--mf));font-weight:800;color:#c9b6ff;letter-spacing:.1em}
+.movil .shopside.pausa>p:not(#s-note){display:none}
+.movil .packopen.n6{gap:8px;flex-wrap:nowrap}.movil .packopen.n6 .card{--w:min(29vh,13.2vw)}
+.rvut .btprize{color:#ffd36b;font-weight:600}.rvut .btprize.got{color:#9fe3b4}
+`;
+  document.head.appendChild(st);
 }
 
 // ================= MULTIJUGADOR (PeerJS, modo competitivo) =================
 // Paso sincronizado: ambos navegadores corren la misma partida con la misma semilla.
 // Solo viajan las decisiones (índice de opción) y las jugadas ({k, u}) de cada jugador.
-const VERSION = '1.22.0';
+const VERSION = '1.23.0';
 const MP_FORFEIT = 3000, MP_PENDING_KEY = 'portals.mp.pending';
 const MP_PREFIX = 'portals-v1-';
 // ---------- salas públicas (Cloud Firestore de Firebase, por REST) ----------
