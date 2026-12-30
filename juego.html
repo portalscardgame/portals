@@ -1910,7 +1910,7 @@ async function weave(g, t, pos) {
   p.warriors.splice(p.warriors.indexOf(w), 1);
   w.asComp = true; t.comps.push(w);
   g.log(`🕸 Tejedora de la seda transforma a ${g.nm(w)} en complemento (ATK ${w.d.atk >= 0 ? '+' : ''}${w.d.atk ?? 0}, DEF ${w.d.def >= 0 ? '+' : ''}${w.d.def ?? 0}).`);
-  await g.anim('play', t); g.upd();
+  await g.anim('play', t, w); g.upd();
 }
 // Bushi E-27 Rebelado: busca un complemento en el mazo y lo coloca en el Guerrero
 async function fetchComp(g, w, key, why) {
@@ -1924,7 +1924,7 @@ async function fetchComp(g, w, key, why) {
   p.deck.splice(p.deck.indexOf(c), 1); g.shuffle(p.deck);
   w.comps.push(c);
   g.log(`${g.nm(w)} busca ${g.nm(c)} en el mazo y se lo equipa.`);
-  await g.anim('play', w); g.upd();
+  await g.anim('play', w, c); g.upd();
 }
 
 const EFFECTS = {
@@ -2224,7 +2224,7 @@ const EFFECTS = {
       w.comps.splice(w.comps.indexOf(ring), 1);
       if (!others.length) { g.resetInst(ring); g.P[ring.owner].discard.push(ring); g.log('El anillo del Vigía no tiene otro portador y es destruido.'); return; }
       const t = await g.choose(p, 'comp-target', 'El anillo del Vigía debe cambiar de portador. ¿A quién?', others);
-      t.comps.push(ring); g.log(`El anillo del Vigía pasa a ${g.nm(t)}.`);
+      t.comps.push(ring); g.log(`El anillo del Vigía pasa a ${g.nm(t)}.`); await g.anim('play', t, ring);
     }
   },
   'escoba voladora': {
@@ -2385,9 +2385,8 @@ const EFFECTS = {
         await g.destroy(v, 'para hacer espacio: Sombra remanente');
         if (!(await g.makeRoomWarrior(p, g.slotsOf(c), true))) return;
         p.discard.splice(p.discard.indexOf(c), 1); g.resetInst(c); c.pos = pos; p.warriors.push(c);
-        await g.spendAction(p);
         g.log(`👤 ${p.name} destruye ${g.nm(v)} y trae a ${g.nm(c)} desde su pila de descartes.`);
-        await g.anim('play', c); g.upd();
+        await g.anim('play', c); await g.spendAction(p); g.upd();
       }
     }
   },
@@ -2395,7 +2394,7 @@ const EFFECTS = {
     async onStartTurn(g, w) { w.counters = (w.counters || 0) + 1; g.log(`💓 ${g.nm(w)} late: ${w.counters} contador${w.counters > 1 ? 'es' : ''}.`); },
     manual: {
       label: 'Destruir el corazón y traer a «Gürrdenm el vampiro» desde tu descarte',
-      can(g, p, w) { return g.isMyTurn(p) && !g.over && g.canLeave(w) && (w.counters || 0) >= 6 && p.discard.some(c => c.d.key === 'gurrdenm el vampiro') && !g.uniqueBlocked(p.discard.find(c => c.d.key === 'gurrdenm el vampiro').d); },
+      can(g, p, w) { return g.isMyTurn(p) && !g.over && g.canLeave(w) && (w.counters || 0) >= 6 && p.discard.some(c => c.d.key === 'gurrdenm el vampiro') && !g.uniqueBlocked(p, p.discard.find(c => c.d.key === 'gurrdenm el vampiro').d); },
       async run(g, p, w) {
         const v = p.discard.find(c => c.d.key === 'gurrdenm el vampiro'); if (!v) return;
         await g.destroy(w, 'para hacer espacio: el corazón despierta a su dueño');
@@ -2495,14 +2494,14 @@ EFFECTS['wyrdem el pirata'] = {
   async afterRoll(g, a, ctx) {
     if (ctx.atk.total < 8) return;
     const p = g.pl(a), o = g.opp(p);
-    const comps = []; for (const w of o.warriors) for (const c of w.comps) if (c.d.key !== BRAZO || g.canEquip(a, c)) comps.push(c);
+    const comps = []; for (const w of o.warriors) for (const c of w.comps) if ((c.d.key !== BRAZO || g.canEquip(a, c)) && !g.uniqueBlocked(p, c.d)) comps.push(c);
     if (!comps.length) return;
     const c = await g.choose(p, 'steal', 'Wyrdem (tirada ≥ 8): elige un complemento enemigo para robar.', comps, { cancel: true, cancelLabel: 'No robar' });
     if (!c) return;
     const bearer = o.warriors.find(w => w.comps.includes(c));
     bearer.comps.splice(bearer.comps.indexOf(c), 1);
     c.stolenFrom = c.home != null ? c.home : c.owner; c.home = null; c.owner = p.idx; a.comps.push(c);
-    g.log(`Wyrdem roba ${g.nm(c)}.`);
+    g.log(`Wyrdem roba ${g.nm(c)}.`); await g.anim('play', a, c);
   }
 };
 
@@ -2590,9 +2589,9 @@ EFFECTS['modulo de terraform'] = {
 // El Cantar del Sol Negro: busca un pacto y lo pone en juego en su lugar; sin más acciones este turno
 EFFECTS['el cantar del sol negro'] = {
   customAutodestruct: true,
-  canActivate(g, p) { return p.deck.some(c => c.d.type === 'pacto' && !g.uniqueBlocked(c.d)); },
+  canActivate(g, p) { return p.deck.some(c => c.d.type === 'pacto' && !g.uniqueBlocked(p, c.d)); },
   async activate(g, p, self) {
-    const opts = p.deck.filter(c => c.d.type === 'pacto' && !g.uniqueBlocked(c.d));
+    const opts = p.deck.filter(c => c.d.type === 'pacto' && !g.uniqueBlocked(p, c.d));
     const ch = g.searchChooser(p);
     const c = await g.choose(ch, 'search', ch === p ? 'El Cantar del Sol Negro: busca un Pacto de tu mazo para ponerlo en juego.' : `Aduana Imperial: escoge qué Pacto de su mazo pone en juego ${p.name}.`, opts, { always: true });
     g.actions = 0; p.noMoreActions = true;
@@ -2771,7 +2770,7 @@ EFFECTS['corona maldita de vejoma'] = {
       c.stolenFrom = null; c.owner = p.idx; c.home = original === p.idx ? null : original;
       t.comps.push(c);
       g.log(`👑 ${p.name} paga 1 de sangre, roba ${g.nm(c)} a ${g.nm(de)} y se la coloca a ${g.nm(t)}.`);
-      await g.anim('play', t); g.upd();
+      await g.anim('play', t, c); g.upd();
     }
   }
 };
@@ -3048,7 +3047,9 @@ class Game {
     if (this.activeField('impuestos transdimensionales')) c += 2;
     return c;
   }
-  uniqueBlocked(d) { return d.kw.includes('unicidad') && !this.constantsOff && !(d.type === 'guerrero' && this.jail()) && this.inPlay(x => x.d.key === d.key).length > 0; }
+  // Unicidad: solo cuenta lo que ya está en el campo de p; la copia del rival no la impide
+  controls(p, key) { return p.pacts.some(x => x.d.key === key) || p.warriors.some(w => w.d.key === key || w.comps.some(c => c.d.key === key)); }
+  uniqueBlocked(p, d) { return d.kw.includes('unicidad') && !this.constantsOff && !(d.type === 'guerrero' && this.jail()) && this.controls(p, d.key); }
   isMyTurn(p) { return this.current === p.idx; }
   firstTurn(p) { return p.turns <= 1; }
   canAttackNow(p) { return !this.firstTurn(p) && !this.activeField('trincheras'); }
@@ -3229,6 +3230,7 @@ class Game {
     t.pos = await this.choosePosition(p, t);
     p.warriors.push(t);
     this.log(`${p.name} genera ${this.nm(t)} (${why}).`);
+    await this.anim('play', t);
     this.upd();
     return t;
   }
@@ -3259,7 +3261,7 @@ class Game {
   // Lista de jugadas posibles para una carta de la mano. free: la juega un efecto, sin gastar acción
   handPlayable(p, c, free = false) {
     if (free ? this.over : !this.canAct(p)) return false;
-    if (this.uniqueBlocked(c.d)) return false;
+    if (this.uniqueBlocked(p, c.d)) return false;
     if (c.d.type === 'guerrero') return this.canEnter(c);
     if (c.d.type === 'pacto') return !this.activeField('terra sancta');
     if (c.d.type === 'complemento') return this.compTargets(p, c).length > 0;
@@ -3283,9 +3285,9 @@ class Game {
       if (!(await this.makeRoomWarrior(p, need, true))) return false;
       p.hand.splice(p.hand.indexOf(c), 1);
       c.pos = pos; p.warriors.push(c);
-      await spend();
       this.log(`${p.name} juega el Guerrero ${this.nm(c)} en ${pos === 'atk' ? 'ataque' : 'defensa'}.`);
       await this.anim('play', c);
+      await spend();
       if (this.fx(c).onEnter) await this.fx(c).onEnter(this, c);
     } else if (c.d.type === 'pacto') {
       if (await cancelled(`jugar ${this.nm(c)}`)) return true;
@@ -3297,9 +3299,9 @@ class Game {
       }
       p.hand.splice(p.hand.indexOf(c), 1);
       c.tapped = false; p.pacts.push(c);
-      await spend();
       this.log(`${p.name} juega el Pacto ${this.nm(c)}.`);
       await this.anim('play', c);
+      await spend();
     } else if (c.d.type === 'complemento') {
       const t = opts.target && this.compTargets(p, c).includes(opts.target) ? opts.target : await this.choose(p, 'comp-target', `¿A qué Guerrero equipas ${this.nm(c)}?`, this.compTargets(p, c), { cancel: true, ctx: { c } });
       if (!t) return false;
@@ -3314,9 +3316,9 @@ class Game {
       }
       p.hand.splice(p.hand.indexOf(c), 1);
       t.comps.push(c);
-      await spend();
       this.log(`${p.name} equipa ${this.nm(c)} a ${this.nm(t)}.`);
       await this.anim('play', t, c);
+      await spend();
     }
     this.upd();
     return true;
@@ -3430,7 +3432,7 @@ class Game {
     const lockName = x => x.lockedBy ? x.lockedBy.d.name : null;
     if (action === 'play') {
       const t = turnBlock(); if (t) return t;
-      if (this.uniqueBlocked(inst.d)) return R('Unicidad: ya hay una en juego', inst.d.name);
+      if (this.uniqueBlocked(p, inst.d)) return R('Unicidad: ya tienes una en juego', inst.d.name);
       if (!this.canEnter(inst)) return R('No puede entrar en juego desde la mano', inst.d.name);
       if (inst.d.type === 'pacto' && this.activeField('terra sancta')) return R('No se pueden jugar pactos', 'Terra Sancta');
       if (inst.d.key === BRAZO && p.warriors.length && !this.compTargets(p, inst).length) return R('Solo lo porta un Guerrero Ambidiestro sin otros complementos', inst.d.name);
@@ -5112,7 +5114,7 @@ const TIPS = [
   'La campaña y el multijugador son al mejor de 3, y quien pierde un juego empieza el siguiente. Un mal primer juego no está perdido.',
   'Los Complementos se equipan a un Guerrero y le suman bonificadores y habilidades. Si el portador sale del juego, el Complemento se va con él.',
   'No equipes un Complemento a cualquiera: uno que suma ataque rinde más en un Guerrero que ataca, y uno que suma defensa en uno que defiende.',
-  'Unicidad: solo puede haber una copia de esa carta en juego. Llevar 3 copias igual sirve para tener repuesto cuando la destruyan.',
+  'Unicidad: solo puede haber una copia de esa carta en juego bajo tu control; la del rival no cuenta. Llevar 3 copias igual sirve para tener repuesto cuando la destruyan.',
   'Permanente: el Guerrero no puede cambiar la posición con la que entró. Decide bien al bajarlo.',
   'Inmunidad: la carta no puede ser afectada por Pactos. Contra un mazo lleno de Pactos, es tu mejor seguro.',
   'Sacrificio: al salir del juego, la carta genera 1 de sangre. Que te destruyan un Guerrero con Sacrificio también te da algo a cambio.',
@@ -5164,7 +5166,7 @@ const TYPE_LABEL = { guerrero: 'Guerrero', pacto: 'Pacto', complemento: 'Complem
 const TYPE_ICON = { guerrero: '⚔', pacto: '🩸', complemento: '🗡', campo: '🌀' };
 const TYPE_COLOR = { guerrero: '#c23a48', pacto: '#8a4fe0', complemento: '#d4961f', campo: '#23a892' };
 const KW_DESC = {
-  unicidad: 'Solo puede haber uno en juego', permanente: 'No puede cambiar la posición con que entra',
+  unicidad: 'Solo puede haber uno en juego bajo tu control', permanente: 'No puede cambiar la posición con que entra',
   inmunidad: 'No puede ser afectado por pactos', sacrificio: 'Al salir del juego genera 1 de sangre',
   grande: 'Ocupa dos casillas de Guerrero', escudero: 'No puede posicionarse como atacante',
   gladiador: 'No puede posicionarse como defensor', memoria: 'Si se desactiva no vuelve a activarse a no ser que se pague su coste en sangre',
@@ -5613,7 +5615,7 @@ async function dropCard(c, slot) {
       if (c.d.key === BRAZO && !G.hasKw(occ, 'ambidiestro')) return toast({ text: 'Solo lo porta un Guerrero Ambidiestro', card: c.d.name });
       if (c.d.key === BRAZO && occ.comps.length > 1) return toast({ text: 'Su portador no puede llevar otros complementos', card: c.d.name });
       if (!G.canAct(me)) return toast(G.whyNot(me, 'play', c) || { text: 'No puedes actuar ahora' });
-      if (G.uniqueBlocked(c.d)) return toast({ text: 'Unicidad: ya hay una en juego', card: c.d.name });
+      if (G.uniqueBlocked(me, c.d)) return toast({ text: 'Unicidad: ya tienes una en juego', card: c.d.name });
       const old = occ.comps[occ.comps.length - 1];
       const ok = await modal(`<h3>¿Deseas reemplazar a «${esc(old.d.name)}» por «${esc(c.d.name)}» en ${esc(occ.d.name)}?</h3><p class="mutetxt">«${esc(old.d.name)}» irá a la pila de descartes.</p>`, [{ label: 'Sí, reemplazar', value: 1 }, { label: 'No', value: null, cls: 'secondary' }]);
       if (ok) { if (MP && MP.game) mpSendAct({ k: 'playrep', u: c.uid, t: occ.uid, o: old.uid }); guarded(async () => { await G.destroy(old, `reemplazado por ${c.d.name}`); await G.playFromHand(me, c, { target: occ }); }); }
@@ -7674,11 +7676,12 @@ function fxFantasma(el, inst) {
 const fxBase = el => { const t = getComputedStyle(el).transform; return t === 'none' ? '' : t; };
 
 // ---------- de dónde viene cada carta, y cambios de posición ----------
-const FXM = { g: null, zona: new Map(), pos: new Map(), giros: new Map(), suelta: null, son: 0 };
+const FXM = { g: null, zona: new Map(), pos: new Map(), giros: new Map(), juego: new Map(), espera: new Map(), suelta: null, son: 0 };
 const GIRO_MS = 620;
 function fxTrasRender() {
   if (!G) return;
-  if (FXM.g !== G) { FXM.g = G; FXM.zona.clear(); FXM.pos.clear(); FXM.giros.clear(); }
+  const primera = FXM.g !== G; if (primera) { FXM.g = G; FXM.zona.clear(); FXM.pos.clear(); FXM.giros.clear(); FXM.espera.clear(); }
+  fxNuevas(primera);
   const now = performance.now(), vistos = new Set();
   for (const p of G.P) {
     for (const c of p.hand) FXM.zona.set(c.uid, 'mano');
@@ -7710,26 +7713,50 @@ function fxGiroInicio(w) {
 
 // ---------- jugar ----------
 const FX_TIPO = { guerrero: { son: 'caeGuerrero', cols: [FXC.ORO, FXC.BRASA, FXC.BLANCO], col: FXC.ORO }, pacto: { son: 'caePacto', cols: [FXC.VIOLETA, FXC.CIAN], col: FXC.VIOLETA }, complemento: { son: 'caeComplemento', cols: [FXC.CIAN, FXC.BLANCO, FXC.ORO], col: FXC.CIAN }, campo: { son: 'caePacto', cols: [FXC.VERDE, FXC.BLANCO], col: FXC.VERDE } };
-// c: la carta que entra. busca: devuelve dónde queda (el tablero puede redibujarse en pleno vuelo). desde: punto de partida o null (aparece ahí mismo).
-async function fxEntra(c, busca, desde, k = 1) {
-  const el = busca(); if (!el) return; const T = FX_TIPO[c.d.type] || FX_TIPO.guerrero, r = fxCaja(el), p = fxCentro(r);
-  const g = fxFantasma(el, c), base = fxBase(el), comp = el.classList.contains('comp') || el.classList.contains('cqcomp'); el.style.visibility = 'hidden';
-  Snd.play('vuelo');
-  if (desde) {
-    const dx = desde.x - p.x, dy = desde.y - p.y, arco = innerHeight * .07;
-    await fxFin(g.animate([{ transform: `translate(${dx}px,${dy}px) scale(.55) rotate(${dx > 0 ? 14 : -14}deg)`, opacity: .3, easing: 'cubic-bezier(.2,.6,.4,1)' }, { opacity: 1, offset: .2 }, { transform: `translate(${dx * .28}px,${dy * .28 - arco}px) ${base} scale(1.34)`, filter: `drop-shadow(0 2vh 2vh #000a) drop-shadow(0 0 1.2vh ${T.col})`, offset: .66, easing: 'cubic-bezier(.7,0,1,.6)' }, { transform: `${base} scale(${comp ? .6 : 1})`, filter: 'none', opacity: 1 }], { duration: 520 * k }));
-  } else { // ficha, robada o devuelta por un efecto: sale de un pequeño portal en su casilla
-    FXC.runa(p, Math.max(r.w, r.h) * .62, T.col, 700 * k);
-    await fxFin(g.animate([{ transform: `${base} scale(.05) rotate(-200deg)`, filter: 'brightness(4)', opacity: 0 }, { transform: `${base} scale(1.22)`, filter: 'brightness(1.8)', opacity: 1, offset: .75 }, { transform: `${base} scale(${comp ? .6 : 1})`, filter: 'none', opacity: 1 }], { duration: 560 * k, easing: 'ease-out' }));
+// Cartas que todavía no se pueden ver porque su entrada no termina. Se ocultan con una regla de estilo, así siguen ocultas aunque el tablero se redibuje.
+const FXO = {
+  n: new Map(), css: null,
+  pon(uid) { this.n.set(uid, (this.n.get(uid) || 0) + 1); this.pinta(); },
+  saca(uid) { const v = (this.n.get(uid) || 0) - 1; if (v > 0) this.n.set(uid, v); else this.n.delete(uid); this.pinta(); },
+  pinta() {
+    if (!this.css) { this.css = document.createElement('style'); document.head.appendChild(this.css); }
+    this.css.textContent = [...this.n.keys()].map(u => `#board-me [data-uid="${u}"],#board-foe [data-uid="${u}"],#cq-me [data-uid="${u}"],#cq-opp [data-uid="${u}"],.cqz[data-zuid="${u}"]>*{visibility:hidden!important}`).join('');
   }
-  g.remove(); el.style.visibility = ''; const fin = busca() || el; fin.style.visibility = '';
-  // golpe contra la mesa
-  Snd.play(T.son); const R = Math.max(r.w, r.h) * .5, grande = c.d.kw && c.d.kw.includes('grande') ? 1.5 : 1;
-  FXC.anillo(p, R * .7, R * 1.9 * grande, T.col, 480, .014); if (c.d.type === 'guerrero') FXC.anillo(p, R * .5, R * 1.4 * grande, FXC.BLANCO, 320, .008, 60);
-  FXC.chispas(r, 26 * grande, T.cols, { v: .55, vida: .65, g: .35 });
-  fin.animate([{ scale: 1.1, filter: 'brightness(2)' }, { scale: .97, filter: 'brightness(1.25)', offset: .45 }, { scale: 1, filter: 'none' }], { duration: 280 });
-  if (c.d.type === 'guerrero') { const s = fin.closest('.side, .cqrow, #cq-me, #cq-opp'); if (s) s.animate([{ translate: '0 0' }, { translate: `0 ${.5 * grande}vh` }, { translate: `0 ${-.25 * grande}vh` }, { translate: '0 0' }], { duration: 220 }); }
-  await sleep(230 * k);
+};
+// c: la carta que entra. busca: devuelve dónde queda (el tablero puede redibujarse en pleno efecto). desde: punto de partida o null.
+// Primero va el efecto: una estela llega a la casilla y abre un círculo. La carta recién se ve cuando sale de ese círculo.
+async function fxEntra(c, busca, desde, k = 1, alSalir = null) {
+  FXM.espera.delete(c.uid); const el = busca(); if (!el) return;
+  const T = FX_TIPO[c.d.type] || FX_TIPO.guerrero, r = fxCaja(el), p = fxCentro(r), R = Math.max(r.w, r.h, innerHeight * .09) * .5, grande = c.d.kw && c.d.kw.includes('grande') ? 1.5 : 1;
+  FXO.pon(c.uid); let g = null;
+  try {
+    const carga = 430 * k; Snd.play('vuelo');
+    FXC.runa(p, R * 1.3, T.col, carga + 260 * k, c.d.type === 'pacto' ? 5 : 6); FXC.anillo(p, R * 1.9, R * .3, T.col, carga, .008);
+    FXC.figura(carga + 120 * k, (x, q) => { const s = R * (.5 + 1.9 * q * q); x.globalAlpha = Math.min(1, q * 1.3); x.drawImage(FXC.brillo(T.col), p.x - s, p.y - s, s * 2, s * 2); });
+    if (desde && Math.hypot(desde.x - p.x, desde.y - p.y) > R) FXC.corriente(desde, p, 26, T.cols, carga);
+    await sleep(carga);
+    const e2 = busca(); if (!e2) return; // salió del juego o de la pantalla antes de aparecer
+    FXO.saca(c.uid); g = fxFantasma(e2, c); FXO.pon(c.uid);
+    const base = fxBase(e2), fin = e2.matches('.comp, .cqcomp') ? .6 : 1;
+    // estalla el círculo y de ahí sale la carta
+    Snd.play(T.son); if (alSalir) alSalir();
+    FXC.anillo(p, R * .7, R * 1.9 * grande, T.col, 480, .014); if (c.d.type === 'guerrero') FXC.anillo(p, R * .5, R * 1.4 * grande, FXC.BLANCO, 320, .008, 60);
+    FXC.chispas(r, 26 * grande, T.cols, { v: .55, vida: .65, g: .35 });
+    if (c.d.type === 'guerrero') { const s = e2.closest('.side, .cqrow, #cq-me, #cq-opp'); if (s) s.animate([{ translate: '0 0' }, { translate: `0 ${.5 * grande}vh` }, { translate: `0 ${-.25 * grande}vh` }, { translate: '0 0' }], { duration: 220 }); }
+    await fxFin(g.animate([{ transform: `${base} scale(${.35 * fin})`, filter: 'brightness(5)', opacity: 0 }, { transform: `${base} scale(${1.16 * fin})`, filter: `brightness(2) drop-shadow(0 0 1.2vh ${T.col})`, opacity: 1, offset: .5 }, { transform: `${base} scale(${fin})`, filter: 'brightness(1)', opacity: 1 }], { duration: 340 * k, easing: 'ease-out', fill: 'forwards' }));
+  } finally { FXO.saca(c.uid); if (g) g.remove(); }
+  await sleep(90 * k);
+}
+// Se llama en cada redibujo: si aparece una carta en juego (o un complemento cambia de portador) queda oculta hasta su animación.
+// Si nadie la anima, entra sola: ninguna carta aparece de golpe ni se queda oculta.
+function fxNuevas(primera) {
+  const hay = new Map(); for (const p of G.P) { for (const x of p.pacts) hay.set(x.uid, [x, 0]); for (const w of p.warriors) { hay.set(w.uid, [w, 0]); for (const c of w.comps) hay.set(c.uid, [c, w.uid]); } }
+  if (!primera && !INTRO) for (const [u, [x, de]] of hay) {
+    if (FXM.juego.get(u) === de || FXO.n.has(u)) continue;
+    const g = G, marca = {}; FXM.espera.set(u, marca); FXO.pon(u);
+    setTimeout(() => { if (FXM.espera.get(u) === marca && G === g) fxEntra(x, () => elOf(x), fxOrigen(x)).catch(() => { }); FXO.saca(u); }, 60);
+  }
+  FXM.juego = new Map([...hay].map(([u, v]) => [u, v[1]]));
 }
 function fxOrigen(c) {
   const z = FXM.zona.get(c.uid); FXM.zona.delete(c.uid); const s = FXM.suelta; FXM.suelta = null;
@@ -7800,10 +7827,11 @@ Object.assign(ANIM, {
   // comp: complemento recién equipado en inst
   async play(inst, comp) {
     const c = comp || inst, ia = isAI(inst), aviso = ia ? fxAviso(inst) : null; render();
-    await fxEntra(c, () => elOf(c), fxOrigen(c), ia ? Math.max(.6, Math.min(1.3, speedK())) : 1);
-    const el = elOf(inst); if (el && comp) el.classList.add('flash');
-    if (c.d.neg) { Snd.play('neg'); sparkle(el, 40, true); } else if (c.d.holo) { Snd.play('holo'); sparkle(el, 26); }
-    if (c.d.son) forgeSparks(el);
+    await fxEntra(c, () => elOf(c), fxOrigen(c), ia ? Math.max(.6, Math.min(1.3, speedK())) : 1, () => {
+      const el = elOf(inst); if (el && comp) el.classList.add('flash');
+      if (c.d.neg) { Snd.play('neg'); sparkle(el, 40, true); } else if (c.d.holo) { Snd.play('holo'); sparkle(el, 26); }
+      if (c.d.son) forgeSparks(el);
+    });
     if (aviso) await aviso;
   },
   async pos(inst) { const ia = isAI(inst), aviso = ia ? fxAviso(inst) : null; render(); await sleep(GIRO_MS); if (aviso) await aviso; },
@@ -9226,7 +9254,7 @@ class CQGame extends Game {
   async enforceLimits() { }
   checkDeck() { } // sin Mazo de Guerra que perder: quedarse sin cartas no hace perder
   handPlayable(p, c, free = false) {
-    if (!(free ? !this.over : this.canAct(p)) || this.uniqueBlocked(c.d)) return false;
+    if (!(free ? !this.over : this.canAct(p)) || this.uniqueBlocked(p, c.d)) return false;
     if (c.d.type === 'guerrero') return this.canEnter(c) && this.freeZones(p) >= (c.d.kw.includes('grande') ? 2 : 1);
     if (c.d.type === 'pacto') return this.freeZones(p) >= 1;
     if (c.d.type === 'complemento') return this.compTargets(p, c).length > 0;
@@ -10069,7 +10097,7 @@ function cqPlaceToggle(c) {
   const used = CQ.place.reduce((s, x) => s + (x.d.kw.includes('grande') ? 2 : 1), 0), need = c.d.kw.includes('grande') ? 2 : 1;
   if (c.d.type === 'guerrero' && (EFFECTS[c.d.key] || {}).noEnter) return;
   if (used + need > CQ_ZONES) { toast({ text: 'Tus 3 zonas ya están ocupadas.' }); return; }
-  CQ.place.push(c); Snd.play('play'); cqRender();
+  CQ.place.push(c); cqRender(); fxEntra(c, () => cqCard(c), { x: innerWidth * .38, y: innerHeight + 40 }, .8).catch(() => { });
 }
 async function cqAct(fn) {
   const g = CQ.g;
@@ -10100,8 +10128,7 @@ const CQ_ANIM = {
   // Mismas animaciones de anim.js, con las cartas de esta mesa
   async play(inst, comp) {
     const c = comp || inst; cqRender();
-    await fxEntra(c, () => comp ? document.querySelector(`#cqgame .cqcomp[data-uid="${comp.uid}"]`) : cqCard(inst), inst.owner === 0 ? { x: innerWidth * .38, y: innerHeight + 40 } : { x: innerWidth * .38, y: -40 });
-    const e = cqEl(inst); if (e) { e.classList.add('flash'); setTimeout(() => e.classList.remove('flash'), 700); if (c.d && c.d.son) forgeSparks(e); }
+    await fxEntra(c, () => comp ? document.querySelector(`#cqgame .cqcomp[data-uid="${comp.uid}"]`) : cqCard(inst), inst.owner === 0 ? { x: innerWidth * .38, y: innerHeight + 40 } : { x: innerWidth * .38, y: -40 }, 1, () => { const e = cqEl(inst); if (e) { if (comp) { e.classList.add('flash'); setTimeout(() => e.classList.remove('flash'), 700); } if (c.d && c.d.son) forgeSparks(e); } });
   },
   async pact(inst) { cqRender(); const e = cqCard(inst); if (e) await fxActiva(e, { col: FXC.VIOLETA, cols: [FXC.VIOLETA, FXC.CIAN, FXC.BLANCO], a: 'rotate(90deg) scale(.78)' }); },
   async habil(inst) { cqRender(); const e = cqCard(inst) || document.querySelector(`#cqgame .cqcomp[data-uid="${inst.uid}"]`); if (e) await fxHabilidad(e); },
@@ -10212,7 +10239,7 @@ async function cqAiTurn(g, p, pause) {
 }
 // La computadora también retira y desecha: libera una zona para un Guerrero mejor, y se deshace de una mano inútil
 async function cqAiTidy(g, p) {
-  const handW = p.hand.filter(c => c.d.type === 'guerrero' && !(EFFECTS[c.d.key] || {}).noEnter && g.canEnter(c) && !g.uniqueBlocked(c.d));
+  const handW = p.hand.filter(c => c.d.type === 'guerrero' && !(EFFECTS[c.d.key] || {}).noEnter && g.canEnter(c) && !g.uniqueBlocked(p, c.d));
   if (handW.length && g.freeZones(p) < 1) {
     const best = handW.slice().sort((a, b) => cqPow(b.d) - cqPow(a.d))[0];
     const deadPact = p.pacts.find(x => !g.pactActivatable(p, x));
@@ -10234,7 +10261,7 @@ async function cqPutInPlay(g, p, cards) {
     else { c.tapped = false; p.pacts.push(c); }
   }
   if (cards.length) g.log(`${p.name} coloca: ${cards.map(c => g.nm(c)).join(', ')}.`);
-  if (cards.some(c => c.d.son)) setTimeout(() => { for (const c of cards) if (c.d.son) forgeSparks(cqEl(c)); }, 250);
+  if (cards.some(c => c.d.son)) setTimeout(() => { for (const c of cards) if (c.d.son) forgeSparks(cqEl(c)); }, 450);
 }
 // Un fallo inesperado en una habilidad anula solo esa acción: la batalla sigue (antes contaba como derrota)
 async function cqSafe(fn) {
@@ -10255,8 +10282,7 @@ async function cqBattle(g) {
     const mine = CQ.place.slice(), theirs = cqAiPlace(g, g.P[1]);
     CQ.phase = 'reveal'; CQ.busy = true; CQ.place = [];
     await cqPutInPlay(g, g.P[0], mine); await cqPutInPlay(g, g.P[1], theirs);
-    try { Snd.play('thud'); } catch (e) { }
-    cqRender(); await sleep(700);
+    cqRender(); await Promise.all(theirs.map(c => fxEntra(c, () => cqCard(c), { x: innerWidth * .38, y: -40 }))); await sleep(200);
     for (const p of g.P) for (const w of [...p.warriors]) if (g.fx(w).onEnter) await g.fx(w).onEnter(g, w);
     // dado para ver quién empieza
     CQ.phase = 'roll'; cqRender();
@@ -11932,7 +11958,7 @@ if (typeof document !== 'undefined') {
 // ================= MULTIJUGADOR (PeerJS, modo competitivo) =================
 // Paso sincronizado: ambos navegadores corren la misma partida con la misma semilla.
 // Solo viajan las decisiones (índice de opción) y las jugadas ({k, u}) de cada jugador.
-const VERSION = '1.24.0';
+const VERSION = '1.24.2';
 const MP_FORFEIT = 3000, MP_PENDING_KEY = 'portals.mp.pending';
 const MP_PREFIX = 'portals-v1-';
 // ---------- salas públicas (Cloud Firestore de Firebase, por REST) ----------
@@ -13245,6 +13271,16 @@ function mMapDrag(win, box, minY) {
   win.onpointerup = win.onpointercancel = () => { y0 = null; if (moved) M_TOUCH.swallow = Date.now() + 80; };
 }
 
+// Subir la mano deslizando el dedo hacia arriba desde la parte baja de la pantalla, haya o no una carta debajo
+const M_SUBE = .76; // desde qué altura de la pantalla empieza a contar (parte del alto)
+function mPuedeSubir() {
+  const m = $('#modal'), cls = c => mRoot.classList.contains(c);
+  return !!G && !G.over && !INTRO && !SPEC && !(DRAG && DRAG.on) && !$('#game').classList.contains('hidden') && !$('#hand').classList.contains('open')
+    && (!m.classList.contains('show') || m.classList.contains('mini')) && !cls('mlog') && !cls('mdet') && !mPeeking() && !$('#mconfirm') && !$('#cardview').classList.contains('show');
+}
+function mSubirMano() { if (!mPuedeSubir()) return false; hideMenu(); $('#mmenu').classList.remove('show'); $('#hand').classList.add('open'); return true; }
+window.portalsSubirMano = mSubirMano; // en iPhone, el marco avisa cuando el dedo parte en la franja de la barra de inicio
+
 const M_TOUCH = { t: null, swallow: 0, x: 0 };
 // Lectura en grande: carta + texto completo, mientras el dedo siga en la pantalla
 function mPeek(inst, d) {
@@ -13264,7 +13300,7 @@ function mTouchStart(e) {
   M_TOUCH.swallow = 0;
   const p = e.touches[0], tg = e.target; M_TOUCH.x = p.clientX;
   if (!tg.closest || tg.closest('input,textarea,select')) return;
-  const t = { el: tg, x: p.clientX, y: p.clientY, moved: false, timer: 0, card: null, hand: tg.closest('#hand .card[data-uid]') };
+  const t = { el: tg, x: p.clientX, y: p.clientY, moved: false, timer: 0, card: null, hand: tg.closest('#hand .card[data-uid]'), sube: p.clientY > innerHeight * M_SUBE && mPuedeSubir() };
   const c = tg.closest('.card[data-key], [data-prev]');
   const noPeek = c && (c.closest('#cardview, #preview, #pstage .pstack, #endfx, .ghostc, .drawfx, .lkfeed, #detail .dtop') );
   if (c && !noPeek) t.card = { key: c.dataset.key || c.dataset.prev, uid: c.dataset.uid };
@@ -13285,13 +13321,18 @@ function mTouchMove(e) {
   const p = e.touches[0], dx = p.clientX - t.x, dy = p.clientY - t.y, far = Math.hypot(dx, dy);
   if (DRAG && DRAG.on) { e.preventDefault(); dragMove(p); return; }
   if (t.peek) { if (e.cancelable) e.preventDefault(); return; } // ya abierta, el dedo puede ir a cualquier parte: se cierra al soltar
+  // Umbral corto: el celular puede quedarse con el gesto (ir a inicio) apenas el dedo avanza un poco
+  if (t.sube && dy < -6 && -dy > Math.abs(dx) * .6) {
+    if (e.cancelable) e.preventDefault();
+    clearTimeout(t.timer); t.moved = true; t.sube = false; t.opened = mSubirMano(); return;
+  }
+  if (t.opened) { if (e.cancelable) e.preventDefault(); return; } // el mismo gesto que subió la mano no arrastra una carta
   if (far < 10) return;
   t.moved = true; clearTimeout(t.timer);
   if (t.hand && G && !G.over) {
     e.preventDefault();
     const hand = $('#hand');
-    if (!hand.classList.contains('open')) { if (dy < -10 && !t.opened) { hand.classList.add('open'); t.opened = true; } return; }
-    if (t.opened) return; // el mismo gesto que abrió la mano no arrastra una carta
+    if (!hand.classList.contains('open')) return;
     const inst = findInst(t.hand.dataset.uid); if (!inst) return;
     DRAG = { inst, x: t.x, y: t.y, on: false }; dragMove(p); return;
   }
@@ -13307,8 +13348,10 @@ function mTouchEnd(e) {
   if (t.peek) { mPeekOff(); if (e.cancelable) e.preventDefault(); M_TOUCH.swallow = Date.now() + 400; return; }
   if (t.opened) M_TOUCH.swallow = Date.now() + 400;
 }
-function mTouchCancel() {
+function mTouchCancel(e) {
   const t = mTouchDone(); if (!t) return;
+  // El sistema se quedó con el dedo que partió abajo (gesto de inicio): la mano sube igual
+  if (e && e.type === 'touchcancel' && t.sube && !t.moved && !t.peek) mSubirMano();
   if (t.peek) mPeekOff();
   if (DRAG) { if (DRAG.ghost) DRAG.ghost.remove(); if (DRAG.targets) DRAG.targets.forEach(x => x.classList.remove('droptarget', 'hot')); DRAG = null; }
 }
