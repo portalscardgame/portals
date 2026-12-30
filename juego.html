@@ -2394,7 +2394,7 @@ const EFFECTS = {
     async onStartTurn(g, w) { w.counters = (w.counters || 0) + 1; g.log(`💓 ${g.nm(w)} late: ${w.counters} contador${w.counters > 1 ? 'es' : ''}.`); },
     manual: {
       label: 'Destruir el corazón y traer a «Gürrdenm el vampiro» desde tu descarte',
-      can(g, p, w) { return g.isMyTurn(p) && !g.over && g.canLeave(w) && (w.counters || 0) >= 6 && p.discard.some(c => c.d.key === 'gurrdenm el vampiro') && !g.uniqueBlocked(p.discard.find(c => c.d.key === 'gurrdenm el vampiro').d); },
+      can(g, p, w) { return g.isMyTurn(p) && !g.over && g.canLeave(w) && (w.counters || 0) >= 6 && p.discard.some(c => c.d.key === 'gurrdenm el vampiro') && !g.uniqueBlocked(p, p.discard.find(c => c.d.key === 'gurrdenm el vampiro').d); },
       async run(g, p, w) {
         const v = p.discard.find(c => c.d.key === 'gurrdenm el vampiro'); if (!v) return;
         await g.destroy(w, 'para hacer espacio: el corazón despierta a su dueño');
@@ -2494,7 +2494,7 @@ EFFECTS['wyrdem el pirata'] = {
   async afterRoll(g, a, ctx) {
     if (ctx.atk.total < 8) return;
     const p = g.pl(a), o = g.opp(p);
-    const comps = []; for (const w of o.warriors) for (const c of w.comps) if (c.d.key !== BRAZO || g.canEquip(a, c)) comps.push(c);
+    const comps = []; for (const w of o.warriors) for (const c of w.comps) if ((c.d.key !== BRAZO || g.canEquip(a, c)) && !g.uniqueBlocked(p, c.d)) comps.push(c);
     if (!comps.length) return;
     const c = await g.choose(p, 'steal', 'Wyrdem (tirada ≥ 8): elige un complemento enemigo para robar.', comps, { cancel: true, cancelLabel: 'No robar' });
     if (!c) return;
@@ -2589,9 +2589,9 @@ EFFECTS['modulo de terraform'] = {
 // El Cantar del Sol Negro: busca un pacto y lo pone en juego en su lugar; sin más acciones este turno
 EFFECTS['el cantar del sol negro'] = {
   customAutodestruct: true,
-  canActivate(g, p) { return p.deck.some(c => c.d.type === 'pacto' && !g.uniqueBlocked(c.d)); },
+  canActivate(g, p) { return p.deck.some(c => c.d.type === 'pacto' && !g.uniqueBlocked(p, c.d)); },
   async activate(g, p, self) {
-    const opts = p.deck.filter(c => c.d.type === 'pacto' && !g.uniqueBlocked(c.d));
+    const opts = p.deck.filter(c => c.d.type === 'pacto' && !g.uniqueBlocked(p, c.d));
     const ch = g.searchChooser(p);
     const c = await g.choose(ch, 'search', ch === p ? 'El Cantar del Sol Negro: busca un Pacto de tu mazo para ponerlo en juego.' : `Aduana Imperial: escoge qué Pacto de su mazo pone en juego ${p.name}.`, opts, { always: true });
     g.actions = 0; p.noMoreActions = true;
@@ -3047,7 +3047,9 @@ class Game {
     if (this.activeField('impuestos transdimensionales')) c += 2;
     return c;
   }
-  uniqueBlocked(d) { return d.kw.includes('unicidad') && !this.constantsOff && !(d.type === 'guerrero' && this.jail()) && this.inPlay(x => x.d.key === d.key).length > 0; }
+  // Unicidad: solo cuenta lo que ya está en el campo de p; la copia del rival no la impide
+  controls(p, key) { return p.pacts.some(x => x.d.key === key) || p.warriors.some(w => w.d.key === key || w.comps.some(c => c.d.key === key)); }
+  uniqueBlocked(p, d) { return d.kw.includes('unicidad') && !this.constantsOff && !(d.type === 'guerrero' && this.jail()) && this.controls(p, d.key); }
   isMyTurn(p) { return this.current === p.idx; }
   firstTurn(p) { return p.turns <= 1; }
   canAttackNow(p) { return !this.firstTurn(p) && !this.activeField('trincheras'); }
@@ -3259,7 +3261,7 @@ class Game {
   // Lista de jugadas posibles para una carta de la mano. free: la juega un efecto, sin gastar acción
   handPlayable(p, c, free = false) {
     if (free ? this.over : !this.canAct(p)) return false;
-    if (this.uniqueBlocked(c.d)) return false;
+    if (this.uniqueBlocked(p, c.d)) return false;
     if (c.d.type === 'guerrero') return this.canEnter(c);
     if (c.d.type === 'pacto') return !this.activeField('terra sancta');
     if (c.d.type === 'complemento') return this.compTargets(p, c).length > 0;
@@ -3430,7 +3432,7 @@ class Game {
     const lockName = x => x.lockedBy ? x.lockedBy.d.name : null;
     if (action === 'play') {
       const t = turnBlock(); if (t) return t;
-      if (this.uniqueBlocked(inst.d)) return R('Unicidad: ya hay una en juego', inst.d.name);
+      if (this.uniqueBlocked(p, inst.d)) return R('Unicidad: ya tienes una en juego', inst.d.name);
       if (!this.canEnter(inst)) return R('No puede entrar en juego desde la mano', inst.d.name);
       if (inst.d.type === 'pacto' && this.activeField('terra sancta')) return R('No se pueden jugar pactos', 'Terra Sancta');
       if (inst.d.key === BRAZO && p.warriors.length && !this.compTargets(p, inst).length) return R('Solo lo porta un Guerrero Ambidiestro sin otros complementos', inst.d.name);
@@ -5112,7 +5114,7 @@ const TIPS = [
   'La campaña y el multijugador son al mejor de 3, y quien pierde un juego empieza el siguiente. Un mal primer juego no está perdido.',
   'Los Complementos se equipan a un Guerrero y le suman bonificadores y habilidades. Si el portador sale del juego, el Complemento se va con él.',
   'No equipes un Complemento a cualquiera: uno que suma ataque rinde más en un Guerrero que ataca, y uno que suma defensa en uno que defiende.',
-  'Unicidad: solo puede haber una copia de esa carta en juego. Llevar 3 copias igual sirve para tener repuesto cuando la destruyan.',
+  'Unicidad: solo puede haber una copia de esa carta en juego bajo tu control; la del rival no cuenta. Llevar 3 copias igual sirve para tener repuesto cuando la destruyan.',
   'Permanente: el Guerrero no puede cambiar la posición con la que entró. Decide bien al bajarlo.',
   'Inmunidad: la carta no puede ser afectada por Pactos. Contra un mazo lleno de Pactos, es tu mejor seguro.',
   'Sacrificio: al salir del juego, la carta genera 1 de sangre. Que te destruyan un Guerrero con Sacrificio también te da algo a cambio.',
@@ -5164,7 +5166,7 @@ const TYPE_LABEL = { guerrero: 'Guerrero', pacto: 'Pacto', complemento: 'Complem
 const TYPE_ICON = { guerrero: '⚔', pacto: '🩸', complemento: '🗡', campo: '🌀' };
 const TYPE_COLOR = { guerrero: '#c23a48', pacto: '#8a4fe0', complemento: '#d4961f', campo: '#23a892' };
 const KW_DESC = {
-  unicidad: 'Solo puede haber uno en juego', permanente: 'No puede cambiar la posición con que entra',
+  unicidad: 'Solo puede haber uno en juego bajo tu control', permanente: 'No puede cambiar la posición con que entra',
   inmunidad: 'No puede ser afectado por pactos', sacrificio: 'Al salir del juego genera 1 de sangre',
   grande: 'Ocupa dos casillas de Guerrero', escudero: 'No puede posicionarse como atacante',
   gladiador: 'No puede posicionarse como defensor', memoria: 'Si se desactiva no vuelve a activarse a no ser que se pague su coste en sangre',
@@ -5613,7 +5615,7 @@ async function dropCard(c, slot) {
       if (c.d.key === BRAZO && !G.hasKw(occ, 'ambidiestro')) return toast({ text: 'Solo lo porta un Guerrero Ambidiestro', card: c.d.name });
       if (c.d.key === BRAZO && occ.comps.length > 1) return toast({ text: 'Su portador no puede llevar otros complementos', card: c.d.name });
       if (!G.canAct(me)) return toast(G.whyNot(me, 'play', c) || { text: 'No puedes actuar ahora' });
-      if (G.uniqueBlocked(c.d)) return toast({ text: 'Unicidad: ya hay una en juego', card: c.d.name });
+      if (G.uniqueBlocked(me, c.d)) return toast({ text: 'Unicidad: ya tienes una en juego', card: c.d.name });
       const old = occ.comps[occ.comps.length - 1];
       const ok = await modal(`<h3>¿Deseas reemplazar a «${esc(old.d.name)}» por «${esc(c.d.name)}» en ${esc(occ.d.name)}?</h3><p class="mutetxt">«${esc(old.d.name)}» irá a la pila de descartes.</p>`, [{ label: 'Sí, reemplazar', value: 1 }, { label: 'No', value: null, cls: 'secondary' }]);
       if (ok) { if (MP && MP.game) mpSendAct({ k: 'playrep', u: c.uid, t: occ.uid, o: old.uid }); guarded(async () => { await G.destroy(old, `reemplazado por ${c.d.name}`); await G.playFromHand(me, c, { target: occ }); }); }
@@ -9252,7 +9254,7 @@ class CQGame extends Game {
   async enforceLimits() { }
   checkDeck() { } // sin Mazo de Guerra que perder: quedarse sin cartas no hace perder
   handPlayable(p, c, free = false) {
-    if (!(free ? !this.over : this.canAct(p)) || this.uniqueBlocked(c.d)) return false;
+    if (!(free ? !this.over : this.canAct(p)) || this.uniqueBlocked(p, c.d)) return false;
     if (c.d.type === 'guerrero') return this.canEnter(c) && this.freeZones(p) >= (c.d.kw.includes('grande') ? 2 : 1);
     if (c.d.type === 'pacto') return this.freeZones(p) >= 1;
     if (c.d.type === 'complemento') return this.compTargets(p, c).length > 0;
@@ -10237,7 +10239,7 @@ async function cqAiTurn(g, p, pause) {
 }
 // La computadora también retira y desecha: libera una zona para un Guerrero mejor, y se deshace de una mano inútil
 async function cqAiTidy(g, p) {
-  const handW = p.hand.filter(c => c.d.type === 'guerrero' && !(EFFECTS[c.d.key] || {}).noEnter && g.canEnter(c) && !g.uniqueBlocked(c.d));
+  const handW = p.hand.filter(c => c.d.type === 'guerrero' && !(EFFECTS[c.d.key] || {}).noEnter && g.canEnter(c) && !g.uniqueBlocked(p, c.d));
   if (handW.length && g.freeZones(p) < 1) {
     const best = handW.slice().sort((a, b) => cqPow(b.d) - cqPow(a.d))[0];
     const deadPact = p.pacts.find(x => !g.pactActivatable(p, x));
@@ -11956,7 +11958,7 @@ if (typeof document !== 'undefined') {
 // ================= MULTIJUGADOR (PeerJS, modo competitivo) =================
 // Paso sincronizado: ambos navegadores corren la misma partida con la misma semilla.
 // Solo viajan las decisiones (índice de opción) y las jugadas ({k, u}) de cada jugador.
-const VERSION = '1.24.1';
+const VERSION = '1.24.2';
 const MP_FORFEIT = 3000, MP_PENDING_KEY = 'portals.mp.pending';
 const MP_PREFIX = 'portals-v1-';
 // ---------- salas públicas (Cloud Firestore de Firebase, por REST) ----------
@@ -13269,6 +13271,16 @@ function mMapDrag(win, box, minY) {
   win.onpointerup = win.onpointercancel = () => { y0 = null; if (moved) M_TOUCH.swallow = Date.now() + 80; };
 }
 
+// Subir la mano deslizando el dedo hacia arriba desde la parte baja de la pantalla, haya o no una carta debajo
+const M_SUBE = .76; // desde qué altura de la pantalla empieza a contar (parte del alto)
+function mPuedeSubir() {
+  const m = $('#modal'), cls = c => mRoot.classList.contains(c);
+  return !!G && !G.over && !INTRO && !SPEC && !(DRAG && DRAG.on) && !$('#game').classList.contains('hidden') && !$('#hand').classList.contains('open')
+    && (!m.classList.contains('show') || m.classList.contains('mini')) && !cls('mlog') && !cls('mdet') && !mPeeking() && !$('#mconfirm') && !$('#cardview').classList.contains('show');
+}
+function mSubirMano() { if (!mPuedeSubir()) return false; hideMenu(); $('#mmenu').classList.remove('show'); $('#hand').classList.add('open'); return true; }
+window.portalsSubirMano = mSubirMano; // en iPhone, el marco avisa cuando el dedo parte en la franja de la barra de inicio
+
 const M_TOUCH = { t: null, swallow: 0, x: 0 };
 // Lectura en grande: carta + texto completo, mientras el dedo siga en la pantalla
 function mPeek(inst, d) {
@@ -13288,7 +13300,7 @@ function mTouchStart(e) {
   M_TOUCH.swallow = 0;
   const p = e.touches[0], tg = e.target; M_TOUCH.x = p.clientX;
   if (!tg.closest || tg.closest('input,textarea,select')) return;
-  const t = { el: tg, x: p.clientX, y: p.clientY, moved: false, timer: 0, card: null, hand: tg.closest('#hand .card[data-uid]') };
+  const t = { el: tg, x: p.clientX, y: p.clientY, moved: false, timer: 0, card: null, hand: tg.closest('#hand .card[data-uid]'), sube: p.clientY > innerHeight * M_SUBE && mPuedeSubir() };
   const c = tg.closest('.card[data-key], [data-prev]');
   const noPeek = c && (c.closest('#cardview, #preview, #pstage .pstack, #endfx, .ghostc, .drawfx, .lkfeed, #detail .dtop') );
   if (c && !noPeek) t.card = { key: c.dataset.key || c.dataset.prev, uid: c.dataset.uid };
@@ -13309,13 +13321,18 @@ function mTouchMove(e) {
   const p = e.touches[0], dx = p.clientX - t.x, dy = p.clientY - t.y, far = Math.hypot(dx, dy);
   if (DRAG && DRAG.on) { e.preventDefault(); dragMove(p); return; }
   if (t.peek) { if (e.cancelable) e.preventDefault(); return; } // ya abierta, el dedo puede ir a cualquier parte: se cierra al soltar
+  // Umbral corto: el celular puede quedarse con el gesto (ir a inicio) apenas el dedo avanza un poco
+  if (t.sube && dy < -6 && -dy > Math.abs(dx) * .6) {
+    if (e.cancelable) e.preventDefault();
+    clearTimeout(t.timer); t.moved = true; t.sube = false; t.opened = mSubirMano(); return;
+  }
+  if (t.opened) { if (e.cancelable) e.preventDefault(); return; } // el mismo gesto que subió la mano no arrastra una carta
   if (far < 10) return;
   t.moved = true; clearTimeout(t.timer);
   if (t.hand && G && !G.over) {
     e.preventDefault();
     const hand = $('#hand');
-    if (!hand.classList.contains('open')) { if (dy < -10 && !t.opened) { hand.classList.add('open'); t.opened = true; } return; }
-    if (t.opened) return; // el mismo gesto que abrió la mano no arrastra una carta
+    if (!hand.classList.contains('open')) return;
     const inst = findInst(t.hand.dataset.uid); if (!inst) return;
     DRAG = { inst, x: t.x, y: t.y, on: false }; dragMove(p); return;
   }
@@ -13331,8 +13348,10 @@ function mTouchEnd(e) {
   if (t.peek) { mPeekOff(); if (e.cancelable) e.preventDefault(); M_TOUCH.swallow = Date.now() + 400; return; }
   if (t.opened) M_TOUCH.swallow = Date.now() + 400;
 }
-function mTouchCancel() {
+function mTouchCancel(e) {
   const t = mTouchDone(); if (!t) return;
+  // El sistema se quedó con el dedo que partió abajo (gesto de inicio): la mano sube igual
+  if (e && e.type === 'touchcancel' && t.sube && !t.moved && !t.peek) mSubirMano();
   if (t.peek) mPeekOff();
   if (DRAG) { if (DRAG.ghost) DRAG.ghost.remove(); if (DRAG.targets) DRAG.targets.forEach(x => x.classList.remove('droptarget', 'hot')); DRAG = null; }
 }

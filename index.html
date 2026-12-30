@@ -73,10 +73,17 @@ button.sec{background:#3a3150}.bot{display:flex;flex-wrap:wrap;gap:10px}
     marco = document.createElement('iframe'); marco.id = 'juego'; marco.title = 'Portals';
     marco.allow = 'autoplay; fullscreen; clipboard-write; clipboard-read; screen-wake-lock';
     // La huella cambia con cada versión: con la misma dirección, Safari puede mostrar el juego anterior después de actualizar
-    marco.src = 'juego.html?v=f1e7fb1ecf' + location.search.replace('?', '&') + location.hash; document.body.prepend(marco);
+    marco.src = 'juego.html?v=5248f58587' + location.search.replace('?', '&') + location.hash; document.body.prepend(marco);
     marco.onload = () => { marco.contentWindow.focus(); avisar(); };
   }
   addEventListener('resize', acomodar);
+  // La franja de la barra de inicio queda fuera del juego: si el dedo parte ahí y sube, se le pide al juego que levante la mano
+  let dedo = null;
+  const subir = () => { dedo = null; try { marco.contentWindow.portalsSubirMano(); } catch (e) { } };
+  document.addEventListener('touchstart', e => { const t = e.touches[0]; dedo = marco && !guia && e.touches.length === 1 && t.clientY > innerHeight * .76 ? { x: t.clientX, y: t.clientY } : null; }, { passive: true });
+  document.addEventListener('touchmove', e => { if (!dedo) return; const t = e.touches[0], dy = dedo.y - t.clientY; if (dy > 6 && dy > Math.abs(t.clientX - dedo.x) * .6) subir(); }, { passive: true });
+  document.addEventListener('touchcancel', () => { if (dedo) subir(); });
+  document.addEventListener('touchend', () => { dedo = null; });
   // Safari no acepta «user-scalable=no»: sin esto un pellizco agranda la página
   document.addEventListener('gesturestart', e => e.preventDefault());
 
