@@ -82,6 +82,10 @@ label.file input{display:none}
 #game.intro.decksin [data-deck] .back,#game.intro.handin #handcards,#game.intro.handin #foehand .cardback{visibility:visible}
 #intro{position:fixed;inset:0;z-index:80;background:radial-gradient(circle at 50% 50%,#1b123acc,#05030ce6);display:flex;align-items:center;justify-content:center;gap:12vw}
 #intro.skip *{animation:none!important}
+#portalfx{position:fixed;inset:0;z-index:9400}#portalfx canvas{position:absolute;inset:0;width:100%;height:100%}#portalfx .introskip{z-index:1}
+#game.previo>*,#game.previo .card,#cqgame.previo>*{visibility:hidden}
+#fxcv{position:fixed;inset:0;width:100vw;height:100vh;z-index:89;pointer-events:none;display:none}
+.fxpedazos .card{margin:0}#fxcopias{display:contents!important}
 .introskip{position:fixed;top:16px;right:16px;z-index:82}
 .istack{display:flex;flex-direction:column;align-items:center;gap:4vh}
 .ilabel{font-weight:800;font-size:max(2.6vh,var(--mf));text-align:center;color:#fff;text-shadow:0 2px 8px #000;transition:opacity .2s}.ilabel small{display:block;font-weight:500;font-size:max(1.7vh,var(--mf));color:#c9bff0}
@@ -3312,7 +3316,7 @@ class Game {
       t.comps.push(c);
       await spend();
       this.log(`${p.name} equipa ${this.nm(c)} a ${this.nm(t)}.`);
-      await this.anim('play', t);
+      await this.anim('play', t, c);
     }
     this.upd();
     return true;
@@ -3332,7 +3336,7 @@ class Game {
     w.pos = w.pos === 'atk' ? 'def' : 'atk';
     await this.spendAction(p);
     this.log(`${p.name} cambia ${this.nm(w)} a ${w.pos === 'atk' ? 'ataque' : 'defensa'}.`);
-    await this.anim('play', w);
+    await this.anim('pos', w);
     this.upd(); return true;
   }
 
@@ -3615,7 +3619,7 @@ class Game {
       const to = w.pos === 'atk' ? 'def' : 'atk';
       if (this.hasKw(w, 'permanente') || (to === 'atk' && this.hasKw(w, 'escudero')) || (to === 'def' && this.hasKw(w, 'gladiador')) || this.isLocked(w)) { this.log(`Cumplir a rajatabla: ${this.nm(w)} sacó ${d}, pero no puede cambiar de posición.`); continue; }
       w.pos = to; this.log(`Cumplir a rajatabla: ${this.nm(w)} sacó ${d} y pasa a ${to === 'atk' ? 'ataque' : 'defensa'}.`);
-      await this.anim('play', w); this.upd();
+      await this.anim('pos', w); this.upd();
     }
   }
   // El monstruo marino: quien interactuó con él vuelve a la mano de su dueño, y el dueño del Monstruo recibe 1 de daño al mazo
@@ -5380,6 +5384,7 @@ function render() {
   $('#board-foe').innerHTML = zoneHTML(foe);
   $('#board-me').innerHTML = zoneHTML(me);
   renderHand();
+  fxTrasRender();
   const mine = G.isMyTurn(me) && !G.over;
   const sc = MATCH && !MATCH.tut ? (MATCH.tour ? 'Torneo · Juego único · ' : MATCH.quick ? 'Partida rápida · ' : `Juego ${MATCH.gameNo}/3 · ${tx('Marcador ', '')}${MATCH.score[0]}–${MATCH.score[1]} · `) : '';
   if (SPEC) $('#turninfo').innerHTML = `👁 Observando: ${esc(specName(0))} vs ${esc(specName(1))} · Turno ${G.turnNo}${G.over ? ' · Juego terminado' : ` · Juega <b>${esc(specName(G.current))}</b>`}`;
@@ -5496,7 +5501,7 @@ function toast(why) {
     fall.onfinish = () => t.remove();
   }, 2600);
 }
-function select(uid) { SEL = SEL === uid ? null : uid; render(); return SEL; }
+function select(uid) { SEL = SEL === uid ? null : uid; Snd.play('toque'); render(); return SEL; }
 
 document.addEventListener('click', e => {
   Snd.init();
@@ -5589,6 +5594,7 @@ function dragEnd(e) {
   const over = document.elementFromPoint(e.clientX, e.clientY);
   const slot = over && over.closest('[data-slot]');
   if (!slot) return;
+  FXM.suelta = { uid: d.inst.uid, x: e.clientX, y: e.clientY, t: Date.now() };
   dropCard(d.inst, slot);
 }
 async function dropCard(c, slot) {
@@ -5752,43 +5758,7 @@ const ANIM = {
     Snd.play('turn');
     await banner(SPEC ? `Turno de ${esc(specName(p.idx))}` : p.idx === ME ? 'Tu turno' : (MP ? 'Turno de tu rival' : `Turno ${esc(comDe())}`), p.idx === ME ? 900 : 1100 * speedK());
   },
-  async play(inst) {
-    render();
-    const el = elOf(inst); if (el) el.classList.add('flash');
-    Snd.play('play');
-    if (inst && inst.d && inst.d.neg) { Snd.play('neg'); sparkle(el, 40, true); }
-    else if (inst && inst.d && inst.d.holo) { Snd.play('holo'); sparkle(el, 26); }
-    if (inst && inst.d && inst.d.son) forgeSparks(el);
-    if (isAI(inst)) await banner(`${FOE_ICON()} ${esc(lastLog().replace(/^Computadora /, 'La computadora '))}`, 1500 * speedK());
-    else await sleep(350);
-  },
-  async pact(pact) {
-    render();
-    const el = elOf(pact);
-    if (isAI(pact)) banner(`${FOE_ICON()} ${SPEC ? esc(specName(pact.owner)) : MP ? 'Tu rival' : esc(comName())} activa «${esc(pact.d.name)}»`, 1600 * speedK());
-    if (!el) return;
-    Snd.play('whoosh');
-    const a = el.animate([
-      { transform: 'translateY(0) scale(1)', filter: 'none' },
-      { transform: 'translateY(-3vh) scale(1.22)', filter: 'brightness(1.9) drop-shadow(0 0 1.2vh #c79bff)', offset: .45 },
-      { transform: 'translateY(-3vh) scale(1.22) rotate(10deg)', filter: 'brightness(2.2) drop-shadow(0 0 1.8vh #fff)', offset: .65 },
-      { transform: 'rotate(90deg) scale(.95)', filter: 'none' }
-    ], { duration: 1300, easing: 'ease-in-out', fill: 'forwards' });
-    setTimeout(() => Snd.play('thud'), 1150);
-    await a.finished.catch(() => { });
-  },
-  async field(f, state) {
-    render();
-    const el = elOf(f); Snd.play('chime');
-    banner(`🌀 «${esc(f.d.name)}» se ${state === 'off' ? 'desactiva' : 'activa'}`, 1700);
-    if (!el) return sleep(400);
-    const from = state === 'off' ? 'rotate(90deg) scale(.95)' : 'rotate(0deg)';
-    const to = state === 'off' ? 'rotate(0deg)' : 'rotate(90deg) scale(.95)';
-    const a = el.animate([{ transform: from, filter: 'none' }, { filter: 'brightness(1.6) drop-shadow(0 0 1vh #2fd3c0)', offset: .5 }, { transform: to, filter: state === 'off' ? 'grayscale(.8) brightness(.6)' : 'none' }], { duration: 1600, easing: 'ease-in-out', fill: 'forwards' });
-    await a.finished.catch(() => { });
-    Snd.play('lock');
-    await sleep(200);
-  },
+  // play, pos, pact, field, habil y leave están en anim.js
   async lunge(a) {
     render();
     const el = elOf(a); if (!el) return;
@@ -5797,22 +5767,6 @@ const ANIM = {
     Snd.play('swish');
     await el.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${-dir * 2}vh)`, offset: .35 }, { transform: `translateY(${dir * 5}vh) scale(1.08)`, offset: .7 }, { transform: 'translateY(0)' }], { duration: 800, easing: 'ease-in-out' }).finished.catch(() => { });
     Snd.play('hit');
-  },
-  async leave(inst, dest) {
-    if (dest === 'discard' && inst && inst.d && inst.d.type === 'guerrero') aiChat(inst.owner === ME ? 'smug' : 'hurt');
-    const el = elOf(inst);
-    if (!el || el.closest('#hand')) return;
-    const gh = ghostOf(el); el.style.visibility = 'hidden';
-    const owner = inst.stolenFrom != null ? inst.stolenFrom : inst.home != null ? inst.home : inst.owner;
-    const tgt = dest === 'discard' ? centerOf(`[data-disc="${owner}"]`) : dest === 'deck' ? centerOf(`[data-deck="${owner}"]`) : (owner === ME ? { x: boardW() / 2, y: innerHeight + 100 } : centerOf('#foehand'));
-    Snd.play(dest === 'discard' ? 'death' : 'swish');
-    const r = gh.getBoundingClientRect();
-    const dx = tgt ? tgt.x - (r.left + r.width / 2) : 0, dy = tgt ? tgt.y - (r.top + r.height / 2) : 0;
-    const base = gh.style.transform === 'none' ? '' : gh.style.transform;
-    await gh.animate([{ transform: base || 'none', opacity: 1 },
-      { transform: `${base} translateY(-1vh) scale(1.05)`, filter: dest === 'discard' ? 'grayscale(1) brightness(.6) sepia(.6)' : 'none', offset: .25 },
-      { transform: `translate(${dx}px,${dy}px) scale(.45) rotate(${dest === 'discard' ? 200 : 0}deg)`, opacity: .2 }], { duration: 800, easing: 'ease-in' }).finished.catch(() => { });
-    gh.remove();
   },
   // Una carta se baraja en un mazo: sube, se muestra al centro (boca abajo si alguien no la conoce) y vuela al mazo
   async todeck(c, owner, known) {
@@ -5829,7 +5783,7 @@ const ANIM = {
     const cx = boardW() / 2, cy = innerHeight * .45;
     const at = (x, y, s, r = 0) => `translate(${x - w / 2}px,${y - h / 2}px) scale(${s}) rotate(${r}deg)`;
     const k = Math.max(.7, speedK());
-    Snd.play('swish');
+    if (el && !el.closest('#hand')) { Snd.play('retira'); FXC.anillo(from, innerHeight * .1, 6, FXC.CIAN, 420, .01); FXC.chispas(fxCaja(el), 24, [FXC.CIAN, FXC.BLANCO, FXC.VIOLETA], { ang: -Math.PI / 2, abre: .9, v: .5, vida: .8 }); } else Snd.play('swish');
     await wrap.animate([{ transform: at(from.x, from.y, .45), opacity: .6 }, { transform: at(from.x, from.y - innerHeight * .06, .55, -4), opacity: 1, offset: .25 }, { transform: at(cx, cy, 1.05, 2), offset: .85 }, { transform: at(cx, cy, 1) }], { duration: 650 * k, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' }).finished.catch(() => { });
     await sleep(800 * k);
     Snd.play('swish');
@@ -6121,13 +6075,15 @@ async function startGame(myField) {
 
 
 // ================= INTRO DE CADA JUEGO =================
-// Mazos al frente → barajado → vuelan a su lugar → robo de 5 → campos al frente → remolino a su lugar
+// Portal → mazos al frente → barajado → vuelan a su lugar → robo de 5 → campos al frente → remolino a su lugar
 let INTRO = false;
 function backCls(idx) { if (SPEC) return 'cb-' + SPEC.backs[idx]; return 'cb-' + (idx === ME ? Cosmetics.equipped() : (MATCH && MATCH.backAI) || 'default'); }
 async function introAnim(g) {
-  const gm = $('#game'); gm.classList.add('intro');
+  const gm = $('#game'); gm.classList.add('intro', 'previo'); // «previo»: el tablero espera oculto hasta que la pantalla está en negro
+  // ---- 0. a negro, estela de brillos, portal y campo de batalla (más corto en los juegos 2 y 3) ----
+  let skip = await fxPortal({ negro: () => gm.classList.remove('previo'), k: MATCH.gameNo > 1 ? .65 : 1 });
   const ov = document.createElement('div'); ov.id = 'intro'; document.body.appendChild(ov);
-  let skip = false;
+  if (skip) ov.classList.add('skip'); else ov.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350 });
   const sk = document.createElement('button'); sk.className = 'secondary introskip'; sk.textContent = tx('Saltar ▶ (Espacio)', 'Saltar ▶'); const doSkip = () => { skip = true; ov.classList.add('skip'); }; sk.onclick = doSkip;
   const onSkipKey = e => { if (e.code === 'Space' && !$('#modal').classList.contains('show')) { e.preventDefault(); e.stopPropagation(); doSkip(); } };
   document.addEventListener('keydown', onSkipKey, true);
@@ -7580,6 +7536,346 @@ function aiChatReply(o) {
 
 if (typeof document !== 'undefined') { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', chatBarRender); else chatBarRender(); }
 
+// ===== Portals: animaciones y sonidos de la partida =====
+// Portal de inicio, jugar, cambiar de posición, activar, retirar y destruir cartas. Todo se dibuja en un solo lienzo (#fxcv)
+// que solo trabaja mientras hay algo en pantalla. Nada de esto cambia las reglas: si una animación falla, la partida sigue.
+
+// ---------- sonidos (sintetizados, como los de Snd) ----------
+const alAzar = (a, b) => a + Math.random() * (b - a);
+// Soplido que recorre frecuencias de f1 a f2
+function sndBarre(dur, vol, f1, f2, delay = 0, q = 1, ataque = .02) {
+  const c = Snd.ctx; if (!c || Snd.calla) return; const t = c.currentTime + delay;
+  const b = c.createBuffer(1, Math.floor(c.sampleRate * dur), c.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = b;
+  f.type = 'bandpass'; f.Q.value = q; f.frequency.setValueAtTime(f1, t); f.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.max(.005, ataque)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  s.connect(f).connect(g).connect(c.destination); s.start(t);
+}
+const FX_SND = {
+  // botones: toque corto y suave
+  suave() { Snd.tone(620, .08, 'sine', .13, 460); Snd.tone(1240, .035, 'sine', .03); },
+  toque() { Snd.tone(880, .05, 'sine', .035, 760); Snd.noise(.025, .05, 3200, 0, 1.5); },
+  // jugar
+  vuelo() { sndBarre(.42, .42, 500, 2400, 0, .8, .2); },
+  caeGuerrero() { Snd.tone(105, .34, 'sine', .38, 42); Snd.noise(.14, .3, 260, 0, .7); Snd.noise(.06, .2, 2600, 0, 1.2); [740, 1115, 1660].forEach((f, i) => Snd.tone(f, .28 - i * .05, 'triangle', .035, null, .02)); },
+  caePacto() { Snd.tone(150, .2, 'sine', .2, 70); [440, 554, 740, 1109].forEach((f, i) => Snd.tone(f, .5, 'sine', .055, null, i * .055)); Snd.noise(.05, .14, 3000, 0, 1.5); },
+  caeComplemento() { Snd.noise(.035, .28, 3800, 0, 3); Snd.tone(1480, .16, 'triangle', .07); Snd.noise(.04, .3, 2200, .09, 3); Snd.tone(1976, .3, 'triangle', .06, null, .09); Snd.tone(130, .16, 'sine', .2, 60, .09); },
+  // posición: hoja que se desenvaina / escudo que se planta
+  aAtaque() { sndBarre(.3, .16, 2200, 7500, 0, 2.5, .12); [1568, 2349, 3520].forEach((f, i) => Snd.tone(f, .5 - i * .1, 'sine', .04, f * 1.03, .16)); Snd.tone(196, .2, 'sawtooth', .04, 392, .05); },
+  aDefensa() { sndBarre(.22, .14, 1400, 400, 0, 1, .06); Snd.tone(150, .3, 'sine', .32, 62, .2); [392, 592, 901, 1318].forEach((f, i) => Snd.tone(f, .5 - i * .08, 'triangle', .05, f * .985, .2)); Snd.noise(.05, .22, 1500, .2, 1.4); },
+  // activar
+  carga() { Snd.tone(110, .75, 'sawtooth', .07, 440); Snd.tone(220, .75, 'sine', .1, 880); sndBarre(.75, .24, 300, 3200, 0, 1.2, .5); },
+  suelta() { Snd.tone(82, .5, 'sine', .3, 40); [523, 784, 1046, 1568].forEach((f, i) => Snd.tone(f, .8, 'triangle', .06, null, i * .035)); Snd.noise(.2, .14, 4200, 0, .7); },
+  apaga() { Snd.tone(520, .9, 'triangle', .1, 98); Snd.tone(262, 1, 'sine', .1, 55); sndBarre(.8, .13, 2400, 180, 0, 1); },
+  habilidad() { [587, 784, 1175].forEach((f, i) => Snd.tone(f, .32, 'triangle', .1, null, i * .07)); sndBarre(.35, .2, 900, 4200, 0, 1, .1); },
+  // destruir y retirar
+  cruje() { for (let i = 0; i < 4; i++) Snd.noise(.035, .5, alAzar(1800, 4200), i * .055, 3); Snd.tone(70, .28, 'sawtooth', .06, 110); },
+  rompe() { Snd.tone(88, .5, 'sine', .42, 30); Snd.noise(.28, .38, 900, 0, .5); Snd.noise(.12, .3, 4200, 0, .8); for (let i = 0; i < 9; i++) Snd.tone(alAzar(2100, 5200), .12, 'sine', .03, null, .06 + Math.random() * .38); },
+  retira() { Snd.tone(420, .5, 'sine', .12, 1180); sndBarre(.55, .3, 700, 3600, 0, 1, .15); [988, 1318, 1760].forEach((f, i) => Snd.tone(f, .3, 'sine', .035, null, .12 + i * .09)); },
+  pila() { Snd.noise(.06, .16, 1100, 0, 1.2); Snd.tone(180, .1, 'sine', .1, 110); },
+  // portal
+  estela(k) { const e = [523, 587, 698, 784, 880, 1046, 1174, 1397, 1568, 1760, 2093, 2349], n = Math.round(16 * k); for (let i = 0; i < n; i++) Snd.tone(e[Math.min(e.length - 1, Math.floor(i / n * e.length))] * (i % 3 === 2 ? 1.5 : 1), .42, 'sine', .075, null, i / n * 1.25 * k); Snd.tone(98, 1.4 * k, 'sawtooth', .04, 196); sndBarre(1.35 * k, .2, 500, 5200, 0, 1.5, .7 * k); },
+  abre() { Snd.tone(58, 1.3, 'sine', .42, 30); sndBarre(1.1, .3, 2600, 160, 0, .6, .04); [196, 294, 392, 587, 784].forEach((f, i) => Snd.tone(f, 1.5, 'triangle', .055, null, i * .03)); [1568, 2349, 3136].forEach((f, i) => Snd.tone(f, .9, 'sine', .025, null, .15 + i * .1)); }
+};
+{
+  const antes = Snd.play;
+  Snd.play = function (n, ...a) { if (!FX_SND[n]) return antes.call(this, n); if (!this.on || !this.ctx) return; try { FX_SND[n](...a); } catch (e) { } };
+}
+
+// ---------- lienzo ----------
+const FXC = {
+  VIOLETA: '#b48cff', CIAN: '#5fe6ff', ORO: '#ffd36b', ROJO: '#ff5a4d', AZUL: '#5fb4ff', BRASA: '#ff9a3c', VERDE: '#2fd3c0', GRIS: '#8d86a3', BLANCO: '#ffffff',
+  P: [], F: [], cv: null, c: null, corre: false, ult: 0, brillos: {},
+  MAX: MOVIL ? 150 : 420,
+  k: () => MOVIL ? .55 : 1, // en el celular van menos partículas
+  // Destello redondo ya dibujado: mucho más barato que una sombra por partícula
+  brillo(col) {
+    if (this.brillos[col]) return this.brillos[col];
+    const b = document.createElement('canvas'); b.width = b.height = 48; const x = b.getContext('2d'), g = x.createRadialGradient(24, 24, 0, 24, 24, 24);
+    g.addColorStop(0, '#fff'); g.addColorStop(.18, col); g.addColorStop(.45, col + '55'); g.addColorStop(1, col + '00'); x.fillStyle = g; x.fillRect(0, 0, 48, 48);
+    return this.brillos[col] = b;
+  },
+  // Coordenadas en píxeles CSS; el lienzo va a resolución 1 para no exigir al celular
+  lienzo() {
+    if (!this.cv) { this.cv = document.createElement('canvas'); this.cv.id = 'fxcv'; document.body.appendChild(this.cv); this.c = this.cv.getContext('2d'); }
+    if (this.cv.width !== innerWidth || this.cv.height !== innerHeight) { this.cv.width = innerWidth; this.cv.height = innerHeight; }
+  },
+  anda() {
+    if (this.corre) return; this.corre = true; this.lienzo(); this.cv.style.display = 'block'; this.ult = performance.now();
+    const paso = now => {
+      const dt = Math.min(50, now - this.ult) / 1000; this.ult = now; const c = this.c;
+      c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.clearRect(0, 0, this.cv.width, this.cv.height); c.globalCompositeOperation = 'lighter';
+      this.F = this.F.filter(f => { const k = (now - f.t0) / f.dur; if (k >= 1) return false; if (k >= 0) { c.save(); try { f.dibuja(c, k); } finally { c.restore(); } } return true; });
+      fxPasoParticulas(c, this.P, dt);
+      if (this.P.length || this.F.length) return requestAnimationFrame(paso);
+      this.corre = false; c.clearRect(0, 0, this.cv.width, this.cv.height); this.cv.style.display = 'none';
+    };
+    requestAnimationFrame(paso);
+  },
+  figura(dur, dibuja, espera = 0) { this.F.push({ t0: performance.now() + espera, dur, dibuja }); this.anda(); },
+  // Chispas desde un rectángulo o un punto
+  chispas(r, n, cols, o = {}) {
+    n = Math.min(Math.round(n * this.k()), this.MAX - this.P.length);
+    const cx = r.x + (r.w || 0) / 2, cy = r.y + (r.h || 0) / 2;
+    for (let i = 0; i < n; i++) {
+      const x = r.x + Math.random() * (r.w || 0), y = r.y + Math.random() * (r.h || 0), a = o.ang != null ? o.ang + alAzar(-.5, .5) * (o.abre || 1) : r.w ? Math.atan2(y - cy, x - cx) + alAzar(-.4, .4) : Math.random() * 7;
+      const v = innerHeight * alAzar(.3, 1) * (o.v || .5), vida = alAzar(.5, 1) * (o.vida || .7);
+      this.P.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: innerHeight * (o.g || 0), roce: o.roce == null ? 2.5 : o.roce, vida, total: vida, s: innerHeight * alAzar(.5, 1) * (o.s || .02), col: cols[i % cols.length] });
+    }
+    this.anda();
+  },
+  // Chorro de chispas que viaja de un punto a otro
+  corriente(a, b, n, cols, dur = 520) {
+    n = Math.round(n * this.k());
+    const L = Array.from({ length: n }, (_, i) => ({ d: i / n * .45, ox: alAzar(-1, 1) * innerHeight * .07, oy: alAzar(-1, 1) * innerHeight * .07, s: innerHeight * alAzar(.012, .026), im: this.brillo(cols[i % cols.length]) }));
+    this.figura(dur, (c, k) => { for (const p of L) { const q = (k - p.d) / .55; if (q <= 0 || q >= 1) continue; const e = q * q, m = Math.sin(q * Math.PI); c.globalAlpha = Math.min(1, m * 1.6); c.drawImage(p.im, a.x + (b.x - a.x) * e + p.ox * m - p.s, a.y + (b.y - a.y) * e + p.oy * m - p.s, p.s * 2, p.s * 2); } });
+  },
+  anillo(p, r0, r1, col, dur = 500, w = .012, espera = 0, aplasta = 1) {
+    this.figura(dur, (c, k) => { const e = 1 - Math.pow(1 - k, 3), r = Math.max(1, r0 + (r1 - r0) * e); c.translate(p.x, p.y); c.scale(1, aplasta); c.strokeStyle = col; for (const [m, a] of [[3, .22], [1, .9]]) { c.globalAlpha = (1 - k) * a; c.lineWidth = Math.max(1, innerHeight * w * m * (1 - k * .7)); c.beginPath(); c.arc(0, 0, r, 0, 7); c.stroke(); } }, espera);
+  },
+  // Círculo mágico: aparece, gira y se cierra o estalla
+  runa(p, r, col, dur, lados = 6) {
+    this.figura(dur, (c, k) => {
+      const e = Math.min(1, k * 3), sale = k > .78 ? (1 - k) / .22 : 1, R = r * (1 - Math.pow(1 - e, 3)) * (1 + (1 - sale) * .5); c.translate(p.x, p.y); c.rotate(k * 2.4); c.strokeStyle = col; c.globalAlpha = sale * .85; c.lineWidth = Math.max(1, innerHeight * .0035);
+      for (const q of [1, .86]) { c.beginPath(); c.arc(0, 0, R * q, 0, Math.PI * 2 * e); c.stroke(); }
+      c.rotate(-k * 4); c.beginPath(); for (let i = 0; i <= lados; i++) { const a = i * 2 * Math.PI * (lados % 2 ? 2 : 1) / lados; c.lineTo(Math.cos(a) * R * .84, Math.sin(a) * R * .84); } c.stroke();
+      if (lados === 6) { c.rotate(Math.PI / 6); c.beginPath(); for (let i = 0; i <= 3; i++) { const a = i * 2 * Math.PI / 3; c.lineTo(Math.cos(a) * R * .84, Math.sin(a) * R * .84); } c.stroke(); }
+      const b = this.brillo(col), s = innerHeight * .016; for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; c.drawImage(b, Math.cos(a) * R - s, Math.sin(a) * R - s, s * 2, s * 2); }
+    });
+  }
+};
+function fxPasoParticulas(c, P, dt) {
+  let j = 0;
+  for (const p of P) {
+    p.vida -= dt; if (p.vida <= 0) continue; P[j++] = p;
+    const f = Math.exp(-p.roce * dt); p.vx *= f; p.vy = p.vy * f + p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    const k = p.vida / p.total, s = p.s * (.4 + .6 * k); c.globalAlpha = Math.min(1, k * 1.8); c.drawImage(FXC.brillo(p.col), p.x - s, p.y - s, s * 2, s * 2);
+  }
+  P.length = j;
+}
+
+// ---------- ayudas ----------
+const fxFin = a => a.finished.catch(() => { });
+const fxCaja = el => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
+const fxCentro = r => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
+// Copia de la carta que se mueve por encima del tablero. Los complementos en mesa son una tira: se les arma una carta pequeña.
+function fxFantasma(el, inst) {
+  let caja = $('#fxcopias'); if (!caja) { caja = document.createElement('div'); caja.id = 'fxcopias'; caja.className = 'side'; document.body.appendChild(caja); } // «side»: en el celular la copia se ve igual que en la mesa
+  if (!el.classList.contains('comp') && !el.classList.contains('cqcomp')) {
+    const g = ghostOf(el), slot = el.closest('.slot, .cqz'), cs = slot && (slot.matches('.cqz') ? slot : slot.querySelector('.comps')); if (!el.closest('#cqgame')) caja.appendChild(g);
+    if (MOVIL && el.classList.contains('horizontal')) g.classList.add('horizontal'); g.comps = cs; return g;
+  }
+  const r = el.getBoundingClientRect(), w = innerHeight * (MOVIL ? .17 : .11), g = document.createElement('div');
+  g.innerHTML = cardHTML(inst, { sel: false }); const c = g.firstElementChild; c.classList.add('ghostc'); c.style.setProperty('--w', w + 'px'); document.body.appendChild(c); fitCardText(c);
+  c.style.left = (r.left + r.width / 2 - c.offsetWidth / 2) + 'px'; c.style.top = (r.top + r.height / 2 - c.offsetHeight / 2) + 'px'; c.style.transform = 'none'; return c;
+}
+// La orientación final va dentro del propio transform (una carta horizontal ya está girada 90°)
+const fxBase = el => { const t = getComputedStyle(el).transform; return t === 'none' ? '' : t; };
+
+// ---------- de dónde viene cada carta, y cambios de posición ----------
+const FXM = { g: null, zona: new Map(), pos: new Map(), giros: new Map(), suelta: null, son: 0 };
+const GIRO_MS = 620;
+function fxTrasRender() {
+  if (!G) return;
+  if (FXM.g !== G) { FXM.g = G; FXM.zona.clear(); FXM.pos.clear(); FXM.giros.clear(); }
+  const now = performance.now(), vistos = new Set();
+  for (const p of G.P) {
+    for (const c of p.hand) FXM.zona.set(c.uid, 'mano');
+    for (const c of p.discard) FXM.zona.set(c.uid, 'desc');
+    for (const w of p.warriors) {
+      vistos.add(w.uid); const a = FXM.pos.get(w.uid); FXM.pos.set(w.uid, w.pos);
+      if (a && a !== w.pos && !INTRO) { FXM.giros.set(w.uid, { w, t: now, a: w.pos }); fxGiroInicio(w); }
+    }
+  }
+  for (const u of FXM.pos.keys()) if (!vistos.has(u)) { FXM.pos.delete(u); FXM.giros.delete(u); }
+  // El tablero se vuelve a dibujar seguido: el giro continúa donde iba en la carta nueva
+  for (const [u, q] of FXM.giros) {
+    const t = now - q.t; if (t >= GIRO_MS) { FXM.giros.delete(u); continue; }
+    const el = elOf(q.w); if (!el) continue; const s = q.a === 'def' ? -90 : 90, col = q.a === 'def' ? FXC.AZUL : FXC.BRASA;
+    el.animate([{ rotate: s + 'deg', scale: 1, filter: 'none' }, { rotate: s * .9 + 'deg', scale: 1.16, filter: `brightness(1.5) drop-shadow(0 0 1vh ${col})`, offset: .3 }, { rotate: -s * .07 + 'deg', scale: 1.12, filter: `brightness(1.6) drop-shadow(0 0 1.4vh ${col})`, offset: .72 }, { rotate: '0deg', scale: 1, filter: 'none' }], { duration: GIRO_MS, easing: 'ease-in-out' }).currentTime = t;
+  }
+}
+function fxGiroInicio(w) {
+  const el = elOf(w); if (!el) return; const def = w.pos === 'def', r = fxCaja(el), p = fxCentro(r), R = Math.max(r.w, r.h) * .5, now = performance.now();
+  if (now - FXM.son > 90) { FXM.son = now; Snd.play(def ? 'aDefensa' : 'aAtaque'); }
+  if (def) { // escudo que se planta
+    FXC.anillo(p, R * .4, R * 1.35, FXC.AZUL, 460, .014, 230); setTimeout(() => FXC.chispas(r, 14, [FXC.AZUL, FXC.CIAN], { v: .3, vida: .5 }), 230);
+    FXC.figura(520, (c, k) => { const s = R * (1.5 - Math.min(1, k * 2.4) * .55); c.globalAlpha = k < .4 ? k / .4 : (1 - k) / .6; c.translate(p.x, p.y); c.strokeStyle = FXC.AZUL; c.fillStyle = FXC.AZUL + '2a'; c.lineWidth = innerHeight * .006; c.beginPath(); c.moveTo(0, -s); c.quadraticCurveTo(s * .45, -s * .78, s * .82, -s * .72); c.quadraticCurveTo(s * .85, s * .35, 0, s); c.quadraticCurveTo(-s * .85, s * .35, -s * .82, -s * .72); c.quadraticCurveTo(-s * .45, -s * .78, 0, -s); c.fill(); c.stroke(); }, 60);
+  } else { // filo que cruza la carta
+    const d = w.owner === ME ? -1 : 1; setTimeout(() => FXC.chispas(r, 16, [FXC.BRASA, FXC.ORO, FXC.ROJO], { ang: d * Math.PI / 2, abre: 1.6, v: .55, vida: .5 }), 260);
+    FXC.figura(380, (c, k) => { const e = Math.min(1, k * 1.7), L = R * 3; c.translate(p.x, p.y); c.rotate(-.9); c.globalAlpha = 1 - k; for (const [col, g] of [[FXC.BRASA, .02], [FXC.BLANCO, .006]]) { c.fillStyle = col; const x = -L / 2 + L * e, h = innerHeight * g * (1 - k); c.beginPath(); c.moveTo(-L / 2 + L * k * .8, 0); c.lineTo(x - L * .1, -h); c.lineTo(x, 0); c.lineTo(x - L * .1, h); c.fill(); } }, 200);
+  }
+}
+
+// ---------- jugar ----------
+const FX_TIPO = { guerrero: { son: 'caeGuerrero', cols: [FXC.ORO, FXC.BRASA, FXC.BLANCO], col: FXC.ORO }, pacto: { son: 'caePacto', cols: [FXC.VIOLETA, FXC.CIAN], col: FXC.VIOLETA }, complemento: { son: 'caeComplemento', cols: [FXC.CIAN, FXC.BLANCO, FXC.ORO], col: FXC.CIAN }, campo: { son: 'caePacto', cols: [FXC.VERDE, FXC.BLANCO], col: FXC.VERDE } };
+// c: la carta que entra. busca: devuelve dónde queda (el tablero puede redibujarse en pleno vuelo). desde: punto de partida o null (aparece ahí mismo).
+async function fxEntra(c, busca, desde, k = 1) {
+  const el = busca(); if (!el) return; const T = FX_TIPO[c.d.type] || FX_TIPO.guerrero, r = fxCaja(el), p = fxCentro(r);
+  const g = fxFantasma(el, c), base = fxBase(el), comp = el.classList.contains('comp') || el.classList.contains('cqcomp'); el.style.visibility = 'hidden';
+  Snd.play('vuelo');
+  if (desde) {
+    const dx = desde.x - p.x, dy = desde.y - p.y, arco = innerHeight * .07;
+    await fxFin(g.animate([{ transform: `translate(${dx}px,${dy}px) scale(.55) rotate(${dx > 0 ? 14 : -14}deg)`, opacity: .3, easing: 'cubic-bezier(.2,.6,.4,1)' }, { opacity: 1, offset: .2 }, { transform: `translate(${dx * .28}px,${dy * .28 - arco}px) ${base} scale(1.34)`, filter: `drop-shadow(0 2vh 2vh #000a) drop-shadow(0 0 1.2vh ${T.col})`, offset: .66, easing: 'cubic-bezier(.7,0,1,.6)' }, { transform: `${base} scale(${comp ? .6 : 1})`, filter: 'none', opacity: 1 }], { duration: 520 * k }));
+  } else { // ficha, robada o devuelta por un efecto: sale de un pequeño portal en su casilla
+    FXC.runa(p, Math.max(r.w, r.h) * .62, T.col, 700 * k);
+    await fxFin(g.animate([{ transform: `${base} scale(.05) rotate(-200deg)`, filter: 'brightness(4)', opacity: 0 }, { transform: `${base} scale(1.22)`, filter: 'brightness(1.8)', opacity: 1, offset: .75 }, { transform: `${base} scale(${comp ? .6 : 1})`, filter: 'none', opacity: 1 }], { duration: 560 * k, easing: 'ease-out' }));
+  }
+  g.remove(); el.style.visibility = ''; const fin = busca() || el; fin.style.visibility = '';
+  // golpe contra la mesa
+  Snd.play(T.son); const R = Math.max(r.w, r.h) * .5, grande = c.d.kw && c.d.kw.includes('grande') ? 1.5 : 1;
+  FXC.anillo(p, R * .7, R * 1.9 * grande, T.col, 480, .014); if (c.d.type === 'guerrero') FXC.anillo(p, R * .5, R * 1.4 * grande, FXC.BLANCO, 320, .008, 60);
+  FXC.chispas(r, 26 * grande, T.cols, { v: .55, vida: .65, g: .35 });
+  fin.animate([{ scale: 1.1, filter: 'brightness(2)' }, { scale: .97, filter: 'brightness(1.25)', offset: .45 }, { scale: 1, filter: 'none' }], { duration: 280 });
+  if (c.d.type === 'guerrero') { const s = fin.closest('.side, .cqrow, #cq-me, #cq-opp'); if (s) s.animate([{ translate: '0 0' }, { translate: `0 ${.5 * grande}vh` }, { translate: `0 ${-.25 * grande}vh` }, { translate: '0 0' }], { duration: 220 }); }
+  await sleep(230 * k);
+}
+function fxOrigen(c) {
+  const z = FXM.zona.get(c.uid); FXM.zona.delete(c.uid); const s = FXM.suelta; FXM.suelta = null;
+  if (z === 'desc') return centerOf(`[data-disc="${c.owner}"]`);
+  if (z !== 'mano') return null;
+  if (c.owner !== ME) return centerOf('#foehand') || { x: boardW() / 2, y: -20 };
+  if (s && s.uid === c.uid && Date.now() - s.t < 700) return s; // la soltó con el dedo o el mouse: parte desde ahí
+  return { x: boardW() / 2, y: innerHeight + 40 };
+}
+
+// ---------- destruir y retirar ----------
+async function fxRompe(el, inst, tgt) {
+  const r = fxCaja(el), p = fxCentro(r), g = fxFantasma(el, inst), base = g.style.transform === 'none' ? '' : g.style.transform, gira = !!base; el.style.visibility = 'hidden'; if (g.comps) g.comps.style.visibility = 'hidden';
+  // 1) se agrieta
+  Snd.play('cruje'); const R = Math.max(r.w, r.h) * .55;
+  const N = MOVIL ? 7 : 12, cx = alAzar(38, 62), cy = alAzar(38, 62), borde = Array.from({ length: N }, (_, i) => { const a = (i + alAzar(-.25, .25)) / N * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a), m = Math.min(c > 0 ? (100 - cx) / c : c < 0 ? -cx / c : 1e9, s > 0 ? (100 - cy) / s : s < 0 ? -cy / s : 1e9); return [cx + c * m, cy + s * m]; });
+  const W = g.offsetWidth, H = g.offsetHeight, loc = ([x, y]) => { const u = (x / 100 - .5) * W, v = (y / 100 - .5) * H; return gira ? [-v, u] : [u, v]; }, C = loc([cx, cy]);
+  FXC.figura(330, (c, k) => { c.translate(p.x, p.y); c.strokeStyle = '#fff'; c.lineWidth = innerHeight * .0035; c.globalAlpha = k > .8 ? (1 - k) * 5 : 1; c.beginPath(); for (let i = 0; i < N; i++) { const b = loc(borde[i]), e = Math.min(1, k * 1.5); c.moveTo(C[0], C[1]); const mx = C[0] + (b[0] - C[0]) * .5 * e + (i % 2 ? 4 : -4), my = C[1] + (b[1] - C[1]) * .5 * e + (i % 3 ? -4 : 4); c.lineTo(mx, my); c.lineTo(C[0] + (b[0] - C[0]) * e, C[1] + (b[1] - C[1]) * e); } c.stroke(); });
+  await fxFin(g.animate([0, 1, 2, 3, 4, 5].map(i => ({ transform: `translate(${i && i < 5 ? (i % 2 ? .5 : -.5) : 0}vh,${i % 3 ? .2 : -.2}vh) ${base}`, filter: `brightness(${1 + i * .22}) sepia(${i * .16}) saturate(${1 + i * .3})` })), { duration: 280 }));
+  // 2) estalla en pedazos que caen
+  Snd.play('rompe'); const caja = document.createElement('div'); caja.className = 'ghostc fxpedazos'; Object.assign(caja.style, { left: g.style.left, top: g.style.top, width: W + 'px', height: H + 'px', transform: base || 'none' }); g.parentNode.appendChild(caja);
+  FXC.anillo(p, R * .3, R * 2.3, FXC.ROJO, 520, .018); FXC.chispas(r, 34, [FXC.BRASA, FXC.ROJO, FXC.ORO], { v: .8, vida: .8, g: .7, roce: 2 });
+  FXC.figura(200, (c, k) => { c.globalAlpha = 1 - k; const s = R * 3; c.drawImage(FXC.brillo(FXC.BRASA), p.x - s, p.y - s, s * 2, s * 2); });
+  const an = borde.map((b, i) => {
+    const b2 = borde[(i + 1) % N], q = g.cloneNode(true); Object.assign(q.style, { position: 'absolute', left: 0, top: 0, transform: 'none' });
+    // la esquina entre dos puntos de bordes distintos también pertenece al pedazo
+    const esq = [[0, 0], [100, 0], [100, 100], [0, 100]].filter(([x, y]) => { const A = Math.atan2(b[1] - cy, b[0] - cx), B = Math.atan2(b2[1] - cy, b2[0] - cx), E = Math.atan2(y - cy, x - cx), n = v => (v + 4 * Math.PI) % (2 * Math.PI); return n(E - A) < n(B - A); });
+    q.style.clipPath = `polygon(${[[cx, cy], b, ...esq, b2].map(v => v[0].toFixed(1) + '% ' + v[1].toFixed(1) + '%').join(',')})`; q.style.transformOrigin = `${(cx + b[0] + b2[0]) / 3}% ${(cy + b[1] + b2[1]) / 3}%`; caja.appendChild(q);
+    const mx = ((b[0] + b2[0]) / 2 - cx) / 50, my = ((b[1] + b2[1]) / 2 - cy) / 50, v = innerHeight * alAzar(.05, .1), cae = innerHeight * .13, ux = mx * v, uy = my * v, gx = gira ? cae : 0, gy = gira ? 0 : cae, rot = alAzar(-1, 1) * 110;
+    return fxFin(q.animate([{ transform: 'none', opacity: 1, filter: 'brightness(1.9) sepia(.6)' }, { transform: `translate(${ux}px,${uy}px) rotate(${rot * .45}deg)`, opacity: 1, filter: 'brightness(1) sepia(.5)', offset: .4, easing: 'ease-in' }, { transform: `translate(${ux * 1.5 + gx}px,${uy * 1.5 + gy}px) rotate(${rot}deg) scale(.7)`, opacity: 0, filter: 'brightness(.35) sepia(.6)' }], { duration: alAzar(520, 640), easing: 'cubic-bezier(.1,.8,.4,1)', fill: 'forwards' }));
+  });
+  g.remove(); if (tgt) { FXC.corriente(p, tgt, 20, [FXC.BRASA, FXC.ORO], 620); setTimeout(() => { Snd.play('pila'); FXC.anillo(tgt, 4, innerHeight * .06, FXC.BRASA, 320, .006); }, 520); }
+  await Promise.all(an); caja.remove();
+}
+// Vuelve a la mano o al mazo: se eleva entre luces y se va volando
+async function fxRetira(el, inst, tgt, k = 1) {
+  const r = fxCaja(el), p = fxCentro(r), g = fxFantasma(el, inst), base = g.style.transform === 'none' ? '' : g.style.transform; el.style.visibility = 'hidden'; if (g.comps) g.comps.style.visibility = 'hidden';
+  Snd.play('retira'); FXC.anillo(p, Math.max(r.w, r.h) * .7, 6, FXC.CIAN, 420, .01); FXC.chispas({ x: r.x, y: r.y + r.h * .6, w: r.w, h: r.h * .4 }, 24, [FXC.CIAN, FXC.BLANCO, FXC.VIOLETA], { ang: -Math.PI / 2, abre: .7, v: .5, vida: .8, roce: 1.5 });
+  const dx = tgt ? tgt.x - p.x : 0, dy = tgt ? tgt.y - p.y : -innerHeight * .3; setTimeout(() => FXC.corriente(p, { x: p.x + dx, y: p.y + dy }, 14, [FXC.CIAN, FXC.BLANCO], 520 * k), 240 * k);
+  await fxFin(g.animate([{ transform: base || 'none', opacity: 1, filter: 'none' }, { transform: `translateY(-3vh) ${base} scale(1.12)`, filter: `brightness(1.7) drop-shadow(0 0 1.4vh ${FXC.CIAN})`, offset: .38, easing: 'cubic-bezier(.6,0,.9,.5)' }, { transform: `translate(${dx}px,${dy}px) scale(.3) rotate(${dx > 0 ? 25 : -25}deg)`, opacity: .15, filter: 'brightness(2.4)' }], { duration: 760 * k, easing: 'ease-out', fill: 'forwards' })); g.remove();
+}
+
+// ---------- activar ----------
+async function fxActiva(el, o) { // o: { col, cols, a: transform final, lados }
+  const p = fxCentro(fxCaja(el)), R = Math.max(el.offsetWidth, el.offsetHeight) * .5, desde = fxBase(el);
+  Snd.play('carga'); FXC.runa(p, R * 1.45, o.col, 1050, o.lados || 6);
+  setTimeout(() => { Snd.play('suelta'); FXC.anillo(p, R * .5, R * 2.6, o.col, 620, .018); FXC.anillo(p, R * .3, R * 1.8, FXC.BLANCO, 420, .008, 70); FXC.chispas(fxCaja(el), 36, o.cols, { v: .8, vida: .9 }); }, 780);
+  await fxFin(el.animate([{ transform: desde || 'none', filter: 'none' }, { transform: `translateY(-2.4vh) ${desde} scale(1.2)`, filter: `brightness(1.7) drop-shadow(0 0 1.4vh ${o.col})`, offset: .5 }, { transform: `translateY(-2.4vh) ${desde} scale(1.26)`, filter: `brightness(2.6) drop-shadow(0 0 2vh #fff)`, offset: .62 }, { transform: o.a, filter: 'none' }], { duration: 1250, easing: 'ease-in-out', fill: 'forwards' }));
+  Snd.play('thud');
+}
+async function fxApaga(el, a) {
+  const p = fxCentro(fxCaja(el)), R = Math.max(el.offsetWidth, el.offsetHeight) * .5;
+  Snd.play('apaga'); FXC.anillo(p, R * 2.2, R * .3, FXC.VERDE, 800, .012); FXC.chispas(fxCaja(el), 22, [FXC.GRIS, FXC.VERDE], { v: .16, vida: 1.1, g: .3, roce: 1 });
+  await fxFin(el.animate([{ transform: fxBase(el) || 'none', filter: 'none' }, { filter: 'brightness(1.7) drop-shadow(0 0 1vh #2fd3c0)', offset: .25 }, { transform: a, filter: 'grayscale(.8) brightness(.6)' }], { duration: 1100, easing: 'ease-in-out', fill: 'forwards' })); Snd.play('lock');
+}
+async function fxHabilidad(el) {
+  const r = fxCaja(el), p = fxCentro(r), R = Math.max(r.w, r.h) * .5; Snd.play('habilidad'); FXC.runa(p, R * 1.3, FXC.ORO, 620, 5); FXC.chispas(r, 20, [FXC.ORO, FXC.BLANCO], { ang: -Math.PI / 2, abre: 1.2, v: .45, vida: .7 });
+  await fxFin(el.animate([{ scale: 1, filter: 'none' }, { scale: 1.12, filter: `brightness(1.7) drop-shadow(0 0 1.2vh ${FXC.ORO})`, offset: .4 }, { scale: 1, filter: 'none' }], { duration: 520, easing: 'ease-in-out' }));
+}
+// Las habilidades que el jugador activa a mano (Guerreros, Complementos, Campos o desde el descarte) también se anuncian
+for (const k in EFFECTS) for (const m of ['manual', 'fromDiscard']) {
+  const f = EFFECTS[k] && EFFECTS[k][m]; if (!f || !f.run) continue; const run = f.run;
+  f.run = async function (g, p, inst, ...r) { if (inst) await g.anim('habil', inst); return run.call(this, g, p, inst, ...r); };
+}
+
+const fxAviso = inst => banner(`${FOE_ICON()} ${esc(lastLog().replace(/^Computadora /, 'La computadora '))}`, 1500 * speedK());
+Object.assign(ANIM, {
+  // comp: complemento recién equipado en inst
+  async play(inst, comp) {
+    const c = comp || inst, ia = isAI(inst), aviso = ia ? fxAviso(inst) : null; render();
+    await fxEntra(c, () => elOf(c), fxOrigen(c), ia ? Math.max(.6, Math.min(1.3, speedK())) : 1);
+    const el = elOf(inst); if (el && comp) el.classList.add('flash');
+    if (c.d.neg) { Snd.play('neg'); sparkle(el, 40, true); } else if (c.d.holo) { Snd.play('holo'); sparkle(el, 26); }
+    if (c.d.son) forgeSparks(el);
+    if (aviso) await aviso;
+  },
+  async pos(inst) { const ia = isAI(inst), aviso = ia ? fxAviso(inst) : null; render(); await sleep(GIRO_MS); if (aviso) await aviso; },
+  async pact(pact) {
+    render(); const el = elOf(pact);
+    if (isAI(pact)) banner(`${FOE_ICON()} ${SPEC ? esc(specName(pact.owner)) : MP ? 'Tu rival' : esc(comName())} activa «${esc(pact.d.name)}»`, 1600 * speedK());
+    if (el) await fxActiva(el, { col: FXC.VIOLETA, cols: [FXC.VIOLETA, FXC.CIAN, FXC.BLANCO], a: 'rotate(90deg) scale(.95)' });
+  },
+  async field(f, state) {
+    render(); const el = elOf(f), off = state === 'off'; banner(`🌀 «${esc(f.d.name)}» se ${off ? 'desactiva' : 'activa'}`, 1700);
+    if (!el) { Snd.play('chime'); return sleep(400); }
+    if (off) await fxApaga(el, 'rotate(0deg)'); else await fxActiva(el, { col: FXC.VERDE, cols: [FXC.VERDE, FXC.BLANCO, FXC.ORO], a: 'rotate(90deg) scale(.95)', lados: 8 });
+    await sleep(200);
+  },
+  async habil(inst) { render(); const el = elOf(inst) || document.querySelector(`#game [data-disc="${inst.owner}"]`); if (isAI(inst)) banner(`${FOE_ICON()} «${esc(inst.d.name)}» usa su habilidad`, 1300 * speedK()); if (el) await fxHabilidad(el); },
+  async leave(inst, dest) {
+    if (dest === 'discard' && inst && inst.d && inst.d.type === 'guerrero') aiChat(inst.owner === ME ? 'smug' : 'hurt');
+    const el = elOf(inst); if (!el || el.closest('#hand')) return;
+    const owner = inst.stolenFrom != null ? inst.stolenFrom : inst.home != null ? inst.home : inst.owner;
+    if (dest === 'discard') return fxRompe(el, inst, centerOf(`[data-disc="${owner}"]`));
+    await fxRetira(el, inst, dest === 'deck' ? centerOf(`[data-deck="${owner}"]`) : owner === ME ? { x: boardW() / 2, y: innerHeight + 60 } : centerOf('#foehand'));
+  }
+});
+
+// ---------- portal de inicio ----------
+// Todo a negro → una estela de brillos dibuja un círculo → se abre el portal → aparece el campo de batalla.
+// negro: se llama con la pantalla ya cubierta. Devuelve true si se saltó. Si se sale de la partida a mitad, no vuelve nunca (la partida ya no sigue).
+let PORTAL_ID = 0;
+function fxPortal({ pantalla = 'game', negro = null, k = 1 } = {}) {
+  const id = ++PORTAL_ID, viejo = $('#portalfx'); if (viejo) viejo.remove();
+  const ov = document.createElement('div'); ov.id = 'portalfx'; ov.innerHTML = `<canvas></canvas><button class="secondary introskip">${tx('Saltar ▶ (Espacio)', 'Saltar ▶')}</button>`; document.body.appendChild(ov);
+  const cv = ov.firstChild, c = cv.getContext('2d'), W = cv.width = innerWidth, H = cv.height = innerHeight, X = W / 2, Y = H / 2, R = Math.min(W, H) * .29, D = Math.hypot(X, Y) * 1.12;
+  const A = 420, B = A + 1350 * k, C = B + 420 * k, F = C + 760 * k, FIN = F + 380 * k, t0 = performance.now(), P = [], relojes = [], TAU = Math.PI * 2;
+  // remolino del interior, dibujado una sola vez
+  const rem = document.createElement('canvas'); rem.width = rem.height = 320; { const x = rem.getContext('2d'); x.translate(160, 160); const g = x.createRadialGradient(0, 0, 0, 0, 0, 160); g.addColorStop(0, '#f4ecff'); g.addColorStop(.25, '#a77bff'); g.addColorStop(.65, '#3a1c86'); g.addColorStop(1, '#120a30'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, 160, 0, 7); x.fill(); x.globalCompositeOperation = 'lighter'; for (let b = 0; b < 7; b++) { x.strokeStyle = b % 2 ? '#5fe6ff38' : '#d9b8ff40'; for (let w = 14; w > 2; w -= 4) { x.lineWidth = w; x.beginPath(); for (let i = 0; i <= 40; i++) { const q = i / 40, a = b / 7 * TAU + q * 4.4, r = q * 158; x.lineTo(Math.cos(a) * r, Math.sin(a) * r); } x.stroke(); } } }
+  const aro = (r, ini, fin, a) => { for (const [w, col, m] of [[.034, '#7b45ff', .35], [.016, '#9fdcff', .6], [.006, '#ffffff', 1]]) { c.globalAlpha = a * m; c.strokeStyle = col; c.lineWidth = Math.max(1, H * w); c.beginPath(); c.arc(X, Y, r, ini, fin); c.stroke(); } };
+  const chispa = (x, y, ang, v, vida, s) => { if (P.length < (MOVIL ? 140 : 380)) P.push({ x, y, vx: Math.cos(ang) * v * H, vy: Math.sin(ang) * v * H, g: H * .1, roce: 1.6, vida, total: vida, s: H * s, col: [FXC.ORO, FXC.BLANCO, FXC.VIOLETA, FXC.CIAN][Math.floor(Math.random() * 4)] }); };
+  let ult = t0, emit = 0;
+  const paso = now => {
+    if (!ov.isConnected) return; const t = now - t0, dt = Math.min(50, now - ult) / 1000; ult = now;
+    c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.clearRect(0, 0, W, H); c.globalAlpha = Math.min(1, t / (A - 60)); c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
+    if (t > A) {
+      if (t < B) { // la estela dibuja el círculo
+        const q = (t - A) / (B - A), e = q < .5 ? 2 * q * q : 1 - 2 * (1 - q) * (1 - q), a = -Math.PI / 2 + e * TAU, hx = X + Math.cos(a) * R, hy = Y + Math.sin(a) * R;
+        c.globalCompositeOperation = 'lighter'; aro(R, -Math.PI / 2, a, .75 + .25 * Math.sin(now / 45)); emit += dt * (MOVIL ? 90 : 240);
+        for (; emit > 1; emit--) { const at = a - Math.random() * .12; chispa(X + Math.cos(at) * R, Y + Math.sin(at) * R, a - Math.PI / 2 + alAzar(-.9, .9), alAzar(.05, .4), alAzar(.35, 1), alAzar(.006, .018)); }
+        c.globalAlpha = 1; for (const [s, col] of [[.11, FXC.VIOLETA], [.055, FXC.ORO], [.03, FXC.BLANCO]]) c.drawImage(FXC.brillo(col), hx - H * s, hy - H * s, H * s * 2, H * s * 2);
+      } else { // se abre: remolino que deja ver el campo y crece hasta cubrir la pantalla
+        const q = Math.min(1, (t - B) / (C - B)), z = Math.max(0, Math.min(1, (t - C) / (F - C))), r = R * (1 + .06 * Math.sin(q * Math.PI)) + (D - R) * z * z * z, vel = z < 1 ? 1 : 0;
+        c.globalCompositeOperation = 'destination-out'; c.globalAlpha = 1; c.beginPath(); c.arc(X, Y, r, 0, 7); c.fill();
+        c.globalCompositeOperation = 'source-over'; c.save(); c.translate(X, Y); c.rotate(-now / 420); c.globalAlpha = (1 - z) * (1 - z) * (1 - .35 * q); c.drawImage(rem, -r, -r, r * 2, r * 2); c.restore();
+        c.globalCompositeOperation = 'lighter'; aro(r, 0, 7, 1 - z * .7);
+        if (q < 1) { const s = R * (1 + q * 2.4); c.globalAlpha = (1 - q) * .95; c.drawImage(FXC.brillo(FXC.VIOLETA), X - s, Y - s, s * 2, s * 2); }
+        emit += dt * (MOVIL ? 80 : 220) * vel; for (; emit > 1; emit--) { const a = Math.random() * TAU; chispa(X + Math.cos(a) * r, Y + Math.sin(a) * r, a + alAzar(.6, 1.6), alAzar(.1, .5), alAzar(.3, .8), alAzar(.006, .016)); }
+      }
+    }
+    c.globalCompositeOperation = 'lighter'; fxPasoParticulas(c, P, dt); requestAnimationFrame(paso);
+  };
+  requestAnimationFrame(paso);
+  return new Promise(res => {
+    let listo = false;
+    const vivo = () => id === PORTAL_ID && ov.isConnected && !document.getElementById(pantalla).classList.contains('hidden');
+    const cubre = () => { if (negro) { const f = negro; negro = null; f(); } };
+    const fin = salto => { if (listo) return; listo = true; relojes.forEach(clearTimeout); clearInterval(vig); document.removeEventListener('keydown', tecla, true); const v = vivo(); if (id === PORTAL_ID) cubre(); ov.remove(); if (v) res(salto); };
+    const tecla = e => { if (e.code === 'Space' && !$('#modal').classList.contains('show')) { e.preventDefault(); e.stopPropagation(); fin(true); } };
+    const vig = setInterval(() => { if (!vivo()) fin(false); }, 200); // salió al menú
+    document.addEventListener('keydown', tecla, true); ov.lastChild.onclick = e => { e.stopPropagation(); fin(true); };
+    // Los tiempos van con relojes, no con cuadros: si la pestaña queda oculta, la partida (y la del rival) no se detiene
+    relojes.push(setTimeout(cubre, A), setTimeout(() => Snd.play('estela', k), A), setTimeout(() => Snd.play('abre'), B), setTimeout(() => fin(false), FIN));
+  });
+}
+
 // ================= DADOS COSMÉTICOS =================
 // Tipos: color (25.000), estilo (100.000), universo (200.000). Se guardan en la partida competitiva (s.dice, s.die).
 const DICE = [
@@ -7782,7 +8078,7 @@ function renderDiceShop() {
     + sec('Dados de OTRO UNIVERSO · 200.000 MID', DICE.filter(d => d.kind === 'universo'))
     + (lvOwnDice().length ? sec('🎖 Premios de nivel', lvOwnDice()) : '');
   box.querySelectorAll('[data-deq]').forEach(b => b.onclick = () => { DiceCos.equip(b.dataset.deq); Snd.play('chime'); renderShop(); });
-  box.querySelectorAll('[data-dtry]').forEach(b => b.onclick = async () => { const w = box.querySelector(`[data-dprev="${b.dataset.dtry}"]`); if (!w || w.dataset.busy) return; w.dataset.busy = 1; diceSnd(b.dataset.dtry, 'dice'); await diceAnimate(w, 1 + Math.floor(Math.random() * 6), '', b.dataset.dtry); diceSnd(b.dataset.dtry, 'diceEnd'); delete w.dataset.busy; });
+  box.querySelectorAll('[data-dtry]').forEach(b => b.onclick = async () => { const w = box.querySelector(`[data-dprev="${b.dataset.dtry}"]`); if (!w || w.dataset.busy) return; w.dataset.busy = 1; setTimeout(() => diceSnd(b.dataset.dtry, 'dice'), 60); await diceAnimate(w, 1 + Math.floor(Math.random() * 6), '', b.dataset.dtry); diceSnd(b.dataset.dtry, 'diceEnd'); delete w.dataset.busy; });
   box.querySelectorAll('[data-dbuy]').forEach(b => b.onclick = async () => {
     const d = DICE_BY_ID.get(b.dataset.dbuy);
     const ok = await modal(`<h2>Comprar dado</h2><div class="bconfirm"><div class="dprev big">${d.anim ? dieUniHTML(d.id, 6, '', false) : dieHTML(6, '', false, d.id)}</div><p>¿Comprar <b>${esc(d.name)}</b> por <b>${d.price.toLocaleString('es-CL')} MID</b>? Quedará equipado.</p></div>`,
@@ -9787,6 +10083,8 @@ async function cqAct(fn) {
 // ---------- animaciones de la mesa ----------
 const CQ_FLOATS = new Map();
 const cqEl = inst => inst && document.querySelector(`#cqgame [data-zuid="${inst.uid}"]`);
+const cqCard = inst => { const e = cqEl(inst); return e && e.querySelector('.card'); };
+const cqMazo = owner => owner === 0 && centerOf('#cqgame .cqdeckinfo') || { x: innerWidth * .38, y: owner === 0 ? innerHeight + 40 : -40 };
 const CQ_ANIM = {
   async turn(p) { try { Snd.play('turn'); } catch (e) { } banner(p.idx === 0 ? '⚔ Tu turno' : '🤖 Turno de la computadora', 1000); await sleep(700); },
   async lunge(a) { const e = cqEl(a); try { Snd.play('swish'); } catch (er) { } if (e) { e.classList.remove('lunge', 'lunge2'); void e.offsetWidth; e.classList.add(a.owner === 0 ? 'lunge' : 'lunge2'); } await sleep(700); if (e) e.classList.remove('lunge', 'lunge2'); },
@@ -9799,8 +10097,16 @@ const CQ_ANIM = {
     cqRender(); setTimeout(() => cqRender(), 3600);
     await sleep(900);
   },
-  async play(inst) { try { Snd.play('play'); } catch (e) { } await sleep(250); const e = cqEl(inst); if (e) { e.classList.add('flash'); setTimeout(() => e.classList.remove('flash'), 700); if (inst.d && inst.d.son) forgeSparks(e); } },
-  async pact(inst) { try { Snd.play('chime'); } catch (e) { } const e = cqEl(inst); if (e) { e.classList.add('pactfx'); await sleep(800); e.classList.remove('pactfx'); } },
+  // Mismas animaciones de anim.js, con las cartas de esta mesa
+  async play(inst, comp) {
+    const c = comp || inst; cqRender();
+    await fxEntra(c, () => comp ? document.querySelector(`#cqgame .cqcomp[data-uid="${comp.uid}"]`) : cqCard(inst), inst.owner === 0 ? { x: innerWidth * .38, y: innerHeight + 40 } : { x: innerWidth * .38, y: -40 });
+    const e = cqEl(inst); if (e) { e.classList.add('flash'); setTimeout(() => e.classList.remove('flash'), 700); if (c.d && c.d.son) forgeSparks(e); }
+  },
+  async pact(inst) { cqRender(); const e = cqCard(inst); if (e) await fxActiva(e, { col: FXC.VIOLETA, cols: [FXC.VIOLETA, FXC.CIAN, FXC.BLANCO], a: 'rotate(90deg) scale(.78)' }); },
+  async habil(inst) { cqRender(); const e = cqCard(inst) || document.querySelector(`#cqgame .cqcomp[data-uid="${inst.uid}"]`); if (e) await fxHabilidad(e); },
+  async leave(inst, dest) { const e = cqCard(inst) || document.querySelector(`#cqgame .cqcomp[data-uid="${inst.uid}"]`); if (e) await (dest === 'discard' ? fxRompe(e, inst, null) : fxRetira(e, inst, cqMazo(inst.owner))); },
+  async todeck(c, owner) { const e = cqCard(c); if (e) await fxRetira(e, c, cqMazo(owner)); },
   async draw(p) { if (p.idx === 0) { try { Snd.play('swish'); } catch (e) { } } await sleep(110); },
   async shield(w) { const e = cqEl(w); try { Snd.tone(330, .25, 'triangle', .1, 180); } catch (er) { } if (e) { e.classList.add('shhit'); await sleep(650); e.classList.remove('shhit'); } },
   async hit(p) {
@@ -9833,6 +10139,9 @@ async function cqStartBattle(opts) {
   $('#cqlog').innerHTML = '';
   go('cqgame');
   cqRender();
+  $('#cqgame').classList.add('previo');
+  await fxPortal({ pantalla: 'cqgame', negro: () => $('#cqgame').classList.remove('previo'), k: .8 });
+  if (CQ.g !== g) return;
   const res = await cqBattle(g);
   if (CQ.g !== g) return; // se salió de la batalla: queda pendiente para jugarla de nuevo
   await cqAfterBattle(g, res, opts);
@@ -11623,7 +11932,7 @@ if (typeof document !== 'undefined') {
 // ================= MULTIJUGADOR (PeerJS, modo competitivo) =================
 // Paso sincronizado: ambos navegadores corren la misma partida con la misma semilla.
 // Solo viajan las decisiones (índice de opción) y las jugadas ({k, u}) de cada jugador.
-const VERSION = '1.23.0';
+const VERSION = '1.24.0';
 const MP_FORFEIT = 3000, MP_PENDING_KEY = 'portals.mp.pending';
 const MP_PREFIX = 'portals-v1-';
 // ---------- salas públicas (Cloud Firestore de Firebase, por REST) ----------
@@ -12803,7 +13112,7 @@ async function tonWatch(m) {
 // ---------- salidas ----------
 document.addEventListener('click', e => { // «Abandonar batalla» antes de elegir campo
   if (!(MP && MP.ton && MP.live) || !e.target.closest('#fieldsel [data-go]')) return;
-  sonBoton(); e.preventDefault(); e.stopImmediatePropagation(); tonLeaveAsk();
+  sonSuave(); e.preventDefault(); e.stopImmediatePropagation(); tonLeaveAsk();
 }, true);
 addEventListener('beforeunload', () => { if (!TON) return; if (TON.phase === 'live') tonPost({ t: 'bye' }); else tonCast({ t: TON.role === 'host' ? 'cancel' : 'quit' }); });
 addEventListener('pagehide', e => { if (!e.persisted) TonRooms.remove(true); });
@@ -13052,8 +13361,8 @@ function mConfirmOff() { const c = $('#mconfirm'); if (c) c.remove(); return !!c
 // Sale de la partida aunque haya una elección, un dado o una animación en curso
 function mLeave(to) {
   const m = $('#modal'); m.classList.remove('show', 'mini'); m.innerHTML = ''; MODAL_ESC = MODAL_OK = null; m._onClose = m._onMini = null;
-  for (const s of ['#modalpill', '#spacepill', '#intro', '#endfx']) { const e = $(s); if (e) e.remove(); }
-  START_ID++; INTRO = false; $('#game').classList.remove('intro', 'decksin', 'handin'); go(to);
+  for (const s of ['#modalpill', '#spacepill', '#intro', '#portalfx', '#endfx']) { const e = $(s); if (e) e.remove(); }
+  START_ID++; INTRO = false; $('#game').classList.remove('intro', 'previo', 'decksin', 'handin'); go(to);
 }
 
 // Botón (o gesto) Atrás de Android: equivale a Escape en PC. En una partida equivale a «Salir».
@@ -13167,17 +13476,17 @@ const SonMenu = {
   }
 };
 SonMenu.cargar();
-// Botones de los menús: suena solo «boton». Quedan fuera la portada y las partidas, que tienen sus propios sonidos.
-const SON_SIN = ['home', 'game', 'cqgame'], SON_BOTON = 'button, label.file, .cartrack .tile, #dlist .it, .cqnode.next';
-function sonBoton() {
-  if (Snd.calla) return; // un botón que aprieta a otro suena una vez
-  SonMenu.tocar('boton');
-  Snd.calla = true; setTimeout(() => Snd.calla = false); // calla lo que ese mismo toque haría sonar
-}
+// Botones: «boton» suena solo al cambiar de sección (inicio, tienda, mazos, torneos, perfil, volver…).
+// Todo lo demás (elegir partida, torneo, mazo o campo, comprar, probar, pestañas, ventanas y botones de la partida) lleva un toque corto y suave.
+const SON_SIN = ['home', 'game', 'cqgame'], SON_ELEGIR = ['pickdeck', 'fieldsel', 'game', 'cqgame'], SON_BOTON = 'button, label.file, .cartrack .tile, #dlist .it, .cqnode.next';
+const sonPantalla = () => ['cqgame', 'game'].find(i => !document.getElementById(i).classList.contains('hidden')) || (document.querySelector('.screen:not(.hidden)') || {}).id;
+function sonSuave() { Snd.init(); Snd.play('suave'); }
 document.addEventListener('click', e => {
-  const b = e.target.closest && e.target.closest(SON_BOTON); if (!b || b.disabled) return;
-  const p = ['cqgame', 'game'].find(i => !document.getElementById(i).classList.contains('hidden')) || (document.querySelector('.screen:not(.hidden)') || {}).id;
-  if (p && !SON_SIN.includes(p)) sonBoton();
+  const b = e.target.closest && e.target.closest(SON_BOTON); if (!b || b.disabled || Snd.calla) return; // un botón que aprieta a otro suena una vez
+  const p = sonPantalla(); if (!p) return;
+  if (SON_SIN.includes(p)) { setTimeout(() => { if (!SALIENDO) sonSuave(); }); return; } // en la portada y las partidas los demás sonidos siguen igual
+  Snd.init(); Snd.calla = true; // calla lo que ese mismo toque haría sonar
+  setTimeout(() => { Snd.calla = false; const q = sonPantalla(); if (q !== p && !SON_ELEGIR.includes(q)) SonMenu.tocar('boton'); else sonSuave(); }); // recién aquí se sabe si cambió de sección
 }, true);
 
 // Portada: al elegir un modo suena «iniciar», la pantalla se va lentamente a negro y recién ahí aparece el menú siguiente.
