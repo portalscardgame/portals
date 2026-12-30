@@ -1027,7 +1027,7 @@ body.notips .tip,body.notips .ihint{display:none!important}
 #tourbody{position:relative}
 .tonform{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;min-width:min(620px,84vw)}
 .tonpot{display:flex;gap:1.6vw;align-items:baseline;flex-wrap:wrap;justify-content:center;font-size:max(1.8vh,var(--mf))}.tonpot b{color:#ffd36b;font-size:1.25em}
-.tonslots{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2vh 1vw;width:min(1100px,94vw)}.tonslots .tp{min-height:7vh}
+.tonslots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.2vh 1vw;width:min(1100px,94vw)}.tonslots .tp{min-height:7vh}
 .toncode{color:#ffd36b;letter-spacing:.2em;font-size:1.3em}
 .tonthird{position:absolute;left:0;bottom:0;display:flex;flex-direction:column;gap:3px;min-width:120px;padding:6px 10px;border:1px solid #6b4fb0;border-radius:10px;background:#1a1530;text-align:center;font-size:max(1.6vh,var(--mf));z-index:3}.tonthird .lost{opacity:.45;text-decoration:line-through}
 .tonlive{display:grid;grid-template-columns:repeat(2,auto);gap:.6vh 1.6vw;justify-content:center;font-size:max(1.6vh,var(--mf))}.tonlive>div{display:flex;gap:10px;align-items:center;justify-content:space-between}.tonlive button{padding:.25em .8em;font-size:1em;white-space:nowrap;flex:none}.tonlive span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tonlive>div{min-width:0}
@@ -1341,7 +1341,7 @@ html.movil{--mf:11px;--cw:min(21.5vh,calc((100vw - 23vh)/9.2));-webkit-text-size
 .movil .tthird{position:fixed;left:max(2vw,10px);bottom:6px;gap:1px;z-index:3;align-items:flex-start;max-width:27vw}.movil .tthirdrow{gap:5px;font-size:11.5px;flex-wrap:wrap}.movil .tthird .tp{all:unset;font-size:12px}.movil .tthird .tp.empty{opacity:.5}.movil .tthird .tpdeck{display:none}.movil .tthird .tp.out .tpname{opacity:.55;text-decoration:line-through}.movil .tthird .tp.you .tpname{color:#3ad1b2}
 .movil .tstatus{font-size:12.5px;margin:0}
 .movil .tontabs button{font-size:12px;padding:.35em .8em;min-height:30px}.movil .tontabs{margin-bottom:-26px}
-.movil .tonslots{gap:6px 8px}.movil .tonslots .tp{min-height:40px}.movil .tonlive{font-size:11.5px;gap:2px 14px;max-width:78vw;align-self:flex-end;grid-template-columns:repeat(2,minmax(0,auto))}.movil .tonlive button{min-height:26px;padding:0 .7em}.movil .toninfo~.homebtns #t-back{position:absolute;left:0;top:0;font-size:12px;padding:.35em .8em;min-height:30px}.movil .tonthird{font-size:11.5px;padding:3px 8px;min-width:90px}.movil .tonform .mpfield{margin:3px 0}
+.movil .tonslots{gap:6px 8px}.movil .tonslots .tp{min-height:40px}.movil .tonslots .tpinfo{display:block;min-width:0}.movil .tonslots .tpname{text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.movil .tonslots .tpdk{text-align:left;white-space:normal;overflow:visible}.movil .tonbots{margin:2px 0}.movil .tonlive{font-size:11.5px;gap:2px 14px;max-width:78vw;align-self:flex-end;grid-template-columns:repeat(2,minmax(0,auto))}.movil .tonlive button{min-height:26px;padding:0 .7em}.movil .toninfo~.homebtns #t-back{position:absolute;left:0;top:0;font-size:12px;padding:.35em .8em;min-height:30px}.movil .tonthird{font-size:11.5px;padding:3px 8px;min-width:90px}.movil .tonform .mpfield{margin:3px 0}
 /* constructor: filtros en una sola fila deslizable */
 .movil .filters{flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}.movil .filters::-webkit-scrollbar{display:none}.movil .filters>*{flex:none}.movil #dq{width:120px!important;order:-1;padding:5px 8px;font-size:13px}
 /* cuadrilla: selección */
@@ -4156,17 +4156,17 @@ const AI = {
       }
       else if (c.d.type === 'complemento') s = c.d.key === 'pocion de locura liquida' && !g.compTargets(p, c).some(w => g.atkBonus(w) < 3) ? -1 : 6 + ((c.d.atk || 0) + (c.d.def || 0)) / 2;
       else if (c.d.type === 'pacto') s = p.pacts.length < g.maxPacts(p) ? 5 + (c.d.cost && c.d.cost !== 'X' ? c.d.cost : 2) / 3 : 0;
-      m.push({ s, run: () => g.playFromHand(p, c), what: c.d.name });
+      m.push({ s, run: () => g.playFromHand(p, c), mv: { k: 'play', uid: c.uid }, what: c.d.name });
     }
     for (const pact of p.pacts) if (g.pactActivatable(p, pact)) {
       const s = AI.pactScore(g, p, pact);
-      m.push({ s, run: () => g.activatePact(p, pact), what: 'activar ' + pact.d.name });
+      m.push({ s, run: () => g.activatePact(p, pact), mv: { k: 'pact', uid: pact.uid }, what: 'activar ' + pact.d.name });
     }
     for (const w of p.warriors) if (g.canChangePos(p, w)) {
       const want = !g.mayAttack(w) ? 'def' : g.atkBonus(w) > g.defBonus(w) + 1 ? 'atk' : g.defBonus(w) > g.atkBonus(w) + 1 ? 'def' : w.pos;
-      if (want !== w.pos) m.push({ s: 2, run: () => g.changePos(p, w), what: 'posición ' + w.d.name });
+      if (want !== w.pos) m.push({ s: 2, run: () => g.changePos(p, w), mv: { k: 'pos', uid: w.uid }, what: 'posición ' + w.d.name });
     }
-    for (const ab of g.manualAbilities(p)) m.push({ s: (g.fx(ab.inst).manual || {}).noAI ? -1 : ab.inst.d.key === 'corona maldita de vejoma' ? 9 : ab.inst.d.key === 'vasija de ritual' ? 100 : ab.inst.d.key === 'el corazon vivo de gurrdenm' ? 20 : ab.inst.d.key === 'milagros la gran promesa' ? (p.pacts.some(x => g.pactActivatable(p, x, false, true) && AI.pactScore(g, p, x) >= 3) ? 4 : -1) : ab.inst.d.key === 'sombra remanente' ? (p.warriors.some(w => AI.power(g, w) < 3) ? 4 : -1) : 3, run: ab.run, what: ab.label });
+    for (const ab of g.manualAbilities(p)) m.push({ s: (g.fx(ab.inst).manual || {}).noAI ? -1 : ab.inst.d.key === 'corona maldita de vejoma' ? 9 : ab.inst.d.key === 'vasija de ritual' ? 100 : ab.inst.d.key === 'el corazon vivo de gurrdenm' ? 20 : ab.inst.d.key === 'milagros la gran promesa' ? (p.pacts.some(x => g.pactActivatable(p, x, false, true) && AI.pactScore(g, p, x) >= 3) ? 4 : -1) : ab.inst.d.key === 'sombra remanente' ? (p.warriors.some(w => AI.power(g, w) < 3) ? 4 : -1) : 3, run: ab.run, mv: { k: 'ab', uid: ab.inst.uid, label: ab.label }, what: ab.label });
     return m;
   },
 
@@ -4178,6 +4178,7 @@ const AI = {
       if (!moves.length) break;
       const mv = moves[0];
       const before = g.actions;
+      if (AI.onMove) AI.onMove(g, mv.mv);
       const ok = await mv.run();
       if (!ok && g.actions === before) tried.add(mv.what);
       await pause();
@@ -4188,6 +4189,7 @@ const AI = {
   // ===== Niveles de dificultad =====
   // facil: reglas simples (la IA original) · medio y dificil: prueban cada jugada posible en copias de la partida
   // (simulan el resto del turno y el turno rival varias veces) y eligen la que deja mejor posición.
+  onMove: null, // (partida, jugada): aviso antes de aplicar cada jugada; lo usan los bots de los torneos online
   LEVEL: 'medio', SEED: 1, HORIZON: 2,
   W: { wb: 1, bl: 0.35, hd: 0.45, pc: 0.9 },
   CFG: { facil: null, medio: { rollouts: 4, noise: 1.5 }, dificil: { rollouts: 12, noise: 0 } },
@@ -4303,15 +4305,17 @@ const AI = {
     while (!g.over && guard++ < 14) {
       const cands = AI.candidates(g, p).filter(m => !tried.has(m.what));
       if (!cands.length) break;
-      const n = cfg.rollouts;
+      const n = cfg.rollouts, uid0 = UID; // las copias crean cartas: el contador se repone para no alterar la partida real
       AI.SEED = 1 + Math.floor(Math.random() * 1e9);
       let best = null, bv = await AI.rollout(g, p, null, n, true) + 0.3; // terminar el turno ya tiene un pequeño margen a favor
       for (const mv of cands) {
         const v = await AI.rollout(g, p, mv, n) + (cfg.noise ? (Math.random() - .5) * cfg.noise : 0);
         if (v > bv) { bv = v; best = mv; }
       }
+      UID = uid0;
       if (!best) break;
       const before = g.actions;
+      if (AI.onMove) AI.onMove(g, best);
       const ok = await AI.apply(g, p, best);
       if (!ok && g.actions === before) tried.add(best.what);
       await pause();
@@ -5829,7 +5833,7 @@ async function rollUI(pi, v, reason, opts) {
   box.innerHTML = `<div class="dbox"><h3>${who}<br>${esc(reason)}</h3><div id="cubewrap">${(DICE_BY_ID.get(diceSkinFor(pi)) || {}).anim ? dieUniHTML(diceSkinFor(pi), null, kind, false) : dieHTML(1 + Math.floor(Math.random() * 6), kind, false, diceSkinFor(pi))}</div><div class="dres"></div>${mine ? '<button id="rollbtn">🎲 Lanzar dado</button>' : ''}</div>`;
   box.classList.add('show'); $('#hand').classList.remove('open'); if (MOVIL) hideMenu();
   if (mine) { await idleAsk(() => new Promise(r => { $('#rollbtn').onclick = () => { Snd.init(); r(); }; }), () => { }); if (MP && MP.game) NET.send({ t: 'roll' }); }
-  else if (MP && MP.game) {
+  else if (MP && MP.game && !MP.bot) {
     const note = document.createElement('p'); note.className = 'mutetxt'; note.textContent = '⏳ Esperando a que tu rival presione Lanzar…'; box.querySelector('.dbox').appendChild(note);
     const m = await NET.nextG(); note.remove();
     if (m.t !== 'roll') return mpDesync('se esperaba una tirada de dado');
@@ -11238,7 +11242,7 @@ function rvEndHTML(won, done) {
 // ================= MULTIJUGADOR (PeerJS, modo competitivo) =================
 // Paso sincronizado: ambos navegadores corren la misma partida con la misma semilla.
 // Solo viajan las decisiones (índice de opción) y las jugadas ({k, u}) de cada jugador.
-const VERSION = '1.20.0';
+const VERSION = '1.21.0';
 const MP_FORFEIT = 3000, MP_PENDING_KEY = 'portals.mp.pending';
 const MP_PREFIX = 'portals-v1-';
 // ---------- salas públicas (Cloud Firestore de Firebase, por REST) ----------
@@ -11448,6 +11452,7 @@ function mpSigEq(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
 async function mpCheck(g) {
   if (!MP || !MP.game) return;
   const base = MATCH.gameNo + '.' + g.turnNo;
+  if (MP.bot) return NET.send({ t: 'sum', k: base }); // sin otra pantalla que comparar; quienes observan ven el turno
   let mine = mpStateSig(g);
   NET.send({ t: 'sum', k: base, s: mine });
   let theirs = await mpWaitSum(base);
@@ -11683,6 +11688,7 @@ async function mpStartGame(myField) {
   const g = new Game(DEFS, MATCH.ton ? tonGuard(() => MP === mp0 && MP.game, IO) : IO, mulberry32((MATCH.seed + MATCH.gameNo * 7919) | 0));
   g.setup(decks, fields, names);
   for (const p of g.P) p.ai = false;
+  if (MP.bot) { g.aiLevel = []; g.aiLevel[1 - ME] = TON.level; }
   if (MATCH.starter != null) g.current = MATCH.starter;
   MP.game = true; G = g; HIST = [];
   mpCheckpoint(g);
@@ -11706,6 +11712,7 @@ async function mpLocalChoose(pi, req) {
   return r;
 }
 async function mpRemoteChoose(pi, req) {
+  if (MP.bot) return tonBotChoose(pi, req);
   render();
   mpWaitPill(true, `${MATCH.foeName} está decidiendo: ${req.prompt}`);
   const m = await NET.nextG();
@@ -11719,6 +11726,7 @@ async function mpRemoteChoose(pi, req) {
 }
 function mpSendAct(desc) { if (!desc.s) idleTouch(); mpRec({ k: 'act', d: desc }); NET.send({ t: 'act', d: desc }); }
 async function mpRemoteTurn(g) {
+  if (MP.bot) return tonBotTurn(g);
   const p = g.P[g.current];
   for (;;) {
     mpWaitPill(true, `Turno de ${MATCH.foeName}…`);
@@ -11739,11 +11747,12 @@ async function mpRun(g, p, d, find = findInst) {
   if (!c) return mpDesync('carta no encontrada (' + d.k + ')');
   switch (d.k) {
     case 'play': {
-      const opts = {}; if (d.t) opts.target = find(d.t); if (d.r) opts.replace = find(d.r);
+      const opts = {}; if (d.t) opts.target = find(d.t); if (d.r) opts.replace = find(d.r); if (d.p) opts.pos = d.p;
       return g.playFromHand(p, c, Object.keys(opts).length ? opts : undefined);
     }
     case 'playrep': { const old = find(d.o), t = find(d.t); await g.destroy(old, `reemplazado por ${c.d.name}`); return g.playFromHand(p, c, { target: t }); }
     case 'pos': return g.changePos(p, c);
+    case 'ab': { const ab = g.manualAbilities(p).find(a => a.inst === c && a.label === d.l); return ab && ab.run(); }
     case 'act': return g.activatePact(p, c);
     case 'foff': return g.deactivateField(p, c);
     case 'fon': return g.reactivateField(p, c);
@@ -11762,11 +11771,11 @@ function mpDesync(why) {
 }
 
 // ================= TORNEOS MULTIJUGADOR ONLINE =================
-// 8 jugadores conectados entre sí con PeerJS. En la sala manda quien organiza; al comenzar, cada jugador
+// 2 a 8 personas (los cupos libres los puede llenar quien organiza con bots) conectadas entre sí con PeerJS. En la sala manda quien organiza; al comenzar, cada jugador
 // lleva un registro propio de mensajes numerados y todos se los pasan entre todos: nadie es imprescindible
 // (el organizador puede perder e irse) y cualquiera puede observar un combate repitiendo su registro.
 // Los combates usan el mismo paso sincronizado de mp.js.
-var TON_N = 8, TON_MIN = 5000, TON_TURNS = 50;
+var TON_N = 8, TON_HUM = 2, TON_BOT_FEE = 500, TON_MIN = 5000, TON_TURNS = 50;
 var TON_PREFIX = 'portals-v1-T-', TON_KEY = 'portals.ton.pending';
 var TON_LAG = 30e3; // cuánto se espera a una pantalla atrasada cuando el rival ya terminó el combate
 var TON_GONE = 90e3;   // sin señales por este tiempo con un combate pendiente: abandono
@@ -11774,7 +11783,7 @@ var TON_LOBBY = 60e3;  // en la sala, tiempo para reconectarse antes de liberar 
 let TON = null, SPEC = null;
 const tonMid = n => Math.round(n).toLocaleString('es-CL');
 const tonPrizes = pot => { const s = Math.floor(pot * .25), t = Math.floor(pot * .125); return [pot - s - t, s, t]; };
-const tonPot = () => TON.players.reduce((s, p) => s + p.fee, 0);
+const tonPot = () => tonRoster().reduce((s, p) => s + p.fee, 0);
 const tonNote = (t, ms = 1800) => banner(t, ms);
 
 // ---------- lista pública (la misma base de datos de las salas públicas) ----------
@@ -11783,7 +11792,7 @@ const TonRooms = {
   url(code, q = '') { return `${FS_DOCS}/salas/${code}?key=${FS_KEY}${q}`; },
   beat() {
     const s = v => ({ stringValue: String(v) }), i = v => ({ integerValue: String(v) });
-    const fields = { k: s('T'), n: s(TON.title), o: s(TON.me.name), v: s(VERSION), h: s(cardsHash()), t: i(Date.now()), j: i(TON.players.length), p: i(tonPot()) };
+    const fields = { k: s('T'), n: s(TON.title), o: s(TON.me.name), v: s(VERSION), h: s(cardsHash()), t: i(Date.now()), j: i(TON.players.length), b: i(tonBots().length), p: i(tonPot()) };
     return fetch(this.url(this.code), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields }) }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); });
   },
   publish(code) {
@@ -11803,7 +11812,7 @@ const TonRooms = {
     for (const d of ((await r.json()) || {}).documents || []) {
       const f = d.fields || {}, val = k => f[k] ? (f[k].stringValue ?? f[k].integerValue ?? '') : '', code = String(d.name || '').split('/').pop();
       if (val('k') !== 'T' || !/^[A-Z0-9]{6}$/.test(code) || now - (+val('t') || 0) > ROOMS_TTL) continue;
-      out.push({ code, title: String(val('n') || 'Torneo').slice(0, 30), org: String(val('o') || 'Jugador').slice(0, 18), n: +val('j') || 1, pot: +val('p') || 0, v: String(val('v') || '?'), ok: val('v') === VERSION && val('h') === cardsHash() });
+      out.push({ code, title: String(val('n') || 'Torneo').slice(0, 30), org: String(val('o') || 'Jugador').slice(0, 18), n: +val('j') || 1, bots: +val('b') || 0, pot: +val('p') || 0, v: String(val('v') || '?'), ok: val('v') === VERSION && val('h') === cardsHash() });
     }
     return out.sort((x, y) => (y.ok - x.ok) || (y.n - x.n));
   }
@@ -11862,7 +11871,7 @@ async function tonForm(head, ok, withTitle) {
 }
 async function tonManage() {
   if (tonBlocked()) return;
-  const f = await tonForm(`<h2>🏟 Gestionar torneo online</h2><p class="mutetxt">Tú también juegas. Comienza cuando haya ${TON_N} jugadores. El pozo se reparte entre los 3 primeros lugares.</p>`, 'Pagar y abrir el torneo', true);
+  const f = await tonForm(`<h2>🏟 Gestionar torneo online</h2><p class="mutetxt">Tú también juegas. Son ${TON_N} cupos: con ${TON_HUM} personas o más puedes llenar el resto con bots. El pozo se reparte entre los 3 primeros lugares.</p>`, 'Pagar y abrir el torneo', true);
   if (f) tonOpen('host', mpCode(), f);
 }
 async function tonJoinMenu() {
@@ -11870,7 +11879,7 @@ async function tonJoinMenu() {
   let list = [], err = '', code = '', picked = null;
   try { list = await TonRooms.list(); } catch (e) { err = `No se pudo cargar la lista de torneos (${e.message || e}).`; }
   const rows = err ? `<p class="mperr">${esc(err)}</p>` : !list.length ? '<p class="mutetxt">No hay torneos abiertos ahora. Puedes gestionar uno o volver a buscar en un rato.</p>'
-    : `<div class="mprooms">${list.map((r, i) => { const full = r.n >= TON_N; return `<div class="mproom${r.ok && !full ? '' : ' off'}"><div><b>${esc(r.title)}</b><div class="mutetxt">Organiza ${esc(r.org)} · 👥 ${r.n}/${TON_N} · 💰 Pozo ${tonMid(r.pot)} MID</div></div><span></span>${!r.ok ? `<span class="mutetxt">Versión ${esc(r.v)}</span>` : full ? '<span class="mutetxt">Completo</span>' : `<button data-tr="${i}">Unirse</button>`}</div>`; }).join('')}</div>`;
+    : `<div class="mprooms">${list.map((r, i) => { const full = r.n >= TON_N; return `<div class="mproom${r.ok && !full ? '' : ' off'}"><div><b>${esc(r.title)}</b><div class="mutetxt">Organiza ${esc(r.org)} · 👥 ${r.n}/${TON_N}${r.bots ? ` + 🤖 ${r.bots}` : ''} · 💰 Pozo ${tonMid(r.pot)} MID</div></div><span></span>${!r.ok ? `<span class="mutetxt">Versión ${esc(r.v)}</span>` : full ? '<span class="mutetxt">Completo</span>' : `<button data-tr="${i}">Unirse</button>`}</div>`; }).join('')}</div>`;
   const v = await modal(`<h2>🎟 Unirse a torneo online</h2>${tonWarn()}${rows}<label class="mpfield">¿Tienes un código? <input id="ton-code" maxlength="6" placeholder="Código de 6 letras" autocomplete="off"></label>`,
     [{ label: 'Entrar con código', value: 'code' }, { label: '🔄 Actualizar', value: 'again', cls: 'secondary' }, { label: 'Volver', value: null, cls: 'secondary' }], m => {
       const i = m.querySelector('#ton-code'); i.oninput = () => code = i.value; i.addEventListener('keydown', e => { if (e.key !== 'Escape') e.stopPropagation(); });
@@ -11886,7 +11895,7 @@ async function tonJoinMenu() {
 // ---------- sala ----------
 function tonOpen(role, code, f) {
   Comp.add(-f.fee);
-  TON = { role, code, title: role === 'host' ? f.title : 'Torneo online', phase: 'lobby', deck: clone(f.deck), players: [], links: new Map(), status: role === 'host' ? 'Abriendo el torneo…' : 'Conectando con el torneo…', joined: false, since: Date.now(), n: 0, lastTick: Date.now(),
+  TON = { role, code, title: role === 'host' ? f.title : 'Torneo online', phase: 'lobby', deck: clone(f.deck), players: [], fill: false, spare: role === 'host' ? tonBotMake() : [], links: new Map(), status: role === 'host' ? 'Abriendo el torneo…' : 'Conectando con el torneo…', joined: false, since: Date.now(), n: 0, lastTick: Date.now(),
     me: { id: null, name: f.name, back: Cosmetics.equipped(), dice: DiceCos.equipped(), elo: Elo.pub(), fee: f.fee, d: mpDeckPayload(f.deck) } };
   TON.timer = setInterval(tonTick, 1000);
   tonSavePending(); go('tour'); tonPeer();
@@ -11938,11 +11947,12 @@ function tonWire(conn) {
 function tonSend(L, o) { try { if (L.conn.open) L.conn.send(JSON.stringify(o)); } catch (e) { console.warn(e); } }
 function tonCast(o, but) { for (const L of TON.links.values()) if (L !== but) tonSend(L, o); }
 function tonClean(p, id) {
+  if (p && p.bot) return tonBotClean(p);
   p = p || {}; const fee = Math.floor(+p.fee);
   if (!(fee >= TON_MIN && fee <= 1e9) || !p.d || !Array.isArray(p.d.cards) || !Array.isArray(p.d.fields)) return null;
   return { id, name: String(p.name || 'Jugador').slice(0, 18), back: BACKS_BY_ID.has(p.back) ? p.back : 'default', dice: DICE_BY_ID.has(p.dice) ? p.dice : 'default', elo: eloClean(p.elo), fee, d: p.d };
 }
-function tonLobbyCast() { tonCast({ t: 'lob', title: TON.title, ps: TON.players.map(({ d, ...p }) => p) }); TonRooms.touch(); tonRender(); }
+function tonLobbyCast() { tonCast({ t: 'lob', title: TON.title, ps: tonRoster().map(({ d, ...p }) => p) }); TonRooms.touch(); tonRender(); }
 function tonRecv(L, s) {
   let o; try { o = JSON.parse(s); } catch (e) { return; }
   const T = TON; if (!o) return;
@@ -11956,14 +11966,14 @@ function tonRecv(L, s) {
   if (T.role === 'host') {
     const i = T.players.findIndex(p => p.id === L.id);
     if (o.t === 'join') {
-      const p = tonClean(o.p, L.id);
+      const p = tonClean({ ...o.p, bot: false }, L.id);
       const no = o.v !== VERSION || o.h !== cardsHash() ? `Versiones distintas: el organizador tiene la ${VERSION} y tú la ${o.v}.` : !p ? 'El aporte o el mazo no son válidos.' : i < 0 && (T.players.length >= TON_N || T.k) ? 'El torneo ya está completo.' : '';
       if (no) return tonSend(L, { t: 'no', why: no });
       if (i < 0) { const base = p.name; for (let k = 2; T.players.some(q => q.name === p.name); k++) p.name = `${base.slice(0, 15)} ${k}`; T.players.push(p); try { Snd.play('chime'); } catch (e) { } }
       return tonLobbyCast();
     }
     if (o.t === 'quit' && i > 0) { T.players.splice(i, 1); T.k = null; return tonLobbyCast(); }
-    if (o.t === 'ack' && T.k && o.k === T.k && i > 0) { T.acks.add(L.id); if (T.acks.size === TON_N - 1) tonLaunch(); }
+    if (o.t === 'ack' && T.k && o.k === T.k && i > 0) { T.acks.add(L.id); if (T.acks.size === T.players.length - 1) tonLaunch(); }
     return;
   }
   if (L.id !== TON_PREFIX + T.code) return;
@@ -11973,9 +11983,9 @@ function tonRecv(L, s) {
   if (o.t === 'rdy') { T.lock = Date.now() + 12e3; tonSend(L, { t: 'ack', k: o.k }); return tonRender(); }
   if (o.t === 'go') return tonBegin(o);
 }
-// Quien organiza confirma que los 8 siguen ahí antes de comenzar
+// Quien organiza confirma que todos siguen ahí antes de comenzar
 function tonStart() {
-  const T = TON; if (T.k || T.players.length !== TON_N) return;
+  const T = TON; if (T.k || tonRoster().length !== TON_N) return;
   T.k = Math.random().toString(36).slice(2); T.acks = new Set(); T.status = 'Comprobando que todos sigan conectados…'; tonRender();
   tonCast({ t: 'rdy', k: T.k }); const k = T.k;
   setTimeout(() => {
@@ -11986,7 +11996,7 @@ function tonStart() {
   }, 8000);
 }
 function tonLaunch() {
-  const T = TON, go = { t: 'go', seed: Math.floor(Math.random() * 2 ** 31), title: T.title, ps: shuffled(T.players) };
+  const T = TON, go = { t: 'go', seed: Math.floor(Math.random() * 2 ** 31), title: T.title, ps: shuffled(tonRoster()) };
   tonCast(go); tonBegin(go);
 }
 function tonAbort(why) {
@@ -12026,7 +12036,7 @@ function tonBegin(o) {
   if (ps.length !== TON_N || ps.some(p => !p) || seat < 0) return tonAbort('El torneo comenzó sin ti.');
   TonRooms.remove(); const now = Date.now();
   Object.assign(T, { phase: 'live', go: o, title: String(o.title).slice(0, 30), seed: o.seed | 0, players: ps, seat, pot: ps.reduce((s, p) => s + p.fee, 0), log: ps.map(() => []), seen: ps.map(() => now), tried: ps.map(() => 0), games: {}, res: {}, dsy: {}, idle: {}, gone: new Set(), left: new Set(), ready: {}, woke: now, status: '', sure: 0 });
-  T.prizes = tonPrizes(T.pot); tonSavePending(); idleReset(true);
+  T.level = tonBotLevel(T.pot); T.prizes = tonPrizes(T.pot); tonSavePending(); idleReset(true);
   go('tour'); $('#modal').classList.contains('show') && MODAL_ESC && MODAL_ESC();
   try { Snd.play('chime'); } catch (e) { } tonNote(`🏟 ¡Comienza ${esc(T.title)}!`); tonStep();
 }
@@ -12050,9 +12060,10 @@ function tonOnBeat(L, o) {
 function tonApply(a, d) {
   const T = TON; if (!d) return;
   if (d.t === 'g') {
+    const bot = d.as != null; if (bot && !(T.players[d.as] || {}).bot) return; if (bot) a = d.as; // jugada de un bot: la publica su rival
     const g = T.games[d.m] = T.games[d.m] || {}; (g[a] = g[a] || []).push(d.o);
     if (d.o.t === 'sum') g.turn = Math.max(g.turn || 0, parseInt(String(d.o.k).split('.')[1]) || 0);
-    if (a !== T.seat && MP && MP.ton && MP.key === d.m && a === MP.foeSeat) NET.recv(d.o);
+    if (a !== T.seat && MP && MP.ton && MP.key === d.m && a === MP.foeSeat && !(bot && (d.o.t === 'ch' || d.o.t === 'act'))) NET.recv(d.o);
     if (SPEC && SPEC.m === d.m) SPEC.feed(a, d.o);
   } else if (d.t === 'res') { (T.res[d.m] = T.res[d.m] || {})[a] = d.w; }
   else if (d.t === 'el') { if (a !== T.seat) { T.players[a].elo = eloClean(d.e); if (T.eloM && T.eloM !== d.m && tonPart(T.eloM).includes(a)) Elo.start(d.e); } }
@@ -12077,6 +12088,7 @@ function tonPart(m) {
 // Ganador de un combate y cómo se decidió. Es una función pura del registro: todos llegan al mismo cuadro.
 function tonWin(m) {
   const T = TON, [a, b] = tonPart(m); if (a == null || b == null) return { w: null };
+  if (T.players[a].bot && T.players[b].bot) return { w: tonBotDuel(m, a, b), how: 'bot' };
   const r = T.res[m] || {}, w = r[a] != null ? r[a] : r[b];
   if (w === a || w === b) return { w, how: 'res' };
   if (T.dsy[m]) return { w: mulberry32(tonSeed(m) ^ 0x3c3c)() < .5 ? a : b, how: 'dsy' };
@@ -12109,7 +12121,8 @@ function tonElo() {
     if (r.how === 'dsy') Elo.cancel(); // se decidió por sorteo: no cuenta
     else { T.eloRes = { m, x: Elo.finish(r.w === T.seat ? 1 : 0) }; T.players[T.seat].elo = Elo.pub(); tonPost({ t: 'el', m, e: Elo.pub() }); }
   }
-  const mine = tonMine(); if (mine && !T.eloM) { T.eloM = mine; Elo.start(T.players[tonPart(mine).find(s => s !== T.seat)].elo); }
+  const mine = tonMine(); const foe = mine && T.players[tonPart(mine).find(s => s !== T.seat)];
+  if (mine && !T.eloM && !foe.bot) { T.eloM = mine; Elo.start(foe.elo); } // contra bots no hay Elo
 }
 const tonEloHTML = m => TON && TON.eloRes && TON.eloRes.m === m ? eloResultHTML(TON.eloRes.x) : '';
 // Revisa qué cambió: rivales ausentes, resultados, premios y pantalla
@@ -12139,7 +12152,7 @@ function tonStep() {
     if (c === 1) championAnim(T.title).then(say); else say();
   }
 }
-const tonPeerOut = (s, now = Date.now()) => now - TON.seen[s]; // hace cuánto no hay señales de un jugador
+const tonPeerOut = (s, now = Date.now()) => TON.players[s].bot ? 0 : now - TON.seen[s]; // hace cuánto no hay señales de un jugador
 function tonTick() {
   const T = TON; if (!T) return; const now = Date.now(); T.n++;
   if (now - T.lastTick > 10e3) { T.woke = now; for (const L of T.links.values()) L.last = Math.max(L.last, now - 10e3); if (T.phase === 'lobby') T.since = now; } // el celular estuvo dormido
@@ -12160,7 +12173,7 @@ function tonTick() {
   }
   for (const [id, L] of T.links) if (now - L.last > 25e3) { T.links.delete(id); try { L.conn.close(); } catch (e) { } }
   T.players.forEach((p, s) => { // mantiene conexión directa con todos; el segundo de cada par insiste primero
-    if (s === T.seat || T.left.has(s) || T.links.has(p.id)) return;
+    if (s === T.seat || p.bot || T.left.has(s) || T.links.has(p.id)) return;
     const wait = T.seat > s ? 8e3 : 20e3; if (!T.tried[s] && T.seat < s) T.tried[s] = now;
     if (now - T.tried[s] > wait) { T.tried[s] = now; tonDial(p.id); }
   });
@@ -12172,7 +12185,7 @@ function tonGoneCheck(now) {
   const T = TON; if (T.gone.has(T.seat) || now - T.woke < TON_GONE) return;
   const lost = [...new Set(tonOpenMatches().filter(m => now - T.ready[m] > TON_GONE).flatMap(tonPart))].filter(s => s !== T.seat && !T.gone.has(s) && tonPeerOut(s, now) > TON_GONE);
   if (!lost.length) return;
-  const here = T.players.map((_, s) => s).filter(s => s === T.seat || (!T.gone.has(s) && tonPeerOut(s, now) < 15e3));
+  const here = T.players.map((_, s) => s).filter(s => s === T.seat || (!T.players[s].bot && !T.gone.has(s) && tonPeerOut(s, now) < 15e3));
   if (here[0] !== T.seat) return;
   const say = () => { if (TON === T) lost.forEach(s => { if (!T.gone.has(s)) tonPost({ t: 'gone', s }); }); };
   if (here.length > 1) return say();
@@ -12185,15 +12198,17 @@ function tonRender() {
   const T = TON; if (!T || $('#tour').classList.contains('hidden')) return;
   clearInterval(TOUR_TIMER); const box = $('#tourbody');
   if (T.phase === 'lobby') {
-    const pot = tonPot(), pz = tonPrizes(pot), host = T.role === 'host', full = T.players.length === TON_N, busy = T.k || T.lock;
+    const pot = tonPot(), pz = tonPrizes(pot), host = T.role === 'host', ps = tonRoster(), full = ps.length === TON_N, bots = ps.filter(p => p.bot).length, hum = ps.length - bots, busy = T.k || T.lock;
     box.innerHTML = `<h2>🏟 ${esc(T.title)}</h2>
       <div class="tonpot"><b>💰 Pozo: ${tonMid(pot)} MID</b><span>🥇 ${tonMid(pz[0])}</span><span>🥈 ${tonMid(pz[1])}</span><span>🥉 ${tonMid(pz[2])}</span></div>
-      <div class="tonslots">${Array.from({ length: TON_N }, (_, i) => { const p = T.players[i]; return p ? `<div class="tp ${p.id === T.me.id ? 'you' : ''}"><div class="tpdeck bprev cb-${p.back}"></div><div class="tpinfo"><div class="tpname">${i ? '' : '👑 '}${esc(p.name)}</div><div class="tpdk">${tonMid(p.fee)} MID · ${eloTag(p.elo)}</div></div></div>` : '<div class="tp empty"><div class="tpname mutetxt">Esperando jugador…</div></div>'; }).join('')}</div>
-      <p class="tstatus">${esc(T.status) || (busy ? 'El torneo está por comenzar…' : full ? (host ? '¡Ya son 8! Puedes comenzar cuando quieras.' : 'Ya son 8. Esperando a que el organizador comience.') : `Faltan ${TON_N - T.players.length} jugadores. No cierres el juego mientras esperas.`)}</p>
+      <div class="tonslots">${Array.from({ length: TON_N }, (_, i) => { const p = ps[i]; return p ? `<div class="tp ${p.bot ? 'bot' : ''} ${p.id === T.me.id ? 'you' : ''}"><div class="tpdeck bprev cb-${p.back}"></div><div class="tpinfo"><div class="tpname">${i ? '' : '👑 '}${esc(p.name)}</div><div class="tpdk">${tonMid(p.fee)} MID · ${p.bot ? 'Bot' : eloTag(p.elo)}</div></div></div>` : '<div class="tp empty"><div class="tpname mutetxt">Esperando jugador…</div></div>'; }).join('')}</div>
+      <p class="tstatus">${esc(T.status) || (busy ? 'El torneo está por comenzar…' : full ? (host ? '¡Los 8 cupos están llenos! Puedes comenzar cuando quieras.' : 'Los 8 cupos están llenos. Esperando a que el organizador comience.') : hum < TON_HUM ? 'Falta al menos 1 persona más. No cierres el juego mientras esperas.' : `Quedan ${TON_N - hum} cupos. ${host ? 'Espera a más personas o llénalos con bots.' : 'El organizador puede esperar a más personas o llenarlos con bots.'}`)}</p>
+      ${bots ? `<p class="mutetxt tonbots">🤖 Bots de dificultad <b>${LEVEL_TXT[tonBotLevel(pot)]}</b>, según el pozo. Cada uno aporta ${tonMid(TON_BOT_FEE)} MID. Si entra otra persona, ocupa el lugar de un bot.</p>` : ''}
       <div class="mutetxt">Código del torneo: <b class="toncode">${esc(T.code)}</b> <button class="secondary" id="ton-copy">📋 Copiar</button></div>
-      <div class="homebtns">${host ? `<button id="ton-start" ${full && !busy ? '' : 'disabled'}>⚔ Comenzar torneo</button>` : ''}<button class="secondary" id="t-back">← ${host ? 'Cancelar torneo' : 'Salir del torneo'}</button></div>`;
+      <div class="homebtns">${host && hum < TON_N ? `<button class="secondary" id="ton-fill" ${hum >= TON_HUM && !busy ? '' : 'disabled'}>${bots ? '🤖 Quitar bots' : `🤖 Rellenar con bots (${TON_N - hum})`}</button>` : ''}${host ? `<button id="ton-start" ${full && !busy ? '' : 'disabled'}>⚔ Comenzar torneo</button>` : ''}<button class="secondary" id="t-back">← ${host ? 'Cancelar torneo' : 'Salir del torneo'}</button></div>`;
     $('#ton-copy').onclick = () => copyText(T.code).then(() => tonNote('📋 Código copiado', 1000), () => toast({ text: 'No se pudo copiar el código' }));
     if ($('#ton-start')) $('#ton-start').onclick = tonStart;
+    if ($('#ton-fill')) $('#ton-fill').onclick = () => { if (T.k) return; T.fill = !T.fill; T.status = ''; tonLobbyCast(); };
     $('#t-back').onclick = tonLeaveAsk; return;
   }
   const P = Object.fromEntries(TON_KEYS.map(m => [m, tonPart(m)])), W = m => tonWin(m).w;
@@ -12249,12 +12264,68 @@ function tonPlay(m, auto) {
   tonWatchStop(); if (!auto) idleTouch();
   const part = tonPart(m), foeSeat = part.find(s => s !== T.seat), foe = T.players[foeSeat], me = T.players[T.seat];
   NET.reset(); ME = part.indexOf(T.seat);
-  MP = { ton: true, key: m, foeSeat, name: me.name, foe: { name: foe.name, back: foe.back, dice: foe.dice, elo: foe.elo }, on: {}, ready: [true, true], live: true, game: false, left: false };
+  MP = { ton: true, key: m, foeSeat, name: me.name, bot: !!foe.bot, foe: { name: foe.name, back: foe.back, dice: foe.dice, elo: foe.bot ? null : foe.elo }, on: {}, ready: [true, true], live: true, game: false, left: false };
   MATCH = { mp: true, tour: true, ton: true, deckP: T.deck, deckAI: { id: 'mp', name: 'Mazo de tu rival' }, foeName: foe.name, score: [0, 0], gameNo: 1, starter: null, comp: false, earned: 0, backAI: foe.back, seed: tonSeed(m),
     myCards: tonDefs(me.d.cards), myFields: tonDefs(me.d.fields), oppCards: tonDefs(foe.d.cards), oppFields: tonDefs(foe.d.fields) };
   for (const o of (T.games[m] || {})[foeSeat] || []) if (o.t !== 'chat') NET.recv(o);
+  if (foe.bot) tonBotReady(foe);
   showFieldSel(); $('#fs-title').textContent = `${tonPh(m)} (juego único): elige tu Campo de Batalla`;
 }
+// ---------- bots ----------
+// La dificultad depende del pozo. El rival humano de cada bot lo juega en su propio dispositivo y publica sus jugadas
+// en nombre del bot (campo «as»), para que los demás puedan observar. Entre dos bots no hay partida: sale un
+// ganador al azar según cuánto gana un mazo contra el otro, igual en todas las pantallas.
+var TON_BOT_MED = 20000, TON_BOT_HARD = 50000;
+const tonBotLevel = pot => pot < TON_BOT_MED ? 'facil' : pot < TON_BOT_HARD ? 'medio' : 'dificil';
+const tonBots = () => TON.fill && TON.players.length >= TON_HUM ? TON.spare.slice(0, TON_N - TON.players.length) : [];
+const tonRoster = () => TON.players.concat(tonBots()); // en la sala de un invitado, players ya trae los bots
+function tonBotMake() {
+  const names = shuffled(TOUR_NAMES), decks = shuffled(AI_DECKS);
+  return Array.from({ length: TON_N - TON_HUM }, (_, i) => tonBotClean({ id: 'bot' + i, name: '🤖 ' + names[i], back: randomBackId(), dice: randomDiceId(), deckId: decks[i % decks.length].id }));
+}
+function tonBotClean(p) {
+  const dk = AI_DECKS.find(d => d.id === p.deckId), i = /^bot\d$/.test(p.id) ? p.id : null; if (!dk || !i) return null;
+  const r = resolveDeck(dk, DEFS), enc = c => ({ k: c.key });
+  return { id: i, bot: true, name: String(p.name || '🤖 Bot').slice(0, 18), back: BACKS_BY_ID.has(p.back) ? p.back : 'default', dice: DICE_BY_ID.has(p.dice) ? p.dice : 'default', fee: TON_BOT_FEE, deckId: dk.id, d: { cards: r.cards.map(enc), fields: r.fields.map(enc) } };
+}
+function tonBotDuel(m, a, b) {
+  const [x, y] = [a, b].map(s => TON.players[s].deckId), pc = (AI.MATCHUP[x] || {})[y];
+  return mulberry32((tonSeed(m) ^ 0xb07) | 0)() * 100 < (pc == null ? 50 : pc) ? a : b;
+}
+const tonBotPost = o => tonPost({ t: 'g', m: MP.key, as: MP.foeSeat, o });
+// Lo que el bot decide antes de empezar: su Campo y su parte del sorteo
+function tonBotReady(foe) {
+  const fields = tonDefs(foe.d.fields), f = AI.pickField(TON.level, foe.deckId, fields);
+  tonBotPost({ t: 'field', g: 1, i: fields.indexOf(f) });
+  tonBotPost(ME === 1 ? { t: 'coinpick', pick: Math.random() < .5 ? 'cara' : 'sello' } : { t: 'cointhrow', power: Math.floor(Math.random() * 101) });
+}
+async function tonBotChoose(pi, req) {
+  render(); mpWaitPill(true, `${MATCH.foeName} está decidiendo…`); const mp = MP;
+  await sleep(500 * speedK()); if (MP !== mp || !mp.live) return new Promise(() => { });
+  mpWaitPill(false);
+  const r = AI.choose(pi, req), i = r == null ? -1 : req.options.findIndex(o => o.value === r);
+  tonBotPost({ t: 'ch', a: i >= 0 ? { i } : r != null && typeof r !== 'object' ? { raw: r } : { c: 1 } });
+  return i >= 0 || typeof r !== 'object' ? r : null;
+}
+async function tonBotTurn(g) {
+  const p = g.P[g.current], mp = MP, here = () => MP === mp && mp.live && G === g, hang = () => new Promise(() => { });
+  const wait = async ms => { await sleep(ms * speedK()); if (!here()) await hang(); };
+  AI.onMove = (x, m) => {
+    if (x !== g || !here()) return;
+    tonBotPost({ t: 'act', d: { k: { pact: 'act', fieldoff: 'foff', fieldon: 'fon' }[m.k] || m.k, u: m.uid, ...(m.pos ? { p: m.pos } : {}), ...(m.target != null ? { t: m.target } : {}), ...(m.label ? { l: m.label } : {}) } });
+  };
+  try {
+    mpWaitPill(true, `Turno de ${MATCH.foeName}…`); await wait(400);
+    for (let n = 0; ; n++) {
+      if (n < 3) await AI.takeTurn(g, p, () => wait(450));
+      if (!here()) await hang();
+      mpWaitPill(false); const d = n < 3 ? { k: 'end' } : { k: 'end', s: 1 };
+      tonBotPost({ t: 'act', d }); render();
+      if ((await g.endTurn(d.s)) !== false) return;
+    }
+  } finally { AI.onMove = null; if (MP === mp) mpWaitPill(false); }
+}
+
 // Desempate: al completarse el turno 50, un dado cada uno y gana el mayor
 async function tonTiebreak(g) {
   const rng = mulberry32((MATCH.seed ^ 0x7d1e) | 0), d = () => 1 + Math.floor(rng() * 6), names = g.P.map(p => p.name);
