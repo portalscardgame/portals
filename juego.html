@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Portals — La Guerra de los Portales</title>
-<meta name="claude:search" content="Juego de cartas por turnos Portals: un jugador contra la computadora con Guerreros, Pactos, Complementos y Campos de Batalla, partidas al mejor de 3, campaña de rivales con diálogos, torneos, niveles, tienda y constructor de mazos. Se juegan cartas, se lanzan dados animados de ataque y defensa y se daña el Mazo de Guerra rival. Tablero oscuro de tonos morados con cartas de colores por tipo. Similar a un juego de cartas coleccionables.">
+<meta name="claude:search" content="Juego de cartas por turnos Portals: un jugador contra la computadora con Guerreros, Pactos, Complementos y Campos de Batalla, partidas rápidas, campaña de rivales con diálogos al mejor de 3, torneos, niveles, tienda y constructor de mazos. Se juegan cartas, se lanzan dados animados de ataque y defensa y se daña el Mazo de Guerra rival. Tablero oscuro de tonos morados con cartas de colores por tipo. Similar a un juego de cartas coleccionables.">
 <style>
 :root{--mf:0px;--bg:#0d0b14;--panel:#17131f;--ink:#ece6f5;--mute:#9a90ad;--line:#2d2640;--portal:#8f5cff;--teal:#2fd3c0;--blood:#d0263f;
 --g:#c23a48;--p:#8a4fe0;--c:#d4961f;--f:#23a892;--cw:11.6vh;}
@@ -76,6 +76,7 @@ label.file input{display:none}
 #topbar select{padding:2px 4px;font-size:max(min(1.5vh,14px),var(--mf))}
 #turninfo{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #foehand{display:flex;gap:2px;align-items:center;min-width:0;overflow:hidden;flex-shrink:1}.foemore{font-size:max(1.6vh,var(--mf));margin-left:3px}
+#foelook{margin-left:4px;white-space:nowrap;flex:none}#foehand:has(#foelook){flex-shrink:0;max-width:60%}#foehand .faceup{border-color:#ffd36b}
 #foehand .cardback{background-size:cover!important;background-position:center!important}
 #game.intro [data-deck] .back,#game.intro .fieldwrap,#game.intro #handcards,#game.intro #foehand .cardback{visibility:hidden}
 #game.intro.decksin [data-deck] .back,#game.intro.handin #handcards,#game.intro.handin #foehand .cardback{visibility:visible}
@@ -1438,7 +1439,7 @@ html.movil{--mf:11px;--cw:min(21.5vh,calc((100vw - 23vh)/9.2));-webkit-text-size
   <h2>🧪 Modo creativo</h2>
   <p class="mutetxt tip">Todas las cartas están disponibles. Aquí están los 6 mazos armados y los mazos que crees.</p>
   <div class="homebtns">
-    <button id="b-play">⚔ Jugar batalla (mejor de 3)</button>
+    <button id="b-play">⚔ Partida rápida (un juego)</button>
     <button id="b-cq">🛡 Modo Cuadrilla</button>
     <button class="secondary" id="b-decks">🃏 Armar mazos</button>
     <button class="secondary" data-go="home">← Inicio</button>
@@ -1450,7 +1451,7 @@ html.movil{--mf:11px;--cw:min(21.5vh,calc((100vw - 23vh)/9.2));-webkit-text-size
   <div class="midbal" id="c-mid"></div>
   <div class="cwho" id="c-elo"></div>
   <div class="homebtns">
-    <button id="c-play">⚔ Jugar batalla (mejor de 3)</button>
+    <button id="c-play">⚔ Jugar batalla</button>
     <button id="c-camp">🗺 Campaña de rivales</button>
     <button id="c-tour">🏆 Torneos</button>
     <button id="c-cq">🛡 Modo Cuadrilla</button>
@@ -1622,8 +1623,8 @@ html.movil{--mf:11px;--cw:min(21.5vh,calc((100vw - 23vh)/9.2));-webkit-text-size
 <div id="rulestext"><div class="rules">
 <h2>Reglas de Portals</h2>
 <ul>
-<li>Cada mazo tiene 40 cartas y hasta 3 Campos de Batalla (que no cuentan en las 40). Antes de cada juego eliges 1 Campo. La partida es al mejor de 3 juegos y puedes cambiar de Campo entre juegos.</li>
-<li>En el primer juego, quién empieza se decide con una moneda: un jugador elige cara o sello y el otro la lanza. Si sale lo elegido empieza quien eligió; si no, quien lanzó. En los juegos 2 y 3 empieza quien perdió el anterior.</li>
+<li>Cada mazo tiene 40 cartas y hasta 3 Campos de Batalla (que no cuentan en las 40). Antes de cada juego eliges 1 Campo. La partida rápida contra la computadora es de un solo juego; la campaña y el multijugador son al mejor de 3 y puedes cambiar de Campo entre juegos.</li>
+<li>En el primer juego, quién empieza se decide con una moneda: un jugador elige cara o sello y el otro la lanza. Si sale lo elegido empieza quien eligió; si no, quien lanzó. Si hay juegos 2 y 3, empieza quien perdió el anterior.</li>
 <li>Se roban 5 cartas para la mano inicial. Al comenzar tu turno robas 1 carta, excepto en tu primer turno, en el que tampoco puedes atacar.</li>
 <li>Tienes <b>2 acciones</b> por turno: jugar un Guerrero, jugar un Pacto, activar un Pacto, jugar un Complemento o cambiar la posición de un Guerrero. Desactivar un Campo no gasta acción.</li>
 <li>En juego: máximo 3 Guerreros, 2 Pactos y 1 Campo. Si no hay espacio, destruyes uno tuyo para hacer lugar.</li>
@@ -1647,7 +1648,7 @@ html.movil{--mf:11px;--cw:min(21.5vh,calc((100vw - 23vh)/9.2));-webkit-text-size
 
 </script>
 <script>
-const DEFAULT_ROWS = [["NÚMERO DE CARTA", "NOMBRE", "DESCRIPCIÓN", "TIPO DE CARTA", "COSTE DE SANGRE", "HABILIDAD GENERAL", "HABILIDAD ATAQUE", "HABILIDAD DEFENSA", "ATAQUE", "DEFENSA"], [1.0, "Wyrdem el pirata", "Un hombre de rostro calavérico, con ojos de serpiente y una barba prominente. Viste con un atuendo clásico de pirata y posee una corona robada en su mano y un sable en la otra. Un hombre que no se aferra a nada más que a sus tesoros robados, dicen que ha sido capaz él solo de robar la corona del rey y asesino a toda su tropa de paso, porque no le gusta compartir.", "Guerrero", "NO", "Unicidad", "Si logra hacer una tirada de ataque mayor o igual a 8, puede robar un complemento de una carta enemiga por el resto de la partida. Al salir del juego devuelve los complementos a la mano de su dueño.", "Puede redirigir el daño a otro aliado. El dado adquiere los bonificadores de ese aliado. ", 2.0, 0.0], [2.0, "Jóvenes pandilleros", "un grupo de jóvenes cree que domina las calles de su barrio, pero no son muy valientes que digamos. Son 5 adolescentes de estilo pandillero newyork con bates y clavos.", "Guerrero", "NO", "NO", "Roba 2 cartas, descarta 1 carta.", "Si la tirada es menor que 5, retira esta carta y el daño llega a tu mazo.", 2.0, 1.0], [3.0, "CDR-42, unidad de combate", "De una moderna ciudad, gobernada por la tecnología, esta unidad de combate se prepara para una revolución adquiriendo miles de mejoras de calibre militar. ", "Guerrero", "NO", "Permanente", "NO", "NO", 4.0, 4.0], [4.0, "Sulfiriano", "De una raza extraterrestre esclavizada por los humanos, sus cuatro brazos los hacen perfectos para portar armas y enfrentarse en la guerra.", "Guerrero", "NO", "NO", "Si tu Dado cae en un 4 suma +3 al ataque.", "Si es destruido puedes robar una carta. ", 1.0, 2.0], [5.0, "Roger Mortis", "Un estudioso obsesionado con la muerte y traer a su esposa nuevamente a la vida. No sabe de códigos éticos y es un poco deprimente.", "Guerrero", "NO", "Unicidad", "Si logra hacer daño al mazo de guerra enemigo, genera 1 de sangre. ", "Al defender puedes escoger un guerrero de tu pila de descarte y utilizar su bonificador de defensa.", 0.0, 0.0], [6.0, "Filomena Mortis", "Una zombie obsesionada con la vida, se encuentra en este mundo gracias a la obsesión de su esposo por volverla a ver.", "Guerrero", "NO", "Unicidad", "Si Roger Mortis se encuentra bajo tu control, agrega +5 de ATK. ", "Si Roger Mortis se encuentra bajo tu control, -2 de DEF. ", 1.0, 0.0], [7.0, "Gilubert, guardaespaldas", "Guardaespaldas del presidente de Mirtovia, el país más grande en su mundo. Presume sus músculos más de lo que trabaja, en realidad.", "Guerrero", "NO", "NO", "NO", "NO", 1.0, 1.0], [8.0, "Chktalem, serpiente de magma", "Fue capaz de arrasar con toda la vida de su planeta y ahora goza de infinitos mundos que atormentar. Mientras más consume, se hace más fuerte.", "Guerrero", "NO", "Inmunidad", "Agrega a su bonificador la cantidad de sangre que poseas. ", "Al bloquear, realiza 2 de daño al mazo de guerra oponente y 1 de daño a tu mazo de guerra. ", 2.0, 3.0], [9.0, "Secuaces del Gran Mago", "Un montón de hechiceros que no tuvieron el suficiente impacto para que su nombre fuera algo interesante, lamentable.", "Guerrero", "NO", "Sacrificio", "NO", "NO", 1.0, 1.0], [10.0, "Magnostidius Barbosa, el Gran Mago.", "Dicen que él ya conocía el arte de los viajes entre dimensiones, su nombre trasciende el plano en el que habita, eterno como el tiempo mismo.", "Guerrero", "NO", "Unicidad - Permanente - Grande", "Al atacar, si daña al mazo de guerra oponente, puedes buscar un guerrero en tu mazo de guerra y ponerlo en tu mano. ", "Mientras esté en defensa, una vez por turno puedes agregar o quitar 1 a un dado lanzado.", 4.0, 2.0], [11.0, "Rana de sangre", "Imagina un montón de estas cerca de tu casa, qué horror. Nacen de los pactos de sangre, como una maldición a la naturaleza.", "Guerrero", "NO", "NO", "Adquiere (+1) por cada Pacto en juego", "Si sobrevive al bloqueo, roba una carta", 0.0, 0.0], [12.0, "El guardián de piedra", "Detrás de su inamovible cuerpo se vislumbra una puerta, también de roca. No se sabe que es lo que cuida.", "Guerrero", "NO", "Escudero", "NO", "Al defender un ataque, recibes 1 de daño a tu mazo de guerra", "NO", 5.0], [13.0, "Ubakabú", "Su especie posee su proyección corporal en la cuarta dimensión, sin embargo sus acciones tienen consecuencias en nuestro plano.", "Guerrero", "NO", "Gladiador", "Al atacar puede escoger quién lo defiende. ", "NO", 3.0, "NO"], [14.0, "Jaula Láser", "Una pieza de tecnología originada en una prisión de máxima seguridad. Intentar escapar puede dejarte hecho pedacitos.", "Pacto", 3.0, "Escoge una carta en juego. Esa carta no puede cambiar posición, activarse, atacar ni usar su habilidad hasta que Jaula Láser salga del juego. No puede volver a activarse hasta que la carta seleccionada salga del juego.", "NO", "NO", "NO", "NO"], [15.0, "Nigromancia", "De un universo repleto de magia, aquellos dedicados a las artes oscuras descubrieron cómo traer de vuelta a quienes caen en la muerte.", "Pacto", 2.0, "Puedes escoger un Guerrero de tu pila de descartes y ponerlo en tu mano.", "NO", "NO", "NO", "NO"], [16.0, " Interceptor de fuerza", "Originalmente creado para inhibir todo tipo de magia arcana o armas militares, sin embargo, su potencial fue tal que se pactó no volver a utilizarlo.", "Pacto", 3.0, "Destruye una carta de Pacto, luego descarta una carta de tu mano.", "NO", "NO", "NO", "NO"], [17.0, "Implante cerebral telequinético", "Dicen que perteneció a un científico loco que deseaba controlar a las personas, pero ahora su locura está impregnada en la máquina.", "Pacto", 1.0, "Escoge uno de tus Guerreros y lanza un dado. Si el resultado es par, tu guerrero ataca al mazo de guerra oponente. Si es impar, tu guerrero ataca a tu mazo de guerra.", "NO", "NO", "NO", "NO"], [18.0, "Un golpe de suerte", "¿Que fue qué?, no, tú no viste nada… fue mi buena suerte", "Pacto", 2.0, "Aumenta el resultado de cualquier tirada en +1.", "NO", "NO", "NO", "NO"], [19.0, "Posecius maleficio", "Un antiguo y peligroso hechizo, utilizado por las élites del mundo para formar los séquitos más leales. Les permitía controlar países completos, a cambio de su alma.", "Pacto", 2.0, "Cambia la posición de cualquier Guerrero en juego.", "NO", "NO", "NO", "NO"], [20.0, "Formación militar de estrella", "El ejército más importante de toda la historia del planeta Prithiv diseño esta estrategia para triunfar ante… ¿los canguros?", "Pacto", 3.0, "Agrega a todos los guerreros en ataque un bonificador de +2 por el resto del turno.", "NO", "NO", "NO", "NO"], [21.0, "Mono aeronauta", "El mejor amigo del hombre, o algo similar. Este mono ha volado los suficientes globos como para ya jubilarse.", "Pacto", 1.0, "Mira la primera carta de tu mazo de guerra. Puedes escoger si dejarla en tu mano o en tu pila de descartes.", "NO", "NO", "NO", "NO"], [22.0, " Coordinación Artificial", "El día que la revolución robótica comenzó, fue al mismo tiempo en todo el mundo; nadie lo esperaba y nadie supo contratacar.", "Pacto", 4.0, "Inicia un ataque extra con todos los Guerreros que se encuentren en posición de ataque.", "NO", "NO", "NO", "NO"], [23.0, "Objeción del más allá", "Los seres más temidos hablan a través de quienes los idolatran, exigiendo el respeto y orden a su antojo.", "Pacto", 2.0, "Escoge un pacto en juego y este no podrá activarse hasta tu próximo turno.", "NO", "NO", "NO", "NO"], [24.0, "Posesión demoniaca", "Entregar tu cuerpo y alma por una última voluntad; el ataque final.", "Pacto", 3.0, "Escoge un Guerrero en tu posesión, este inicia un ataque por sí solo, sumando +5 a su tirada. Luego, si sobrevive, se baraja.", "NO", "NO", "NO", "NO"], [25.0, "Retiro espiritual", "El llamado del descanso, todos lo necesitan en algún momento.", "Pacto", 3.0, "Escoge un guerrero en juego y se baraja.", "NO", "NO", "NO", "NO"], [26.0, "Daga envenenada", "Asesino de reyes y sirvientes, un simple corte puede ser mortal", "Complemento", "NO", "NO", "NO", "NO", 2.0, 0.0], [27.0, "Palo", "Bueno, es un palo.", "Complemento", "NO", "NO", "NO", "NO", 1.0, 0.0], [28.0, "Servoarmadura Mecatrónica", "Amalgama de metales y tecnología de punta, aunque límita el movimiento y uso de armas.", "Complemento", "NO", "NO", "NO", "NO", -2.0, 4.0], [29.0, "Ataque de clones", "Una rama de la magia más complicada, su utilidad es… ilimitada.", "Complemento", "NO", "Repite la habilidad de ataque del portador cada vez que se active.", "NO", "NO", 0.0, 0.0], [30.0, "Gancho a vapor", "Una extraña herramienta alimentada del agua del aire, permite al usuario mejorar enormemente la agilidad y ampliar su campo de batalla.", "Complemento", "NO", "El daño hecho por el portador llega al mazo de guerra aunque sea defendido.", "NO", "NO", 0.0, 0.0], [31.0, "Contrato con el Rey", "Solo un malagradecido sería capaz de rechazarl; esta será tu vida desde ahora, sirviente.", "Complemento", "NO", "El portador adquiere Permanente.", "NO", "NO", 2.0, 2.0], [32.0, "Prestidigitación", "Son dos… no, espera, son… ¿tres? ¿veinte?", "Complemento", "NO", "Repite la habilidad de defensa del portador cada que esta se active.", "NO", "NO", 0.0, 0.0], [33.0, "Katana", "Un filo que trasciende multiples dimensiones y tiempos; una constante multiversal. ", "Complemento", "NO", "NO", "NO", "NO", 3.0, 1.0], [34.0, "Mapa del tesoro", "¡Al fin! Solo necesitas un barco, una pala, un loro, un escuadrón pirata, un garfio y mucho bloqueador solar.", "Complemento", "NO", "Si el portador ataca, puedes robar una carta.", "NO", "NO", 0.0, 0.0], [35.0, "Feromonas de monstruo", "Un indicativo para todas las bestias en un radio de 30 kilómetros: tengan precaución.", "Complemento", "NO", "Otorga Inmunidad al portador.", "NO", "NO", 0.0, 0.0], [36.0, "Buque espacial B'Dahli-3500", "Cuando el comandante Erón de Mirlask partió con su tripulación insectoide al espacio, fue montado en este buque. Ese día inició el imperio galáctico.", "Complemento", "NO", "Unicidad. El portador adquiere Grande.", "Suma un Dado a la tirada.", "Suma un Dado a la tirada.", 0.0, 0.0], [37.0, "Guadaña de la muerte", "Nadie piensa en el peso que carga la muerte, el poder es grande, pero consume tu vida lentamente.", "Complemento", "NO", "Al atacar, quien defienda es destruido sin importar la diferencia de poder.", "NO", "NO", -2.0, -2.0], [38.0, "Trincheras", "En plena guerra, descansan y conviven los guerreros debajo de un mar de escombros que probablmente sea su tumba.", "Campo de batalla", 2.0, "Mientras esta carta esté activa, ningún guerrero en juego puede atacar.", "NO", "NO", "NO", "NO"], [39.0, "Inyección de fuerza", "Aún en etapa de prueba, dicen que genera un poco de adicción y otros 278 efectos secundarios.", "Campo de batalla", 2.0, "Los guerreros del dueño poseen +2 de ATK y -2 de DEF.", "NO", "NO", "NO", "NO"], [40.0, "Orgullo militar", "Aspecto clave para la victoria, el orgullo da a quienes más temen la gran habilidad para pelear por su realidad.", "Campo de batalla", 3.0, "Al desactivarse, desactiva las habilidades constantes de todas las cartas en juego.", "NO", "NO", "NO", "NO"], [41.0, "El panteonero astral", "El ente encargado de cuidar los restos a ser velados por sus familias, promueve el respeto a quienes nos han dejado.", "Campo de batalla", 2.0, "Mientras esta carta esté activa, no se puede sacar ni interactuar con ninguna carta de las pilas de descartes.", "NO", "NO", "NO", "NO"], [42.0, "El Gran Coliseo", "La arena solo pide sangre, el universo observa el encuentro de los grandes guerreros.", "Campo de batalla", 2.0, "Mientras esté activo solo se puede atacar con un Guerrero a la vez.", "NO", "NO", "NO", "NO"], [43.0, "Impuestos transdimensionales", "No hay donde esconderse, ahí vienen, por ti y tu casa… ¡Sálvense quien pueda!", "Campo de batalla", 1.0, "Mientras esté activo, activar pactos cuesta 2 de sangre adicional.", "NO", "NO", "NO", "NO"], [44.0, "Imperio oceánico", "Un país completo que existe bajo el agua, supervivientes del gran apocalipsis.", "Campo de batalla", 1.0, "Memoria. Todas las acciones cuestan 1 de sangre.", "NO", "NO", "NO", "NO"], [45.0, "El arma-dillo", "Un animal que ha desarrollado la habilidad de portar armas de cualquier tipo, peligroso a otro nivel.", "Guerrero", "NO", "Ambidiestro", "NO", "Pierde -1 de bonificador por cada complemento que porte", 0.0, 0.0], [46.0, "El texto sagrado", "¿Qué implica que esté presente en tantas dimensiones? Quizás, si es la palabra del Señor...", "Pacto", 3.0, "Inmunidad. En caso de que un Guerrero en defensa fuera a ser destruido, puedes activarlo para darle un bonificador de +3 de defensa.", "NO", "NO", "NO", "NO"], [47.0, "Proyección astral", "Quien esté lo suficientemente entrenado puede incluso interactuar desde el mundo astral", "Pacto", 4.0, "Escoge un Guerrero para que inicie un ataque. El aliado es indestructible y no puede salir del juego hasta terminar su ataque.", "NO", "NO", "NO", "NO"], [48.0, "Salto de Fe", "Suele ser complicado confiar en el destino, pero quien domina esa confianza puede llegar lejos... o al piso.", "Pacto", 2.0, "Escoge un pacto en juego y lanza un Dado. Si el Dado es mayor o igual a 4 Baraja el pacto escogido. De lo contrario, Retira Salto de Fe.", "NO", "NO", "NO", "NO"], [49.0, "Srratiz, Rey Sulfuriano", "Fue quien inició la revolución contra los humanos, transformandose en el más poderoso de todos los sulfurianos.", "Guerrero", "NO", "Unicidad", "Si tu Dado cae en 4 suma un Dado al ataque.", "Si sobrevive al bloqueo roba 1 carta y descarta 1 carta.", 1.0, 3.0], [50.0, "Muñeco Vudú", "Los magos más oscuros lo impregnaron de alma y sangre humana. ¿A quién pertenecerá?", "Guerrero", "NO", "Sacrificio - Escudero", "NO", "Si el Dado es impar, suma 1 a la Tirada", 0.0, 0.0], [51.0, "Dimensión de bolsillo", "Un espacio finito entre dimensiónes; un limbo.", "Complemento", "NO", "Unicidad. El Guerrero que la porta no necesita una casilla para estar en juego.", "NO", "NO", 0.0, 0.0], [52.0, "Comandante Erón de Mirlask", "Científico de profesión, logró inventar una nueva forma de vida para la batalla. Dominó así la galaxia", "Guerrero", "NO", "Si porta a \"Buque espacial B'Dahli-3500\" puede crear un guerrero de +2ATK y +2DEF al inicio de cada turno.", "NO", "NO", 1.0, 1.0], [53.0, "Firma de la paz", "Cuando los mundos se cansan de la guerra, dos simples mortales pueden traer la paz con papel y lápiz", "Pacto", 3.0, "Desactiva ambos campos de batalla por el turno.", "NO", "NO", "NO", "NO"], [54.0, "Arenas voladoras", "Arena capaz de burlar la gravedad, permite crear plataformas flotantes", "Campo de batalla", 1.0, "Memoria. Mientras esté activo, los guerreros no pueden defender ataques.", "NO", "NO", "NO", "NO"], [55.0, "Campo minado", "El peligro acecha cada paso, quizás sea mejor tener un mapa...", "Campo de batalla", 2.0, "Al inicar el ataque, lanza un dado por cada Guerrero atacante. Si el resultado es mayor o igual a 4 destruye al guerrero en cuestión.", "NO", "NO", "NO", "NO"], [56.0, "El anillo del Vigía", "En su mundo, fue quien ayudo al Terrible a gobernar. Su historia esconde miles de años de dolor", "Complemento", "NO", "Unicidad. Tras defender o atacar, el anillo debe cambiar de portador a elección. En caso de no haber más guerreros, es destruido.", "NO", "NO", 5.0, 5.0], [57.0, "Fuerzas especiales militares", "El equipo más entrenado del ejercito humano. Saben bien qué hacer en el campo de batalla", "Guerrero", "NO", "NO", "Si sobrevive al ser defendido o hace daño al Mazo de Guerra oponente, toma la primera carta de tu Mazo de Guerra y ponla debajo del mismo.", "Cuando defienda si sobrevive debe ser retirada", 1.0, 2.0], [58.0, "Sello Partoriano", "Partoria, la capital de la magia negra, entrega al mundo un sello capaz de maldecir a cualquier ser vivo.", "Pacto", "X", "Puedes escoger la cantidad de sangre que queiras para activarlo. Una vez activado, lanza un dado y suma a su resultado la sangre utilizada. Tu oponente bota esa cantidad de cartas de su mazo de Guerra.", "NO", "NO", "NO", "NO"], [59.0, "Gridasu, la Estrella Verde", "Su diámetro es inconcebible a la escala humana. Rodeada por un cinturon de galaxias que consume velozmente", "Campo de batalla", 4.0, "Mientras este activo, activar un pacto hace que este se autodestruya tras usar su habilidad.", "NO", "NO", "NO", "NO"], [60.0, "Zona de juegos", "Un mundo gobernado por la tecnología y el entretenimiento. La guerra es un juego táctico y de amigos", "Campo de batalla", 3.0, "Memoria. Limíta la cantidad de cartas en la mano a 5. Los excesos deben ser destruidos.", "NO", "NO", "NO", "NO"], [61.0, "Terra Sancta", "Se cree que la única constante en todos los mundos es lo sagrado. Este terreno no ha de ser profano", "Campo de batalla", 2.0, "Memoria. Mientras esté activo no se pueden jugar pactos nuevos ni activar los ya en juego.", "NO", "NO", "NO", "NO"], [62.0, "El grito final de Oggladh'oth", "Cuando los seres vivos son casi tan grandes como su universo, un simple grito de agonía es capaz de acabar con todo.", "Pacto", 7.0, "Unicidad. Autodestrucción. Destruye todos los Pactos y Guerreros en juego. Desactiva todos los campos de batalla por el turno.", "NO", "NO", "NO", "NO"], [63.0, "Bandido Cyborg", "En su mundo ya fue arrestado más de 5 veces, no es gran problema. Para otros, será más complicado.", "Guerrero", "NO", "NO", "Si logra hacer daño al mazo de guerra, roba una carta.", "Al defender recibes 1 de daño al mazo de guerra", 2.0, 1.0], [64.0, "Recluta del imperio Gladerco", "Los nuevos cadetes del imperio que siempre está en guerra. Aún no maneja bien la espada", "Guerrero", "NO", "Gladiador.", "NO", "NO", 3.0, 0.0], [65.0, "Roca Viva", "Formas de vida de silicio capaces de construir grandes y reforzadas colonias. Detestan el mundo exterior", "Guerrero", "NO", "Grande. Inmunidad.", "Si es defendida +3 a la tirada.", "Si es el único Guerrero en juego +5 a la tirada", 1.0, 2.0], [66.0, "Dragón embotellado", "En un intento de retomar el reino del Gran Mago, estas botellas fueron elaboradas para un bombardeo aéreo con... ¿escobas?", "Pacto", 3.0, "Autodestrucción. Al ser activado genera un aliado con +5 de ATK y +5 DEF y Sacrificio.", "NO", "NO", "", ""], [67.0, "Escoba voladora", "El medio de transporte preferido por muchos. Cuidado con las astillas...", "Complemento", "NO", "Al inicio del turno lanza un dado. Si el resultado es mayor o igual a 5, el aliado ataca al mazo de guerra oponente.", "NO", "NO", 1.0, 0.0], [68.0, "Kurbeti, capital de la codicia", "Todos los caminos llevan a Kurbeti, pase de una ciudad a un país, luego a un planeta... Nada es gratis aquí", "Campo de batalla", 2.0, "Puedes pagar sangre para sumar la cantidad pagada a una tirada de ATK o DEF.", "NO", "NO", "NO", "NO"], [69.0, "Loro Mecánico Lanza Misilies", "L.M. para los amigos. Quién diría que los piratas espaciales llegarían tan lejos", "Complemento", "NO", "NO", "Si el dado de ATK es mayor o igual a 5, puedes atacar a dos Guerreros simultáneamente.", "Al defender, puedes pagar 1 de sangre para mover esta carta a otro Guerrero.", 1.0, 0.0], [70.0, "Silencio", "Shhhh...", "Pacto", 3.0, "Retira a todos los Guerreros oponentes.", "NO", "NO", "NO", "NO"], [71.0, "Agua bendita", "¡Fuera! ¡Fuera pecadores! No podéis contra la bendición del señor en este ritual...", "Pacto", 2.0, "Inmunidad. Destruye un Guerrero bajo tu control para destruir un pacto en juego.", "NO", "NO", "NO", "NO"], [72.0, "La caja del pirata Wyrdem", "Dicen que Wyrdem supo conectar los universos antes del Incidente... Esta caja la robo de uno de aquellos mundos más misteriosos, sin embargo, ni él se atrevió a ver su interior.", "Complemento", "NO", "Una vez en tu turno puedes tirar un dado. Roba tantas cartas como el resultado obtenido y escoge una de las habilidades de esas cartas para activarla. El resto se destruye.", "NO", "NO", 0.0, 0.0], [73.0, "Vasija de ritual", "Una vez llena, podrá cumplir cualquier deseo", "Campo de batalla", 15.0, "Si pagas el coste de activación de esta carta, ganas el juego.", "NO", "NO", "NO", "NO"], [74.0, "Tridente de la purga", "Años y años de persecusión han dado a esta arma un poder maldito.", "Complemento", "NO", "Unicidad.", "Si el ataque daña al mazo de Guerra y el oponente cuenta con sangre en su contador, roba 1 de sangre.", "NO", 1.0, 0.0], [75.0, "Raíces hematófagas", "La flora aprendió, en otros mundos, a reinar sobre la fauna.", "Guerrero", "NO", "Permanente.", "Una vez por turno puedes utilizar cualquier cantidad de sangre para agregar permanentemente ese número al bonificador de ataque de este Guerrero.", "Una vez por turno puedes utilizar cualquier cantidad de sangre para agregar permanentemente ese número al bonificador de defensa de este Guerrero.", 1.0, 2.0], [76.0, "Ladrón de almas", "En su planeta, exterminó toda forma de vida, guardándola en su collar.", "Guerrero", "NO", "Sacrificio (*)", "Si en ataque destruye a un Guerrero, pon un contador sobre esta carta. Cuando sea destruido, genera 1 de sangre por cada contador.", "NO", 2.0, -2.0], [77.0, "Amalgama biológica", "El poder de las alteraciones genéticas en su punto crítico; la fusión de la vida.", "Pacto", 3.0, "Escoge dos Guerreros bajo tu control. Conservarás uno de ellos en juego, pero sumarás permanentemente a sus contadores los bonificadores del otro. El otro Guerrero ha de ser destruido.", "NO", "NO", "NO", "NO"], [78.0, "Kit de salvación ", "Hecho por los Salkvan durante la Guerra Solar. Permitía revitalizar a un pelotón entero.", "Pacto", 4.0, "Activalo en respuesta a un ataque. Posiciona a todos los Guerreros del campo en Defensa durante este turno. Todos los Guerreros ganan +4 de defensa durane este turno.", "NO", "NO", "NO", "NO"], [79.0, "Soorajinti, la estrella viva", "Los astrónomos nunca lograron entenderlo; un cuerpo estelar con el comportamiento de un ser vivo... incomprensible.", "Campo de batalla", 0.0, "Cada vez que el portador quede sin sangre, se activa. Al estar activado, al final de cada turno todos los Guerreros en juego reciben un ataque de 4.", "NO", "NO", "NO", "NO"], [80.0, "Computadora Infernal", "Tomó control de sí misma y de todo; el que todo lo ve.", "Pacto", 3.0, "Observa la mano del oponente. Escoge 2 carta de ahí y barajalas.", "NO", "NO", "NO", "NO"], [81.0, "Timochenko", "Guerrillero colombiano, cabecilla de los scarp-hunters. Le deben muchos favores...", "Guerrero", "NO", "Unicidad - Ambidiestro", "Si ataca, lo hace solo. Ataca a todos los aliados en defensa.", "Puede destruir un complemento que lleve en cambio de no ser destruido.", 3.0, 2.0], [82.0, "Ensayo sobre la ceguera", "Una epidemia tan inexplicable como inevitable, no hay ser que se salve.", "Campo de batalla", 4.0, "Memoria. En la fase de ataque, la defensa se define de forma aleatoria entre los Guerreros en defensa. Para esto, se barajan boca abajo y quien ataca escoge uno.", "NO", "NO", "NO", "NO"], [83.0, "Cruz de Virmel, general de Gladerco", "El que lo inició todo, más de mil años y aún pelea en la guerra, vio ergirsue su cruz y la verá caer.", "Complemento", "NO", "Réplica.", "Si el Guerrero es defendido, destruye este complemento.", "Si sobrevive al bloqueo, destruye este complemento", 3.0, 3.0], [84.0, "Sartén", "Arma poderosa, también un casco... dicen que está hecho de Wolframio.", "Complemento", "NO", "NO", "NO", "NO", 1.0, 1.0], [85.0, "El carnicero planetario", "Dueño de un machete laser, apetito insaciable, chef intergaláctico.", "Guerrero", "NO", "Grande ", "Si no es defendido, puede destruir un pacto en juego y generar 1 de sangre.", "NO", 1.0, 0.0], [86.0, "Plaga de Svaba", "En uno de los tantos cruentos destinos de la humanidad, la plaga de Svaba fue la peor. Todo se volvió simple excremento. ", "Campo de batalla", 2.0, "Cada que se realice un acción, el jugador que la realiza debe botar una carta del mazo de Guerra.", "NO", "NO", "NO", "NO"], [87.0, "Larga condena", "Las mafias de las ciudades escondidas bajo la inexcrutable niebla tóxica pagan lo necesario por la justicia, por la condena.", "Pacto", 2.0, "Al activarlo, puedes poner un aliado de la pila de descartes bajo esta carta. Cuando salga del juego, esos aliados entran en juego bajo tu control. (Máximo 3, en caso de no haber espacio el resto se vuelve a descartar).", "NO", "NO", "NO", "NO"], [88.0, "Tejedora de la seda", "Aracnóides adaptados a las altas presiones de su planeta, estirpe artista y muy testaruda. ", "Guerrero", "NO", "Inmunidad", "Al atacar escoge un Guerrero bajo tu control y suma sus bonificadores a esta carta temporalmente.", "Al defender escoge un Guerrero bajo tu control y suma sus bonificadores a esta carta temporalmente.", 2.0, 3.0], [89.0, "El monstruo marino de Largelville", "Su sola cola fue capaz de partir un barco pesquero a la mitad. Luego se supo que esa cola era en realidad uno de sus dedos... Pero es una criatura pacífica", "Guerrero", "NO", "Sacrificio. Todo Guerrero que interactúe con él, después de la fase de ataque será Retirado. Luego, haz 1 de daño a tu mazo de Guerra.", "NO", "NO", -1.0, 4.0], [90.0, "Torre del mago", "Un espacio hecho para defender el reino de los secretos arcanos ante las manos del Maléfico que los busca.", "Campo de batalla", 3.0, "Los aliados con Sacrificio no ocupan casilla, pero adquieren escudero. Si es desactivado habiendo más de 3 Guerreros, deben descartarse hasta quedar 3.", "NO", "NO", "NO", "NO"], [91.0, "Inmoritel Horoxes, el Maléfico", "En sus tiempos fue el ayudante incondicional de los no magos, hasta que estudio un poco sobre la teoría de la evolución y fundó Partoria. ", "Guerrero", "NO", "Réplica. Pone un contador en este aliado por cada vez que se utiliza réplica.", "Suma a su ATK el contador de esta carta.", "Suma a su DEF el contador de esta carta.", 0.0, 0.0], [92.0, "Bushi E-27", "Modelo estandar de robot guerrero, manejo increíble de la espada y el combate cuerpo a cuerpo. Comenzó como un juguete hasta que alcanzó el grado militar.", "Guerrero", "NO", "NO", "Tras atacar puede escoger si cambiar a defensa o mantenerse en ataque.", "NO", 1.0, 0.0], [93.0, "Bushi E-27 Rebelado", "Las leyes no aplican a él, mutiló su propio hardware para nunca más ser un igual.", "Guerrero", "NO", "Unicidad. Ambidiestro.", "Si el dado de ATK es 3, puedes buscar el complemento \"Katana\" y colocarlo en este Guerrero.", " Si el dado de DEF es 4, puedes buscar el complemento \"Té Verde\" y colocarlo en este Guerrero.", 2.0, 1.0], [94.0, "Té Verde", "El cerebro no necesita frío para pensar, necesita té... un ritual, un momento, algo especial.", "Complemento", "NO", "Inmunidad.", "", "Entrega permanen-té e inmunidad.", -3.0, 4.0], [95.0, "Máquina Génesis", "Nadie sabe dónde habita, nadie sabe como trabaja. Solo sabemos que crea a los monstruos de silicio.", "Pacto", 1.0, "Autoestrucción*. Cuando lo activas genera una ficha robot de ATK +2 y def +2 y luego pon un contador sobre esta carta. 3 contadores activan autodestrucción.", "NO", "NO", "NO", "NO"], [96.0, "La marca de la Bestia", "Un sello pactado con Los Oscuros, Los Malignos, Los Malvividos, Los... bueno, ya me entienden.", "Pacto", 2.0, "Marca a un Guerrero bajo tu control. Pierde permanentemente su habilidad y gana: Sacrificio, +2 ATK y +2 DEF.", "NO", "NO", "NO", "NO"], [97.0, "La Comarca Marciana", "Pues, sí que existían los marcianos. Solo que son más pequeños de lo que imaginamos, un curioso detalle de la biología.", "Guerrero", "NO", "Escudero.", "NO", "Si fuera a ser destruido, puedes pagar 1 de sangre y subirlo a tu mano.", "NO", 2.0], [98.0, "Cumplir a rajatabla", "El comandante universal, habitante y legislador del espacio interdimensional, tiene la última palabra. Sus ordenes se respetan.", "Campo de batalla", 1.0, "Al final de la fase de ataque, lanza un dado por cada Guerrero. Si el Dado es mayor o igual a 4, cambia su posición de ser posible. (ATK a Def o viceversa)", "NO", "NO", "NO", "NO"], [99.0, "Sombra remanente", "Pequeños atisbos de vida que se encarnan en la ausencia de luz, tomando la personalidad de su dueño original.", "Guerrero", "NO", "Si está en tu descarte, puedes destruir un Guerrero bajo tu control para ponerla en juego", "Si el dado de la tirada es mayor o igual a 5, no puede ser bloqueado.", "Si el dado es mayor o igual a 5, no puede defender.", 2.0, 1.0], [100.0, "El corazón vivo de Gürrdenm", "En su palacio bajo el eterno manto oscuro, extrajeron su corazón buscando matarlo, pero siguió latiendo por siempre.", "Guerrero", "NO", "Escudero. Cada turno pon un contador sobre esta carta. Si llega a 6 contadores puedes destruirlo para buscar en tu descarte a \"Gürrdenm el vampiro\" y ponerlo en juego bajo tu control.", "NO", "NO", -2.0, -2.0], [101.0, "Gürrdenm el vampiro", "El gobernante del mundo; estuvo al mando durante más de dos milenios, hasta el boicót que orquesto su mano derecha. Sin embargo, su corazón aún late con ira...", "Guerrero", "NO", "Inmunidad. Unicidad. Solo puede entrar en juego por \"El corazón vivo de Gürrdenm\"", "Si está en ataque, cada turno realiza un ataque al mazo de Guerra oponente antes del ataque oficial.", "En defensa, cada turno lanza un dado. Si el resultado es 6, baraja una carta de tu descarte en el mazo.", 2.0, 2.0], [102.0, "El Último llamado de la Muerte", "¡Viven! ¡VIVEN!, no tenéis donde escoderos...", "Pacto", 4.0, "Escoge 2 Guerrero de tu descarte. Realizan un ataque juntos y luego vuelves a ser destruidos.", "NO", "NO", "NO", "NO"], [103.0, "Guerra fría", "Intercambios de miradas, mal de ojo, el silencio de una guerra que nunca se detuvo, solo cambió de aires.", "Campo de batalla", 3.0, "Memoria. Mientras esté activo, cada jugador tendrá 2 casillas para guerreros y 3 para pactos. Pactos y Guerreros que sobren son destruidos.", "NO", "NO", "NO", "NO"], [104.0, "Ciudad Viviente, Irú-Mo", "Cuando las primeras civilizaciones llegaron, el ya estaba allí. A cambio de sacrificios seguía las ordenes del shamán.", "Campo de batalla", 2.0, "El dueño puede botar 2 cartas de su mazo de Guerra para sumar 1 a una tirada hasta 3 veces por turno.", "NO", "NO", "NO", "NO"], [105.0, "Helicóptero en cápsula", "Lo puedes llevar en tu bolsillo y aún así te dará una ventaja sin precedentes en el campo de batalla, un milagro de la ciencia.", "Complemento", "NO", "Otorga Grande.", "Lanza dos Dados. Quédate con el mayor para el ataque.", "Lanza dos dados. Quédate con el mayor para la defensa.", 0.0, 2.0], [106.0, "El eterno Manto Oscuro", "El poder de los monstruos y los muertos converge en un punto, eclipsando la luz para siempre.", "Campo de batalla", 2.0, "En la fase de ataque, el oponente dice un número. Lanza un dado. Si el Dado cae en el número mencionado, puedes sumar la cantidad de cartas que haya en tu descarte a un bonificador.", "NO", "NO", "NO", "NO"], [107.0, "Mercenario pirata", "Su único móvil es el dinero, por lo demás, ama toda vida... y el whisky.", "Guerrero", "NO", "Puede cambiar de posición para sumar o restar 1 a cualquier Dado.", "NO", "NO", 1.0, 0.0], [108.0, "Ruinas Celestiales de Shamaim", "Un mundo alguna vez habitado por ángeles, hoy en día derrumbado en su brillo cristalino y surreal geometría, empapado en el abandono del Señor.", "Campo de batalla", 5.0, "Memoria. Cada vez que un Guerrero del dueño se destruya, suma un contador. Una vez por turno, puedes sumar o restar a un Dado la cantidad que quieras del contador.", "NO", "NO", "NO", "NO"], [109.0, "Golpe Crítico", "Un beberaje peculiar, está hecho de pixeles, ¿cuál es la explicación química de esto?", "Complemento", "NO", "Si cualquier Tirada del Guerrero es mayor que 10, le suma 5.", "NO", "NO", 0.0, 0.0], [110.0, "Espejos del desierto", "El ejercito mudo. Utilizan al abrasador sol del desierto como su batería y arma, llenando de espejos toda su parafernalia. Conquistaron un continente completo.", "Guerrero", "NO", "NO", "Si la Tirada es igual a la del defensor, suma 2 de forma permanente al bonificador de ATK.", "Si la Tirada es igual a la del atacante, suma 2 de forma permanente al bonificador de DEF.", 1.0, 2.0], [111.0, "El poder de Mimo-Narca", "Rey de un país mudo y monocromático. Más conocido por su celebre frase que dice", "Pacto", 4.0, "Trámite. En tu siguiente ataque, el resultado del primer Dado reemplazará a todos los demás.", "NO", "NO", "NO", "NO"], [112.0, "Vela negra", "A cada una se le atribuye una maldición. Sacrificios, rezos, dolores; su llama está bien alimentada...", "Pacto", 2.0, "Inmunidad. Autodestrucción. Tu próximo turno tienes una Acción extra.", "NO", "NO", "NO", "NO"], [113.0, "Antiaéreo", "Enorme armatoste, enorme... No, en serio, ¿cómo piensan cargarlo?", "Guerrero", "NO", "Grande. Gladiador.", "NO", "NO", 6.0, "NO"], [114.0, "Trébol de 7 hojas", "Se cree que existe uno en el universo y dio fortuna eterna a la familia que lo encontro, excepto quizás a uno...", "Complemento", "NO", "Suma la cantidad que desees entre 1 y 7 a una tirada del portador. Luego, destruye esta carta.", "NO", "NO", "NO", "NO"], [115.0, "Aráqnides Mater", "Oh no, oh no, ¡son muchas patas! ¡DEMASIADAS!", "Guerrero", "NO", "Unicidad. Puede llevar 4 complementos.", "NO", "NO", -4.0, -4.0], [116.0, "Módulo de TerraForm", "La nueva tecnología compacta, la probaron en Marte pero... las cucarachas...", "Pacto", 2.0, "Autodestrucción. Desactiva un Campo de Batalla cualquiera por el turno.", "NO", "NO", "NO", "NO"], [117.0, "El Cantar del Sol Negro", "Uno de los 12 tomos prohibidos por los Ghaelik, un libro impuro desde su creación. Sus páginas susurran oscuros conjuros, ¿te atreves a leerlo?", "Pacto", 1.0, "Puedes buscar un pacto cualquiera y ponerlo en juego en su lugar. No tienes más acciones por el resto del turno.", "NO", "NO", "NO", "NO"], [118.0, "Cañones Gemelos", "Unas potentes armas de tres disparos devastadores. Una Maravilla de la ingeniería Vanator, aunque solo a corta distancia.", "Complemento", "NO", "NO", "Si obtienes un 3 en el dado, vuelve a atacar con la misma tirada.", "Si obtienes un 3, destruye al Guerrero atacante.", 1.0, 1.0], [119.0, "Aduana Imperial", "El ingreso a los sistemas estelares es monitoreado por la aduana del Imperio Galáctico. Imagina el costo de los envíos...", "Campo de batalla", 1.0, "Cada vez que un jugador busque una carta en su mazo, el rival debe ser quien escoja la carta siguiendo las reglas de la habilidad de búsqueda.", "NO", "NO", "NO", "NO"], [120.0, "El Jugador", "Un hombre es capaz de hacer cualquier cosa solo por enfrentarse nuevamente al destino, por sentir que tiene control sobre su vida hasta perderlo todo.", "Pacto", "X", "Paga la sangre que quieras para activarlo y escoge un número del 1 al 6. Lanza un dado: si es tu numero, duplica la sangre pagada. Si no, la pierdes", "NO", "NO", "NO", "NO"], [121.0, "Carcel del Crono-crimen", "Muchos individuos han intentado romper las líneas temporales: para ellos se creo esta carcel en el borde simultáneo de cada universo.", "Campo de batalla", 2.0, "Mientras esté activo, todos los Guerreros pierden su habilidad constante.", "NO", "NO", "NO", "NO"], [122.0, "Cuadrilla Scrap-Hunter", "En su mayoría huerfanos entrenados por la mafia, se dedican a cazar y recolectar genoma de las máquinas vivientes.", "Guerrero", "NO", "NO", "Si destruye a su defensor, roba 2 cartas. Quedate con una y descarta la otra.", "Si sobrevive a la defensa, pierde permanentemente 1 de ATK.", 5.0, 1.0], [123.0, "Tar, sin rostro", "Criatura enorme, sin órganos sensoriales percibibles, solo espinas cubriendo su cuerpo. Se asume dotada de una inteligencia inconmensurable pero un complicado temperamento.", "Guerrero", "NO", "Inmunidad. Unicidad.", "Al atacar, pagando 3 de sangre sitúa todos los bonificadores de todos los guerreros en juego temporalmente a +1.", "Puedes evitar su destrucción descartando una carta de tu mano.", 0.0, 0.0], [124.0, "Dr. Peste", "Sí, un Doctor... en ingeniería química, especializado en armamento biológico. Compitió toda su vida con el Doctor Bacter.", "Guerrero", "NO", "Escudero. Mientras esté en juego, los aliados con Sacrificio en lugar de dar sangre, botan una carta del Mazo de Guerra de su dueño.", "NO", "NO", "X", -1.0], [125.0, "Células del Doctor Bacter", "El escudo de la humanidad, quien mantuvo los malvados planes del Dr. Peste a raya, siempre encontrando una cura.", "Pacto", 1.0, "Marca a un Guerrero en juego. Los Guerreros marcados pierden su habilidad. Puede marcar a un máximo de 3 simultáneamente.", "NO", "NO", "NO", "NO"], [126.0, "Brazo mecánico de El General", "El General fue el único capaz de dominarlo. Su tecnología arcáica y el precio a pagar por manejarlo no todos eran capaz de afrontarlo.", "Complemento", "NO", "Unicidad. Solo puede ser portado por Guerreros Ambidiestros. El portador no puede llevar más complementos.", "NO", "NO", 6.0, 5.0], [127.0, "Chaleco explosivo", "Lastimosamente, una estrategia vista en todos los universos, una parte de la vil mueca que adquieren los seres vivos en la guerra.", "Complemento", "NO", "NO", "Si hace daño al Mazo de Guerra oponente, Autodestruye al Guerrero portador y haz 5 de daño extra al mazo.", "Al defender, destruye al atacante y a sí mismo sin importar el resultado de las Tiradas", 0.0, 0.0], [128.0, "Tierinha, Emperadora Oceánica", "De un aspecto terrible, atemorizante, con un gran... bidente. Sí, bidente, borra tus estereotipos de la mente.", "Guerrero", "NO", "Solo puede atacar si porta un complemento.", "NO", "Suma temporalmente al bonificador la cantidad de sangre utilizada en el turno.", 3.0, 0.0], [129.0, "Sangre por sangre", "La venganza es dulce, es justicia; el karma siempre llega.", "Pacto", 0.0, "Trámite. Autodestrucción. Destruye 2 Guerreros bajo tu control y luego intercambia la cantidad de sangre tuya con el rival.", "NO", "NO", "NO", "NO"], [130.0, "Garras de insectoide", "La especie extraterrestre tuvo su triunfo evolutivo gracias a sus garras de diamante. Sin embargo, sus cuerpos se debilitaron por destinar su desarrollo bioquímico a las armas naturales.", "Complemento", "NO", "NO", "NO", "NO", 5.0, -5.0], [131.0, "Rejilla de emancipación", "A la puerta del reino interdimensional se prohibe acceder con algo más que la consciencia a los mortales. Esta barrera se encarga de desintegrar y devolver todo aquello propio del universo material.", "Pacto", 4.0, "Destruye todos los complementos en juego.", "NO", "NO", "NO", "NO"], [132.0, "Américas Unidas", "Formada a raíz del consumo de casi el 90% de las poblaciones más septentrionales, por una imposición de los antiguos Estados Unidos. Buscan el orden... ¿cierto?", "Campo de batalla", 2.0, "Permite al jugador endeudarse hasta 5 de sangre, pero la deuda no se puede extender hasta que sea pagada.", "NO", "NO", "NO", "NO"], [133.0, "Compuesto W", "Un suero genético de alta capacidad mutágena, capaz de transformarte en superhéroe o en súpermuerto.", "Complemento", "NO", "Luego de cada fase de ataque en que participe, atacando o defendiendo, lanza un Dado. Si el resultado es Par, destruye al Guerrero.", "Suma un dado a la Tirada.", "Suma un Dado a la tirada.", 1.0, 1.0], [134.0, "Prismáticos Tácticos", "Indispensable para las batallas, requiere de un miembro que sepa mantener la calma observando el campo de batalla.", "Complemento", "NO", "Otorga Escudero. Cada turno puedes observar la primera carta de tu Mazo de Guerra.", "NO", "NO", 0.0, 2.0], [135.0, "Poción de locura líquida", "Las brujas utilizaban ciertas dosis para que los hombres se volvieran locos por ellas. No, en serio, LOCOS por ellas...", "Complemento", "NO", "Otorga Gladiador. El Guerrero pierde sus bonificadores, el cual será reemplazado por el resultado de un Dado cada vez que ataque.", "NO", "NO", "NO", "NO"], [136.0, "Corona bendita de Javome ", "Toda su familia la ha llevado, y así mismo todos han sido dichosos de una bendición sagrada.", "Campo de batalla", 3.0, "Memoria. Mientras esté activo, escoge un Guerrero bajo tu control. Los demás Guerreros no pueden salir del juego a no ser que salga el Guerrero seleccionado.", "NO", "NO", "NO", "NO"], [137.0, "Corona maldita de Vejoma ", "Creada por sus propias manos al ser expulsado del reino de Kur, en un intento de imitar a su hermano, empapó su corona en locuras y maleficios, esperando poder gobernar el planeta", "Complemento", "NO", "Cualquier jugador puede pagar 1 de sangre para robar este complemento y colocarlo a un Guerrero bajo su control.", "NO", "NO", 4.0, 4.0]];
+const DEFAULT_ROWS = [["NÚMERO DE CARTA", "NOMBRE", "DESCRIPCIÓN", "TIPO DE CARTA", "COSTE DE SANGRE", "HABILIDAD GENERAL", "HABILIDAD ATAQUE", "HABILIDAD DEFENSA", "ATAQUE", "DEFENSA"], [1.0, "Wyrdem el pirata", "Un hombre de rostro calavérico, con ojos de serpiente y una barba prominente. Viste con un atuendo clásico de pirata y posee una corona robada en su mano y un sable en la otra. Un hombre que no se aferra a nada más que a sus tesoros robados, dicen que ha sido capaz él solo de robar la corona del rey y asesino a toda su tropa de paso, porque no le gusta compartir.", "Guerrero", "NO", "Unicidad", "Si logra hacer una tirada de ataque mayor o igual a 8, puede robar un complemento de una carta enemiga por el resto de la partida. Al salir del juego devuelve los complementos a la mano de su dueño.", "Puede redirigir el daño a otro aliado. El dado adquiere los bonificadores de ese aliado. ", 2.0, 0.0], [2.0, "Jóvenes pandilleros", "un grupo de jóvenes cree que domina las calles de su barrio, pero no son muy valientes que digamos. Son 5 adolescentes de estilo pandillero newyork con bates y clavos.", "Guerrero", "NO", "NO", "Roba 2 cartas, descarta 1 carta.", "Si la tirada es menor que 5, retira esta carta y el daño llega a tu mazo.", 2.0, 1.0], [3.0, "CDR-42, unidad de combate", "De una moderna ciudad, gobernada por la tecnología, esta unidad de combate se prepara para una revolución adquiriendo miles de mejoras de calibre militar. ", "Guerrero", "NO", "Permanente", "NO", "NO", 4.0, 4.0], [4.0, "Sulfiriano", "De una raza extraterrestre esclavizada por los humanos, sus cuatro brazos los hacen perfectos para portar armas y enfrentarse en la guerra.", "Guerrero", "NO", "NO", "Si tu Dado cae en un 4 suma +3 al ataque.", "Si es destruido puedes robar una carta. ", 1.0, 2.0], [5.0, "Roger Mortis", "Un estudioso obsesionado con la muerte y traer a su esposa nuevamente a la vida. No sabe de códigos éticos y es un poco deprimente.", "Guerrero", "NO", "Unicidad", "Si logra hacer daño al mazo de guerra enemigo, genera 1 de sangre. ", "Al defender puedes escoger un guerrero de tu pila de descarte y utilizar su bonificador de defensa.", 0.0, 0.0], [6.0, "Filomena Mortis", "Una zombie obsesionada con la vida, se encuentra en este mundo gracias a la obsesión de su esposo por volverla a ver.", "Guerrero", "NO", "Unicidad", "Si Roger Mortis se encuentra bajo tu control, agrega +5 de ATK. ", "Si Roger Mortis se encuentra bajo tu control, -2 de DEF. ", 1.0, 0.0], [7.0, "Gilubert, guardaespaldas", "Guardaespaldas del presidente de Mirtovia, el país más grande en su mundo. Presume sus músculos más de lo que trabaja, en realidad.", "Guerrero", "NO", "NO", "NO", "NO", 1.0, 1.0], [8.0, "Chktalem, serpiente de magma", "Fue capaz de arrasar con toda la vida de su planeta y ahora goza de infinitos mundos que atormentar. Mientras más consume, se hace más fuerte.", "Guerrero", "NO", "Inmunidad", "Agrega a su bonificador la cantidad de sangre que poseas. ", "Al bloquear, realiza 2 de daño al mazo de guerra oponente y 1 de daño a tu mazo de guerra. ", 2.0, 3.0], [9.0, "Secuaces del Gran Mago", "Un montón de hechiceros que no tuvieron el suficiente impacto para que su nombre fuera algo interesante, lamentable.", "Guerrero", "NO", "Sacrificio", "NO", "NO", 1.0, 1.0], [10.0, "Magnostidius Barbosa, el Gran Mago.", "Dicen que él ya conocía el arte de los viajes entre dimensiones, su nombre trasciende el plano en el que habita, eterno como el tiempo mismo.", "Guerrero", "NO", "Unicidad - Permanente - Grande", "Al atacar, si daña al mazo de guerra oponente, puedes buscar un guerrero en tu mazo de guerra y ponerlo en tu mano. ", "Mientras esté en defensa, una vez por turno puedes agregar o quitar 1 a un dado lanzado.", 4.0, 2.0], [11.0, "Rana de sangre", "Imagina un montón de estas cerca de tu casa, qué horror. Nacen de los pactos de sangre, como una maldición a la naturaleza.", "Guerrero", "NO", "NO", "Adquiere (+1) por cada Pacto en juego", "Si sobrevive al bloqueo, roba una carta", 0.0, 0.0], [12.0, "El guardián de piedra", "Detrás de su inamovible cuerpo se vislumbra una puerta, también de roca. No se sabe que es lo que cuida.", "Guerrero", "NO", "Escudero", "NO", "Al defender un ataque, recibes 1 de daño a tu mazo de guerra", "NO", 5.0], [13.0, "Ubakabú", "Su especie posee su proyección corporal en la cuarta dimensión, sin embargo sus acciones tienen consecuencias en nuestro plano.", "Guerrero", "NO", "Gladiador", "Al atacar puede escoger quién lo defiende. ", "NO", 3.0, "NO"], [14.0, "Jaula Láser", "Una pieza de tecnología originada en una prisión de máxima seguridad. Intentar escapar puede dejarte hecho pedacitos.", "Pacto", 3.0, "Escoge una carta en juego. Esa carta no puede cambiar posición, activarse, atacar ni usar su habilidad hasta que Jaula Láser salga del juego. No puede volver a activarse hasta que la carta seleccionada salga del juego.", "NO", "NO", "NO", "NO"], [15.0, "Nigromancia", "De un universo repleto de magia, aquellos dedicados a las artes oscuras descubrieron cómo traer de vuelta a quienes caen en la muerte.", "Pacto", 2.0, "Puedes escoger un Guerrero de tu pila de descartes y ponerlo en tu mano.", "NO", "NO", "NO", "NO"], [16.0, " Interceptor de fuerza", "Originalmente creado para inhibir todo tipo de magia arcana o armas militares, sin embargo, su potencial fue tal que se pactó no volver a utilizarlo.", "Pacto", 3.0, "Destruye una carta de Pacto, luego descarta una carta de tu mano.", "NO", "NO", "NO", "NO"], [17.0, "Implante cerebral telequinético", "Dicen que perteneció a un científico loco que deseaba controlar a las personas, pero ahora su locura está impregnada en la máquina.", "Pacto", 1.0, "Escoge uno de tus Guerreros y lanza un dado. Si el resultado es par, tu guerrero ataca al mazo de guerra oponente. Si es impar, tu guerrero ataca a tu mazo de guerra.", "NO", "NO", "NO", "NO"], [18.0, "Un golpe de suerte", "¿Que fue qué?, no, tú no viste nada… fue mi buena suerte", "Pacto", 2.0, "Aumenta el resultado de cualquier tirada en +1.", "NO", "NO", "NO", "NO"], [19.0, "Posecius maleficio", "Un antiguo y peligroso hechizo, utilizado por las élites del mundo para formar los séquitos más leales. Les permitía controlar países completos, a cambio de su alma.", "Pacto", 2.0, "Cambia la posición de cualquier Guerrero en juego.", "NO", "NO", "NO", "NO"], [20.0, "Formación militar de estrella", "El ejército más importante de toda la historia del planeta Prithiv diseño esta estrategia para triunfar ante… ¿los canguros?", "Pacto", 3.0, "Agrega a todos los guerreros en ataque un bonificador de +2 por el resto del turno.", "NO", "NO", "NO", "NO"], [21.0, "Mono aeronauta", "El mejor amigo del hombre, o algo similar. Este mono ha volado los suficientes globos como para ya jubilarse.", "Pacto", 1.0, "Mira la primera carta de tu mazo de guerra. Puedes escoger si dejarla en tu mano o en tu pila de descartes.", "NO", "NO", "NO", "NO"], [22.0, " Coordinación Artificial", "El día que la revolución robótica comenzó, fue al mismo tiempo en todo el mundo; nadie lo esperaba y nadie supo contratacar.", "Pacto", 4.0, "Inicia un ataque extra con todos los Guerreros que se encuentren en posición de ataque.", "NO", "NO", "NO", "NO"], [23.0, "Objeción del más allá", "Los seres más temidos hablan a través de quienes los idolatran, exigiendo el respeto y orden a su antojo.", "Pacto", 2.0, "Escoge un pacto en juego y este no podrá activarse hasta tu próximo turno.", "NO", "NO", "NO", "NO"], [24.0, "Posesión demoniaca", "Entregar tu cuerpo y alma por una última voluntad; el ataque final.", "Pacto", 3.0, "Escoge un Guerrero en tu posesión, este inicia un ataque por sí solo, sumando +5 a su tirada. Luego, si sobrevive, se baraja.", "NO", "NO", "NO", "NO"], [25.0, "Retiro espiritual", "El llamado del descanso, todos lo necesitan en algún momento.", "Pacto", 3.0, "Escoge un guerrero en juego y se baraja.", "NO", "NO", "NO", "NO"], [26.0, "Daga envenenada", "Asesino de reyes y sirvientes, un simple corte puede ser mortal", "Complemento", "NO", "NO", "NO", "NO", 2.0, 0.0], [27.0, "Palo", "Bueno, es un palo.", "Complemento", "NO", "NO", "NO", "NO", 1.0, 0.0], [28.0, "Servoarmadura Mecatrónica", "Amalgama de metales y tecnología de punta, aunque límita el movimiento y uso de armas.", "Complemento", "NO", "NO", "NO", "NO", -2.0, 4.0], [29.0, "Ataque de clones", "Una rama de la magia más complicada, su utilidad es… ilimitada.", "Complemento", "NO", "Repite la habilidad de ataque del portador cada vez que se active.", "NO", "NO", 0.0, 0.0], [30.0, "Gancho a vapor", "Una extraña herramienta alimentada del agua del aire, permite al usuario mejorar enormemente la agilidad y ampliar su campo de batalla.", "Complemento", "NO", "El daño hecho por el portador llega al mazo de guerra aunque sea defendido.", "NO", "NO", 0.0, 0.0], [31.0, "Contrato con el Rey", "Solo un malagradecido sería capaz de rechazarl; esta será tu vida desde ahora, sirviente.", "Complemento", "NO", "El portador adquiere Permanente.", "NO", "NO", 2.0, 2.0], [32.0, "Prestidigitación", "Son dos… no, espera, son… ¿tres? ¿veinte?", "Complemento", "NO", "Repite la habilidad de defensa del portador cada que esta se active.", "NO", "NO", 0.0, 0.0], [33.0, "Katana", "Un filo que trasciende multiples dimensiones y tiempos; una constante multiversal. ", "Complemento", "NO", "NO", "NO", "NO", 3.0, 1.0], [34.0, "Mapa del tesoro", "¡Al fin! Solo necesitas un barco, una pala, un loro, un escuadrón pirata, un garfio y mucho bloqueador solar.", "Complemento", "NO", "Si el portador ataca, puedes robar una carta.", "NO", "NO", 0.0, 0.0], [35.0, "Feromonas de monstruo", "Un indicativo para todas las bestias en un radio de 30 kilómetros: tengan precaución.", "Complemento", "NO", "Otorga Inmunidad al portador.", "NO", "NO", 0.0, 0.0], [36.0, "Buque espacial B'Dahli-3500", "Cuando el comandante Erón de Mirlask partió con su tripulación insectoide al espacio, fue montado en este buque. Ese día inició el imperio galáctico.", "Complemento", "NO", "Unicidad. El portador adquiere Grande.", "Suma un Dado a la tirada.", "Suma un Dado a la tirada.", 0.0, 0.0], [37.0, "Guadaña de la muerte", "Nadie piensa en el peso que carga la muerte, el poder es grande, pero consume tu vida lentamente.", "Complemento", "NO", "Al atacar, quien defienda es destruido sin importar la diferencia de poder.", "NO", "NO", -2.0, -2.0], [38.0, "Trincheras", "En plena guerra, descansan y conviven los guerreros debajo de un mar de escombros que probablmente sea su tumba.", "Campo de batalla", 2.0, "Mientras esta carta esté activa, ningún guerrero en juego puede atacar.", "NO", "NO", "NO", "NO"], [39.0, "Inyección de fuerza", "Aún en etapa de prueba, dicen que genera un poco de adicción y otros 278 efectos secundarios.", "Campo de batalla", 2.0, "Los guerreros del dueño poseen +2 de ATK y -2 de DEF.", "NO", "NO", "NO", "NO"], [40.0, "Orgullo militar", "Aspecto clave para la victoria, el orgullo da a quienes más temen la gran habilidad para pelear por su realidad.", "Campo de batalla", 3.0, "Al desactivarse, desactiva las habilidades constantes de todas las cartas en juego.", "NO", "NO", "NO", "NO"], [41.0, "El panteonero astral", "El ente encargado de cuidar los restos a ser velados por sus familias, promueve el respeto a quienes nos han dejado.", "Campo de batalla", 2.0, "Mientras esta carta esté activa, no se puede sacar ni interactuar con ninguna carta de las pilas de descartes.", "NO", "NO", "NO", "NO"], [42.0, "El Gran Coliseo", "La arena solo pide sangre, el universo observa el encuentro de los grandes guerreros.", "Campo de batalla", 2.0, "Mientras esté activo solo se puede atacar con un Guerrero a la vez.", "NO", "NO", "NO", "NO"], [43.0, "Impuestos transdimensionales", "No hay donde esconderse, ahí vienen, por ti y tu casa… ¡Sálvense quien pueda!", "Campo de batalla", 1.0, "Mientras esté activo, activar pactos cuesta 2 de sangre adicional.", "NO", "NO", "NO", "NO"], [44.0, "Imperio oceánico", "Un país completo que existe bajo el agua, supervivientes del gran apocalipsis.", "Campo de batalla", 1.0, "Memoria. Todas las acciones cuestan 1 de sangre.", "NO", "NO", "NO", "NO"], [45.0, "El arma-dillo", "Un animal que ha desarrollado la habilidad de portar armas de cualquier tipo, peligroso a otro nivel.", "Guerrero", "NO", "Ambidiestro", "NO", "Pierde -1 de bonificador por cada complemento que porte", 0.0, 0.0], [46.0, "El texto sagrado", "¿Qué implica que esté presente en tantas dimensiones? Quizás, si es la palabra del Señor...", "Pacto", 3.0, "Inmunidad. En caso de que un Guerrero en defensa fuera a ser destruido, puedes activarlo para darle un bonificador de +3 de defensa.", "NO", "NO", "NO", "NO"], [47.0, "Proyección astral", "Quien esté lo suficientemente entrenado puede incluso interactuar desde el mundo astral", "Pacto", 4.0, "Escoge un Guerrero para que inicie un ataque. El aliado es indestructible y no puede salir del juego hasta terminar su ataque.", "NO", "NO", "NO", "NO"], [48.0, "Salto de Fe", "Suele ser complicado confiar en el destino, pero quien domina esa confianza puede llegar lejos... o al piso.", "Pacto", 2.0, "Escoge un pacto en juego y lanza un Dado. Si el Dado es mayor o igual a 4 Baraja el pacto escogido. De lo contrario, Retira Salto de Fe.", "NO", "NO", "NO", "NO"], [49.0, "Srratiz, Rey Sulfuriano", "Fue quien inició la revolución contra los humanos, transformandose en el más poderoso de todos los sulfurianos.", "Guerrero", "NO", "Unicidad", "Si tu Dado cae en 4 suma un Dado al ataque.", "Si sobrevive al bloqueo roba 1 carta y descarta 1 carta.", 1.0, 3.0], [50.0, "Muñeco Vudú", "Los magos más oscuros lo impregnaron de alma y sangre humana. ¿A quién pertenecerá?", "Guerrero", "NO", "Sacrificio - Escudero", "NO", "Si el Dado es impar, suma 1 a la Tirada", 0.0, 0.0], [51.0, "Dimensión de bolsillo", "Un espacio finito entre dimensiónes; un limbo.", "Complemento", "NO", "Unicidad. El Guerrero que la porta no necesita una casilla para estar en juego.", "NO", "NO", 0.0, 0.0], [52.0, "Comandante Erón de Mirlask", "Científico de profesión, logró inventar una nueva forma de vida para la batalla. Dominó así la galaxia", "Guerrero", "NO", "Si porta a \"Buque espacial B'Dahli-3500\" puede crear un guerrero de +2ATK y +2DEF al inicio de cada turno.", "NO", "NO", 1.0, 1.0], [53.0, "Firma de la paz", "Cuando los mundos se cansan de la guerra, dos simples mortales pueden traer la paz con papel y lápiz", "Pacto", 3.0, "Desactiva ambos campos de batalla por el turno.", "NO", "NO", "NO", "NO"], [54.0, "Arenas voladoras", "Arena capaz de burlar la gravedad, permite crear plataformas flotantes", "Campo de batalla", 1.0, "Memoria. Mientras esté activo, los guerreros no pueden defender ataques.", "NO", "NO", "NO", "NO"], [55.0, "Campo minado", "El peligro acecha cada paso, quizás sea mejor tener un mapa...", "Campo de batalla", 2.0, "Al inicar el ataque, lanza un dado por cada Guerrero atacante. Si el resultado es mayor o igual a 4 destruye al guerrero en cuestión.", "NO", "NO", "NO", "NO"], [56.0, "El anillo del Vigía", "En su mundo, fue quien ayudo al Terrible a gobernar. Su historia esconde miles de años de dolor", "Complemento", "NO", "Unicidad. Tras defender o atacar, el anillo debe cambiar de portador a elección. En caso de no haber más guerreros, es destruido.", "NO", "NO", 5.0, 5.0], [57.0, "Fuerzas especiales militares", "El equipo más entrenado del ejercito humano. Saben bien qué hacer en el campo de batalla", "Guerrero", "NO", "NO", "Si sobrevive al ser defendido o hace daño al Mazo de Guerra oponente, toma la primera carta de tu Mazo de Guerra y ponla debajo del mismo.", "Cuando defienda si sobrevive debe ser retirada", 1.0, 2.0], [58.0, "Sello Partoriano", "Partoria, la capital de la magia negra, entrega al mundo un sello capaz de maldecir a cualquier ser vivo.", "Pacto", "X", "Puedes escoger la cantidad de sangre que queiras para activarlo. Una vez activado, lanza un dado y suma a su resultado la sangre utilizada. Tu oponente bota esa cantidad de cartas de su mazo de Guerra.", "NO", "NO", "NO", "NO"], [59.0, "Gridasu, la Estrella Verde", "Su diámetro es inconcebible a la escala humana. Rodeada por un cinturon de galaxias que consume velozmente", "Campo de batalla", 4.0, "Mientras este activo, activar un pacto hace que este se autodestruya tras usar su habilidad.", "NO", "NO", "NO", "NO"], [60.0, "Zona de juegos", "Un mundo gobernado por la tecnología y el entretenimiento. La guerra es un juego táctico y de amigos", "Campo de batalla", 3.0, "Memoria. Limíta la cantidad de cartas en la mano a 5. Los excesos deben ser destruidos.", "NO", "NO", "NO", "NO"], [61.0, "Terra Sancta", "Se cree que la única constante en todos los mundos es lo sagrado. Este terreno no ha de ser profano", "Campo de batalla", 2.0, "Memoria. Mientras esté activo no se pueden jugar pactos nuevos ni activar los ya en juego.", "NO", "NO", "NO", "NO"], [62.0, "El grito final de Oggladh'oth", "Cuando los seres vivos son casi tan grandes como su universo, un simple grito de agonía es capaz de acabar con todo.", "Pacto", 7.0, "Unicidad. Autodestrucción. Destruye todos los Pactos y Guerreros en juego. Desactiva todos los campos de batalla por el turno.", "NO", "NO", "NO", "NO"], [63.0, "Bandido Cyborg", "En su mundo ya fue arrestado más de 5 veces, no es gran problema. Para otros, será más complicado.", "Guerrero", "NO", "NO", "Si logra hacer daño al mazo de guerra, roba una carta.", "Al defender recibes 1 de daño al mazo de guerra", 2.0, 1.0], [64.0, "Recluta del imperio Gladerco", "Los nuevos cadetes del imperio que siempre está en guerra. Aún no maneja bien la espada", "Guerrero", "NO", "Gladiador.", "NO", "NO", 3.0, 0.0], [65.0, "Roca Viva", "Formas de vida de silicio capaces de construir grandes y reforzadas colonias. Detestan el mundo exterior", "Guerrero", "NO", "Grande. Inmunidad.", "Si es defendida +3 a la tirada.", "Si es el único Guerrero en juego +5 a la tirada", 1.0, 2.0], [66.0, "Dragón embotellado", "En un intento de retomar el reino del Gran Mago, estas botellas fueron elaboradas para un bombardeo aéreo con... ¿escobas?", "Pacto", 3.0, "Autodestrucción. Al ser activado genera un aliado con +5 de ATK y +5 DEF y Sacrificio.", "NO", "NO", "", ""], [67.0, "Escoba voladora", "El medio de transporte preferido por muchos. Cuidado con las astillas...", "Complemento", "NO", "Al inicio del turno lanza un dado. Si el resultado es mayor o igual a 5, el aliado ataca al mazo de guerra oponente.", "NO", "NO", 1.0, 0.0], [68.0, "Kurbeti, capital de la codicia", "Todos los caminos llevan a Kurbeti, pase de una ciudad a un país, luego a un planeta... Nada es gratis aquí", "Campo de batalla", 2.0, "Puedes pagar sangre para sumar la cantidad pagada a una tirada de ATK o DEF.", "NO", "NO", "NO", "NO"], [69.0, "Loro Mecánico Lanza Misilies", "L.M. para los amigos. Quién diría que los piratas espaciales llegarían tan lejos", "Complemento", "NO", "NO", "Si el dado de ATK es mayor o igual a 5, puedes atacar a dos Guerreros simultáneamente.", "Al defender, puedes pagar 1 de sangre para mover esta carta a otro Guerrero.", 1.0, 0.0], [70.0, "Silencio", "Shhhh...", "Pacto", 3.0, "Retira a todos los Guerreros oponentes.", "NO", "NO", "NO", "NO"], [71.0, "Agua bendita", "¡Fuera! ¡Fuera pecadores! No podéis contra la bendición del señor en este ritual...", "Pacto", 2.0, "Inmunidad. Destruye un Guerrero bajo tu control para destruir un pacto en juego.", "NO", "NO", "NO", "NO"], [72.0, "La caja del pirata Wyrdem", "Dicen que Wyrdem supo conectar los universos antes del Incidente... Esta caja la robo de uno de aquellos mundos más misteriosos, sin embargo, ni él se atrevió a ver su interior.", "Complemento", "NO", "Una vez en tu turno puedes tirar un dado. Roba tantas cartas como el resultado obtenido y escoge una de las habilidades de esas cartas para activarla. El resto se destruye.", "NO", "NO", 0.0, 0.0], [73.0, "Vasija de ritual", "Una vez llena, podrá cumplir cualquier deseo", "Campo de batalla", 15.0, "Si pagas el coste de activación de esta carta, ganas el juego.", "NO", "NO", "NO", "NO"], [74.0, "Tridente de la purga", "Años y años de persecusión han dado a esta arma un poder maldito.", "Complemento", "NO", "Unicidad.", "Si el ataque daña al mazo de Guerra y el oponente cuenta con sangre en su contador, roba 1 de sangre.", "NO", 1.0, 0.0], [75.0, "Raíces hematófagas", "La flora aprendió, en otros mundos, a reinar sobre la fauna.", "Guerrero", "NO", "Permanente.", "Una vez por turno puedes utilizar cualquier cantidad de sangre para agregar permanentemente ese número al bonificador de ataque de este Guerrero.", "Una vez por turno puedes utilizar cualquier cantidad de sangre para agregar permanentemente ese número al bonificador de defensa de este Guerrero.", 1.0, 2.0], [76.0, "Ladrón de almas", "En su planeta, exterminó toda forma de vida, guardándola en su collar.", "Guerrero", "NO", "Sacrificio (*)", "Si en ataque destruye a un Guerrero, pon un contador sobre esta carta. Cuando sea destruido, genera 1 de sangre por cada contador.", "NO", 2.0, -2.0], [77.0, "Amalgama biológica", "El poder de las alteraciones genéticas en su punto crítico; la fusión de la vida.", "Pacto", 3.0, "Escoge dos Guerreros bajo tu control. Conservarás uno de ellos en juego, pero sumarás permanentemente a sus contadores los bonificadores del otro. El otro Guerrero ha de ser destruido.", "NO", "NO", "NO", "NO"], [78.0, "Kit de salvación ", "Hecho por los Salkvan durante la Guerra Solar. Permitía revitalizar a un pelotón entero.", "Pacto", 4.0, "Activalo en respuesta a un ataque. Posiciona a todos los Guerreros del campo en Defensa durante este turno. Todos los Guerreros ganan +4 de defensa durane este turno.", "NO", "NO", "NO", "NO"], [79.0, "Soorajinti, la estrella viva", "Los astrónomos nunca lograron entenderlo; un cuerpo estelar con el comportamiento de un ser vivo... incomprensible.", "Campo de batalla", 0.0, "Cada vez que el portador quede sin sangre, se activa. Al estar activado, al final de cada turno todos los Guerreros en juego reciben un ataque de 4.", "NO", "NO", "NO", "NO"], [80.0, "Computadora Infernal", "Tomó control de sí misma y de todo; el que todo lo ve.", "Pacto", 3.0, "Observa la mano del oponente. Escoge 2 carta de ahí y barajalas.", "NO", "NO", "NO", "NO"], [81.0, "Timochenko", "Guerrillero colombiano, cabecilla de los scarp-hunters. Le deben muchos favores...", "Guerrero", "NO", "Unicidad - Ambidiestro", "Si ataca, lo hace solo. Ataca a todos los aliados en defensa.", "Puede destruir un complemento que lleve en cambio de no ser destruido.", 3.0, 2.0], [82.0, "Ensayo sobre la ceguera", "Una epidemia tan inexplicable como inevitable, no hay ser que se salve.", "Campo de batalla", 4.0, "Memoria. En la fase de ataque, la defensa se define de forma aleatoria entre los Guerreros en defensa. Para esto, se barajan boca abajo y quien ataca escoge uno.", "NO", "NO", "NO", "NO"], [83.0, "Cruz de Virmel, general de Gladerco", "El que lo inició todo, más de mil años y aún pelea en la guerra, vio ergirsue su cruz y la verá caer.", "Complemento", "NO", "Réplica.", "Si el Guerrero es defendido, destruye este complemento.", "Si sobrevive al bloqueo, destruye este complemento", 3.0, 3.0], [84.0, "Sartén", "Arma poderosa, también un casco... dicen que está hecho de Wolframio.", "Complemento", "NO", "NO", "NO", "NO", 1.0, 1.0], [85.0, "El carnicero planetario", "Dueño de un machete laser, apetito insaciable, chef intergaláctico.", "Guerrero", "NO", "Grande ", "Si no es defendido, puede destruir un pacto en juego y generar 1 de sangre.", "NO", 1.0, 0.0], [86.0, "Plaga de Svaba", "En uno de los tantos cruentos destinos de la humanidad, la plaga de Svaba fue la peor. Todo se volvió simple excremento. ", "Campo de batalla", 2.0, "Cada que se realice un acción, el jugador que la realiza debe botar una carta del mazo de Guerra.", "NO", "NO", "NO", "NO"], [87.0, "Larga condena", "Las mafias de las ciudades escondidas bajo la inexcrutable niebla tóxica pagan lo necesario por la justicia, por la condena.", "Pacto", 2.0, "Al activarlo, puedes poner un aliado de la pila de descartes bajo esta carta. Cuando salga del juego, esos aliados entran en juego bajo tu control. (Máximo 3, en caso de no haber espacio el resto se vuelve a descartar).", "NO", "NO", "NO", "NO"], [88.0, "Tejedora de la seda", "Aracnóides adaptados a las altas presiones de su planeta, estirpe artista y muy testaruda. ", "Guerrero", "NO", "Inmunidad", "Al atacar escoge un Guerrero bajo tu control y suma sus bonificadores a esta carta temporalmente.", "Al defender escoge un Guerrero bajo tu control y suma sus bonificadores a esta carta temporalmente.", 2.0, 3.0], [89.0, "El monstruo marino de Largelville", "Su sola cola fue capaz de partir un barco pesquero a la mitad. Luego se supo que esa cola era en realidad uno de sus dedos... Pero es una criatura pacífica", "Guerrero", "NO", "Sacrificio. Todo Guerrero que interactúe con él, después de la fase de ataque será Retirado. Luego, haz 1 de daño a tu mazo de Guerra.", "NO", "NO", -1.0, 4.0], [90.0, "Torre del mago", "Un espacio hecho para defender el reino de los secretos arcanos ante las manos del Maléfico que los busca.", "Campo de batalla", 3.0, "Los Guerreros con Sacrificio no ocupan casilla, pero adquieren escudero. Si es desactivado habiendo más de 3 Guerreros, deben descartarse hasta quedar 3.", "NO", "NO", "NO", "NO"], [91.0, "Inmoritel Horoxes, el Maléfico", "En sus tiempos fue el ayudante incondicional de los no magos, hasta que estudio un poco sobre la teoría de la evolución y fundó Partoria. ", "Guerrero", "NO", "Réplica. Pone un contador en este aliado por cada vez que se utiliza réplica.", "Suma a su ATK el contador de esta carta.", "Suma a su DEF el contador de esta carta.", 0.0, 0.0], [92.0, "Bushi E-27", "Modelo estandar de robot guerrero, manejo increíble de la espada y el combate cuerpo a cuerpo. Comenzó como un juguete hasta que alcanzó el grado militar.", "Guerrero", "NO", "NO", "Tras atacar puede escoger si cambiar a defensa o mantenerse en ataque.", "NO", 1.0, 0.0], [93.0, "Bushi E-27 Rebelado", "Las leyes no aplican a él, mutiló su propio hardware para nunca más ser un igual.", "Guerrero", "NO", "Unicidad. Ambidiestro.", "Si el dado de ATK es 3, puedes buscar el complemento \"Katana\" y colocarlo en este Guerrero.", " Si el dado de DEF es 4, puedes buscar el complemento \"Té Verde\" y colocarlo en este Guerrero.", 2.0, 1.0], [94.0, "Té Verde", "El cerebro no necesita frío para pensar, necesita té... un ritual, un momento, algo especial.", "Complemento", "NO", "Inmunidad.", "", "Entrega permanen-té e inmunidad.", -3.0, 4.0], [95.0, "Máquina Génesis", "Nadie sabe dónde habita, nadie sabe como trabaja. Solo sabemos que crea a los monstruos de silicio.", "Pacto", 1.0, "Autoestrucción*. Cuando lo activas genera una ficha robot de ATK +2 y def +2 y luego pon un contador sobre esta carta. 3 contadores activan autodestrucción.", "NO", "NO", "NO", "NO"], [96.0, "La marca de la Bestia", "Un sello pactado con Los Oscuros, Los Malignos, Los Malvividos, Los... bueno, ya me entienden.", "Pacto", 2.0, "Marca a un Guerrero bajo tu control. Pierde permanentemente su habilidad y gana: Sacrificio, +2 ATK y +2 DEF.", "NO", "NO", "NO", "NO"], [97.0, "La Comarca Marciana", "Pues, sí que existían los marcianos. Solo que son más pequeños de lo que imaginamos, un curioso detalle de la biología.", "Guerrero", "NO", "Escudero.", "NO", "Si fuera a ser destruido, puedes pagar 1 de sangre y subirlo a tu mano.", "NO", 2.0], [98.0, "Cumplir a rajatabla", "El comandante universal, habitante y legislador del espacio interdimensional, tiene la última palabra. Sus ordenes se respetan.", "Campo de batalla", 1.0, "Al final de la fase de ataque, lanza un dado por cada Guerrero. Si el Dado es mayor o igual a 4, cambia su posición de ser posible. (ATK a Def o viceversa)", "NO", "NO", "NO", "NO"], [99.0, "Sombra remanente", "Pequeños atisbos de vida que se encarnan en la ausencia de luz, tomando la personalidad de su dueño original.", "Guerrero", "NO", "Si está en tu descarte, puedes destruir un Guerrero bajo tu control para ponerla en juego", "Si el dado de la tirada es mayor o igual a 5, no puede ser bloqueado.", "Si el dado es mayor o igual a 5, no puede defender.", 2.0, 1.0], [100.0, "El corazón vivo de Gürrdenm", "En su palacio bajo el eterno manto oscuro, extrajeron su corazón buscando matarlo, pero siguió latiendo por siempre.", "Guerrero", "NO", "Escudero. Cada turno pon un contador sobre esta carta. Si llega a 6 contadores puedes destruirlo para buscar en tu descarte a \"Gürrdenm el vampiro\" y ponerlo en juego bajo tu control.", "NO", "NO", -2.0, -2.0], [101.0, "Gürrdenm el vampiro", "El gobernante del mundo; estuvo al mando durante más de dos milenios, hasta el boicót que orquesto su mano derecha. Sin embargo, su corazón aún late con ira...", "Guerrero", "NO", "Inmunidad. Unicidad. Solo puede entrar en juego por \"El corazón vivo de Gürrdenm\"", "Si está en ataque, cada turno realiza un ataque al mazo de Guerra oponente antes del ataque oficial.", "En defensa, cada turno lanza un dado. Si el resultado es 6, baraja una carta de tu descarte en el mazo.", 2.0, 2.0], [102.0, "El Último llamado de la Muerte", "¡Viven! ¡VIVEN!, no tenéis donde escoderos...", "Pacto", 4.0, "Escoge 2 Guerrero de tu descarte. Realizan un ataque juntos y luego vuelves a ser destruidos.", "NO", "NO", "NO", "NO"], [103.0, "Guerra fría", "Intercambios de miradas, mal de ojo, el silencio de una guerra que nunca se detuvo, solo cambió de aires.", "Campo de batalla", 3.0, "Memoria. Mientras esté activo, cada jugador tendrá 2 casillas para guerreros y 3 para pactos. Pactos y Guerreros que sobren son destruidos.", "NO", "NO", "NO", "NO"], [104.0, "Ciudad Viviente, Irú-Mo", "Cuando las primeras civilizaciones llegaron, el ya estaba allí. A cambio de sacrificios seguía las ordenes del shamán.", "Campo de batalla", 2.0, "El dueño puede botar 2 cartas de su mazo de Guerra para sumar 1 a una tirada hasta 3 veces por turno.", "NO", "NO", "NO", "NO"], [105.0, "Helicóptero en cápsula", "Lo puedes llevar en tu bolsillo y aún así te dará una ventaja sin precedentes en el campo de batalla, un milagro de la ciencia.", "Complemento", "NO", "Otorga Grande.", "Lanza dos Dados. Quédate con el mayor para el ataque.", "Lanza dos dados. Quédate con el mayor para la defensa.", 0.0, 2.0], [106.0, "El eterno Manto Oscuro", "El poder de los monstruos y los muertos converge en un punto, eclipsando la luz para siempre.", "Campo de batalla", 2.0, "En la fase de ataque, el oponente dice un número. Lanza un dado. Si el Dado cae en el número mencionado, puedes sumar la cantidad de cartas que haya en tu descarte a un bonificador.", "NO", "NO", "NO", "NO"], [107.0, "Mercenario pirata", "Su único móvil es el dinero, por lo demás, ama toda vida... y el whisky.", "Guerrero", "NO", "Puede cambiar de posición para sumar o restar 1 a cualquier Dado.", "NO", "NO", 1.0, 0.0], [108.0, "Ruinas Celestiales de Shamaim", "Un mundo alguna vez habitado por ángeles, hoy en día derrumbado en su brillo cristalino y surreal geometría, empapado en el abandono del Señor.", "Campo de batalla", 5.0, "Memoria. Cada vez que un Guerrero del dueño se destruya, suma un contador. Una vez por turno, puedes sumar o restar a un Dado la cantidad que quieras del contador.", "NO", "NO", "NO", "NO"], [109.0, "Golpe Crítico", "Un beberaje peculiar, está hecho de pixeles, ¿cuál es la explicación química de esto?", "Complemento", "NO", "Si cualquier Tirada del Guerrero es mayor que 10, le suma 5.", "NO", "NO", 0.0, 0.0], [110.0, "Espejos del desierto", "El ejercito mudo. Utilizan al abrasador sol del desierto como su batería y arma, llenando de espejos toda su parafernalia. Conquistaron un continente completo.", "Guerrero", "NO", "NO", "Si la Tirada es igual a la del defensor, suma 2 de forma permanente al bonificador de ATK.", "Si la Tirada es igual a la del atacante, suma 2 de forma permanente al bonificador de DEF.", 1.0, 2.0], [111.0, "El poder de Mimo-Narca", "Rey de un país mudo y monocromático. Más conocido por su celebre frase que dice", "Pacto", 4.0, "Trámite. En tu siguiente ataque, el resultado del primer Dado reemplazará a todos los demás.", "NO", "NO", "NO", "NO"], [112.0, "Vela negra", "A cada una se le atribuye una maldición. Sacrificios, rezos, dolores; su llama está bien alimentada...", "Pacto", 2.0, "Inmunidad. Autodestrucción. Tu próximo turno tienes una Acción extra.", "NO", "NO", "NO", "NO"], [113.0, "Antiaéreo", "Enorme armatoste, enorme... No, en serio, ¿cómo piensan cargarlo?", "Guerrero", "NO", "Grande. Gladiador.", "NO", "NO", 6.0, "NO"], [114.0, "Trébol de 7 hojas", "Se cree que existe uno en el universo y dio fortuna eterna a la familia que lo encontro, excepto quizás a uno...", "Complemento", "NO", "Suma la cantidad que desees entre 1 y 7 a una tirada del portador. Luego, destruye esta carta.", "NO", "NO", "NO", "NO"], [115.0, "Aráqnides Mater", "Oh no, oh no, ¡son muchas patas! ¡DEMASIADAS!", "Guerrero", "NO", "Unicidad. Puede llevar 4 complementos.", "NO", "NO", -4.0, -4.0], [116.0, "Módulo de TerraForm", "La nueva tecnología compacta, la probaron en Marte pero... las cucarachas...", "Pacto", 2.0, "Autodestrucción. Desactiva un Campo de Batalla cualquiera por el turno.", "NO", "NO", "NO", "NO"], [117.0, "El Cantar del Sol Negro", "Uno de los 12 tomos prohibidos por los Ghaelik, un libro impuro desde su creación. Sus páginas susurran oscuros conjuros, ¿te atreves a leerlo?", "Pacto", 1.0, "Puedes buscar un pacto cualquiera y ponerlo en juego en su lugar. No tienes más acciones por el resto del turno.", "NO", "NO", "NO", "NO"], [118.0, "Cañones Gemelos", "Unas potentes armas de tres disparos devastadores. Una Maravilla de la ingeniería Vanator, aunque solo a corta distancia.", "Complemento", "NO", "NO", "Si obtienes un 3 en el dado, vuelve a atacar con la misma tirada.", "Si obtienes un 3, destruye al Guerrero atacante.", 1.0, 1.0], [119.0, "Aduana Imperial", "El ingreso a los sistemas estelares es monitoreado por la aduana del Imperio Galáctico. Imagina el costo de los envíos...", "Campo de batalla", 1.0, "Cada vez que un jugador busque una carta en su mazo, el rival debe ser quien escoja la carta siguiendo las reglas de la habilidad de búsqueda.", "NO", "NO", "NO", "NO"], [120.0, "El Jugador", "Un hombre es capaz de hacer cualquier cosa solo por enfrentarse nuevamente al destino, por sentir que tiene control sobre su vida hasta perderlo todo.", "Pacto", "X", "Paga la sangre que quieras para activarlo y escoge un número del 1 al 6. Lanza un dado: si es tu numero, duplica la sangre pagada. Si no, la pierdes", "NO", "NO", "NO", "NO"], [121.0, "Carcel del Crono-crimen", "Muchos individuos han intentado romper las líneas temporales: para ellos se creo esta carcel en el borde simultáneo de cada universo.", "Campo de batalla", 2.0, "Mientras esté activo, todos los Guerreros pierden su habilidad constante.", "NO", "NO", "NO", "NO"], [122.0, "Cuadrilla Scrap-Hunter", "En su mayoría huerfanos entrenados por la mafia, se dedican a cazar y recolectar genoma de las máquinas vivientes.", "Guerrero", "NO", "NO", "Si destruye a su defensor, roba 2 cartas. Quedate con una y descarta la otra.", "Si sobrevive a la defensa, pierde permanentemente 1 de ATK.", 5.0, 1.0], [123.0, "Tar, sin rostro", "Criatura enorme, sin órganos sensoriales percibibles, solo espinas cubriendo su cuerpo. Se asume dotada de una inteligencia inconmensurable pero un complicado temperamento.", "Guerrero", "NO", "Inmunidad. Unicidad.", "Al atacar, pagando 3 de sangre sitúa todos los bonificadores de todos los guerreros en juego temporalmente a +1.", "Puedes evitar su destrucción descartando una carta de tu mano.", 0.0, 0.0], [124.0, "Dr. Peste", "Sí, un Doctor... en ingeniería química, especializado en armamento biológico. Compitió toda su vida con el Doctor Bacter.", "Guerrero", "NO", "Escudero. Mientras esté en juego, los aliados con Sacrificio en lugar de dar sangre, botan una carta del Mazo de Guerra de su dueño.", "NO", "NO", "X", -1.0], [125.0, "Células del Doctor Bacter", "El escudo de la humanidad, quien mantuvo los malvados planes del Dr. Peste a raya, siempre encontrando una cura.", "Pacto", 1.0, "Marca a un Guerrero en juego. Los Guerreros marcados pierden su habilidad. Puede marcar a un máximo de 3 simultáneamente.", "NO", "NO", "NO", "NO"], [126.0, "Brazo mecánico de El General", "El General fue el único capaz de dominarlo. Su tecnología arcáica y el precio a pagar por manejarlo no todos eran capaz de afrontarlo.", "Complemento", "NO", "Unicidad. Solo puede ser portado por Guerreros Ambidiestros. El portador no puede llevar más complementos.", "NO", "NO", 6.0, 5.0], [127.0, "Chaleco explosivo", "Lastimosamente, una estrategia vista en todos los universos, una parte de la vil mueca que adquieren los seres vivos en la guerra.", "Complemento", "NO", "NO", "Si hace daño al Mazo de Guerra oponente, Autodestruye al Guerrero portador y haz 5 de daño extra al mazo.", "Al defender, destruye al atacante y a sí mismo sin importar el resultado de las Tiradas", 0.0, 0.0], [128.0, "Tierinha, Emperadora Oceánica", "De un aspecto terrible, atemorizante, con un gran... bidente. Sí, bidente, borra tus estereotipos de la mente.", "Guerrero", "NO", "Solo puede atacar si porta un complemento.", "NO", "Suma temporalmente al bonificador la cantidad de sangre utilizada en el turno.", 3.0, 0.0], [129.0, "Sangre por sangre", "La venganza es dulce, es justicia; el karma siempre llega.", "Pacto", 0.0, "Trámite. Autodestrucción. Destruye 2 Guerreros bajo tu control y luego intercambia la cantidad de sangre tuya con el rival.", "NO", "NO", "NO", "NO"], [130.0, "Garras de insectoide", "La especie extraterrestre tuvo su triunfo evolutivo gracias a sus garras de diamante. Sin embargo, sus cuerpos se debilitaron por destinar su desarrollo bioquímico a las armas naturales.", "Complemento", "NO", "NO", "NO", "NO", 5.0, -5.0], [131.0, "Rejilla de emancipación", "A la puerta del reino interdimensional se prohibe acceder con algo más que la consciencia a los mortales. Esta barrera se encarga de desintegrar y devolver todo aquello propio del universo material.", "Pacto", 4.0, "Destruye todos los complementos en juego.", "NO", "NO", "NO", "NO"], [132.0, "Américas Unidas", "Formada a raíz del consumo de casi el 90% de las poblaciones más septentrionales, por una imposición de los antiguos Estados Unidos. Buscan el orden... ¿cierto?", "Campo de batalla", 2.0, "Permite al jugador endeudarse hasta 5 de sangre, pero la deuda no se puede extender hasta que sea pagada.", "NO", "NO", "NO", "NO"], [133.0, "Compuesto W", "Un suero genético de alta capacidad mutágena, capaz de transformarte en superhéroe o en súpermuerto.", "Complemento", "NO", "Luego de cada fase de ataque en que participe, atacando o defendiendo, lanza un Dado. Si el resultado es Par, destruye al Guerrero.", "Suma un dado a la Tirada.", "Suma un Dado a la tirada.", 1.0, 1.0], [134.0, "Prismáticos Tácticos", "Indispensable para las batallas, requiere de un miembro que sepa mantener la calma observando el campo de batalla.", "Complemento", "NO", "Otorga Escudero. Cada turno puedes observar la primera carta de tu Mazo de Guerra.", "NO", "NO", 0.0, 2.0], [135.0, "Poción de locura líquida", "Las brujas utilizaban ciertas dosis para que los hombres se volvieran locos por ellas. No, en serio, LOCOS por ellas...", "Complemento", "NO", "Otorga Gladiador. El Guerrero pierde sus bonificadores, el cual será reemplazado por el resultado de un Dado cada vez que ataque.", "NO", "NO", "NO", "NO"], [136.0, "Corona bendita de Javome ", "Toda su familia la ha llevado, y así mismo todos han sido dichosos de una bendición sagrada.", "Campo de batalla", 3.0, "Memoria. Mientras esté activo, escoge un Guerrero bajo tu control. Los demás Guerreros no pueden salir del juego a no ser que salga el Guerrero seleccionado.", "NO", "NO", "NO", "NO"], [137.0, "Corona maldita de Vejoma ", "Creada por sus propias manos al ser expulsado del reino de Kur, en un intento de imitar a su hermano, empapó su corona en locuras y maleficios, esperando poder gobernar el planeta", "Complemento", "NO", "Cualquier jugador puede pagar 1 de sangre para robar este complemento y colocarlo a un Guerrero bajo su control.", "NO", "NO", 4.0, 4.0], [138.0, "El país de los oráculos", "En el centro del país, en la ciudad de Vigerland, una gran esfera decora su centro, visible desde todos lados. Cada mañana, revela quien morirá.", "Campo de batalla", 5.0, "Memoria. Al momento de robar al inicio del turno, el jugador que robe debe robar 2 cartas. De esas dos, escoge cual se queda y la otra se descarta.", "NO", "NO", "NO", "NO"], [139.0, "Maestro ectobiológico", "A pesar de vivir en un asteroide, siendo el último ser de su especie, pudo recrear a toda la población de su planeta con simplemente muestras de su sangre.", "Pacto", "X", "Puedes pagar cualquier cantidad de sangre para activar este pacto. Baraja esa cantidad de cartas desde tu descarte en tu Mazo de Guerra.", "NO", "NO", "NO", "NO"], [140.0, "Collar del destino", "Cada año, de forma aleatoria, un ser vivo se figura dueño de esta joya. La marca de Tar, selecciona a un individuo parte de la especie que será su próximo alimento, su destino queda para siempre sellado.", "Complemento", "NO", "Otorga sacrificio. Si fuera a salir del juego de cualquier forma, retirarlo en su lugar.", "NO", "NO", 0.0, -10.0], [141.0, "Planeta de magma", "No hay agua, no hay plantas, solo lava. El resultado de un mundo carcomido por el rey de las bestias, la Tierra primigenia.", "Campo de batalla", 1.0, "Los Guerreros que ataquen, deben ser destruidos tras declarar el ataque.", "NO", "NO", "NO", "NO"], [142.0, "Círculo de sal", "El campo de batalla no permitirá trucos, los espíritus y malas intenciones no pueden cruzar el campo de fuerza que crea algo tan banal como la sal.", "Campo de batalla", 2.0, "Otorga Inmunidad a todos los Guerreros en juego.", "NO", "NO", "NO", "NO"], [143.0, "Bosque sagrado de Osu-osu", "Bosque donde habita la deidad del amor; dicen que quien se adentra en su espesura pierde la noción del tiempo y muere de viejo, pero con una sensación incomparable de cariño.", "Campo de batalla", 1.0, "Memoria. Si un jugador tiene 2 Guerreros en ataque, genera 2 de sangre al final del turno en lugar de 1.", "NO", "NO", "NO", "NO"], [144.0, "Terapia de partículas Qim", "Cuando el mundo se hizo demasiado pequeño para la vida de los Gervanos, escogieron hacerse pequeños ellos para que todo fuera más grande.", "Campo de batalla", 3.0, "Memoria. Los aliados con Grande pierden esa condición. Los aliados sin Grande adquieren Grande.", "NO", "NO", "NO", "NO"], [145.0, "Profesor Meseeter", "Hombre elegante, consolidó su imperio económico en la revolución industrial. Sin embargo, 200 años después sigue igual... se reservó su mejor invento solo para él.", "Guerrero", "NO", "Permanente. No puede ser destruido de ningún modo.", "Si logra hacer daño al Mazo de Guerra oponente, puedes buscar un complemento en tu Mazo y ponerlo en tu mano.", "Suma a su Bonificador la cantidad de complementos bajo tu control.", 1.0, 0.0], [146.0, "Serpiente artillera", "¿Animales entrenados para la guerra? por supuesto, en un mundo donde la consciencia puede traspasarse al animal que quieras. Me trae recuerdos de unos seres azules...", "Guerrero", "NO", "Gladiador.", "NO", "NO", 2.0, "NO"], [147.0, "Milagros, la Gran Promesa", "En el mundo de la magia, dominar el  arte arcano requiere años de estudio... para ella, solo una tarde de juegos", "Guerrero", "NO", "Inmunidad. Escudero. Una vez por turno, puedes lanzar un Dado. Si el resultado es Par, puedes activar un pacto bajo tu control de forma gratuita. Si es Impar, tu Mazo de Guerra sufre 2 de daño.", "NO", "NO", "NO", 2.0], [148.0, "Fosa de donación", "La cruel ciencia del reciclaje biológico aprovecha los restos del campo de batalla para curar, remendar y mejorar a sus guerreros vivos. Se rompe la barrera entre lo vivo y lo no vivo", "Pacto", 2.0, "Autodestrucción. Cada vez que un Guerrero bajo tu control sea destruido, pon un contador sobre esta carta. Al activarla, transforma el contador en sangre.", "NO", "NO", "NO", "NO"], [149.0, "Honor vivo", "Del mundo abstracto, en el que los conceptos cobran vida, el honor siempre fue un guerrero orgulloso de combatir del lado de los buenos.", "Pacto", 2.0, "Suma al bonificador de ataque de todos los Guerreros bajo tu control la cantidad de Guerreros atacantes en juego.", "NO", "NO", "NO", "NO"], [150.0, "Promoción", "Si hay algo que levanta el espíritu de un Guerrero, es obtener otra medalla para su pecho.", "Pacto", 3.0, "Al activarlo, juega bajo tu control la carta ubicada debajo de tu Mazo de Guerra sin gastar una acción.", "NO", "NO", "NO", "NO"], [151.0, "Florete", "Quien domine su técnica, puede llegar a asestar golpes en lugares que el rival ni imagina, siempre manteniendo la distancia.", "Complemento", "NO", "NO", "NO", "Si la defensa es mayor que el ataque, el atacante se destruye.", 3.0, 1.0], [152.0, "Guantelete de escamas", "Los Gervanos vendían armas biológicas al imperio galáctico. Su creación más vendida fue este guante; un ser escamoso que defiende a su portador permitiendo mayor seguridad en el combate.", "Complemento", "NO", "Otorga ambidiestro.", "NO", "NO", 0.0, 3.0], [153.0, "Taberna", "El lugar donde los aventureros más fuertes, temidos, perdidos y moribundos llegan a convivir, compartiendo unas cervezas", "Campo de batalla", 4.0, "Si todos los Guerreros de un jugador están en defensa, puede barajar una carta por turno del descarte en el mazo.", "NO", "NO", "NO", "NO"], [154.0, "Administrador de tareas", "En el mundo digital de la cápsula ZOMATUS solo el creador, Feller, es capaz de utilizarlo. Con él, se puede dominar el nuevo mundo...", "Campo de batalla", 2.0, "Memoria. Una vez por turno, pagando 1 de sangre, cualquier jugador puede cancelar una (1) acción del otro.", "NO", "NO", "NO", "NO"], [155.0, "Torre Oscura", "La Torre del Maligno, que todo lo ve, buscando el control total. ¿Dónde quedó la privacidad en este mundo?", "Campo de batalla", 2.0, "Memoria. Los jugadores juegan con la mano descubierta.", "NO", "NO", "NO", "NO"]];
 // ===== Portals: lectura de cartas desde el Excel =====
 // Lee un .xlsx (zip + XML) sin librerías externas y convierte la hoja CARTAS en definiciones de carta.
 
@@ -2308,6 +2309,7 @@ const EFFECTS = {
         const v = await g.choose(p, 'make-room', 'Sombra remanente: elige un Guerrero tuyo para destruir.', p.warriors.filter(w => g.canLeave(w)), { cancel: true });
         if (!v || !p.discard.includes(c)) return;
         const pos = await g.choosePosition(p, c, null, !p.ai); if (!pos) return;
+        if (await g.actionCancelled(p, `traer a ${g.nm(c)} desde su descarte`, c, 'play')) return;
         await g.destroy(v, 'para hacer espacio: Sombra remanente');
         if (!(await g.makeRoomWarrior(p, g.slotsOf(c), true))) return;
         p.discard.splice(p.discard.indexOf(c), 1); g.resetInst(c); c.pos = pos; p.warriors.push(c);
@@ -2368,6 +2370,7 @@ const EFFECTS = {
       await g.monsterAfter();
       g.shuffleAfter = new Map();
       for (const w of [a, b]) if (!g.over && p.warriors.includes(w)) await g.destroy(w, 'El Último llamado');
+      await g.enforceLimits(); // quien no puede ser destruido se queda
     }
   },
   'guerra fria': {},
@@ -2396,11 +2399,9 @@ const EFFECTS = {
   'ensayo sobre la ceguera': {},
   'torre del mago': {
     async onDeactivate(g, f) {
-      const p = g.pl(f);
-      while (g.slotsUsed(p) > g.maxWarriors(p) && p.warriors.length) {
-        const v = await g.choose(p, 'make-room', 'Torre del mago se desactivó: tienes más de 3 Guerreros. Elige uno para descartar.', p.warriors.filter(w => g.slotsOf(w) > 0), { always: true });
-        if (!v) break;
-        await g.destroy(v, 'Torre del mago desactivada');
+      for (const p of [g.pl(f), g.opp(g.pl(f))]) while (!g.over && g.slotsUsed(p) > g.maxWarriors(p)) {
+        const v = await g.choose(p, 'make-room', 'Torre del mago se desactivó: tienes más de 3 Guerreros. Elige uno para descartar.', p.warriors.filter(w => g.slotsOf(w) > 0 && !g.undying(w)), { always: true });
+        if (!v || !(await g.destroy(v, 'Torre del mago desactivada'))) break;
       }
     }
   },
@@ -2611,7 +2612,7 @@ EFFECTS['tierinha emperadora oceanica'] = {
   defMod(g) { return g.bloodUsed || 0; }
 };
 // Guerreros propios que Sangre por sangre puede destruir, con «vs» ya elegidos: los que protege la Corona bendita solo caen junto con el bendito
-const sangreOps = (g, p, vs = []) => p.warriors.filter(w => !vs.includes(w) && !g.immune(w) && !w.indestructible && (g.canLeave(w) || vs.includes(p.field.blessed)));
+const sangreOps = (g, p, vs = []) => p.warriors.filter(w => !vs.includes(w) && !g.immune(w) && !w.indestructible && (g.canLeave(w) || (!!p.field && !g.undying(w) && vs.includes(p.field.blessed))));
 EFFECTS['sangre por sangre'] = {
   // Exige 2 Guerreros propios que se puedan destruir
   canActivate(g, p) { const a = sangreOps(g, p); return a.some(w => sangreOps(g, p, [w]).length > 0); },
@@ -2700,6 +2701,93 @@ EFFECTS['corona maldita de vejoma'] = {
       g.log(`👑 ${p.name} paga 1 de sangre, roba ${g.nm(c)} a ${g.nm(de)} y se la coloca a ${g.nm(t)}.`);
       await g.anim('play', t); g.upd();
     }
+  }
+};
+
+// ===== Cartas 138–155 (planilla «cartas portals11», 30-12-2026) =====
+// En engine.js: Oráculos (oracleDraw), Collar (leavePlay), Magma (resolveAttack), Círculo de sal y Terapia Qim (hasKw), Osu-osu (endTurn),
+// Florete (florete) y Administrador de tareas (actionCancelled). Torre Oscura se ve en ui.js. Serpiente y Guantelete solo usan habilidades constantes.
+for (const k of ['el pais de los oraculos', 'collar del destino', 'planeta de magma', 'circulo de sal', 'bosque sagrado de osu osu', 'serpiente artillera',
+  'florete', 'guantelete de escamas', 'administrador de tareas', 'torre oscura']) EFFECTS[k] = {};
+EFFECTS['terapia de particulas qim'] = { async onDeactivate(g) { await g.enforceLimits(); } };
+const conDescarte = (g, p) => p.discard.length > 0 && !g.activeField('el panteonero astral');
+// Maestro ectobiológico (coste X): devuelve X cartas elegidas del descarte al Mazo de Guerra
+EFFECTS['maestro ectobiologico'] = {
+  minX: 1, maxX(g, p) { return p.discard.length; },
+  canActivate(g, p, self) { return conDescarte(g, p) && g.canPay(p, g.pactCost(self) + 1); },
+  async activate(g, p, self, x) {
+    for (let i = 0; i < x && p.discard.length; i++) {
+      const c = await g.choose(p, 'search', `Maestro ectobiológico: elige una carta de tu descarte para barajarla en tu Mazo de Guerra (${i + 1}/${x}).`, p.discard, { always: true });
+      p.discard.splice(p.discard.indexOf(c), 1); g.resetInst(c);
+      await g.shuffleIntoDeck(p, c, true);
+      g.log(`Maestro ectobiológico: ${g.nm(c)} vuelve barajada al Mazo de Guerra de ${p.name}.`);
+    }
+  }
+};
+// Taberna: en su turno, quien tenga a todos sus Guerreros en defensa puede barajar una carta de su descarte
+EFFECTS['taberna'] = {
+  manual: {
+    any: true, label: 'Barajar una carta de tu descarte en tu mazo',
+    can(g, p, f) { return g.isMyTurn(p) && !g.over && g.fieldOn(f) && !f.once.taberna && conDescarte(g, p) && p.warriors.length > 0 && p.warriors.every(w => w.pos === 'def'); },
+    async run(g, p, f) {
+      const c = await g.choose(p, 'search', 'Taberna: elige una carta de tu descarte para barajarla en tu Mazo de Guerra.', p.discard, { always: true, cancel: true });
+      if (!c) return;
+      f.once.taberna = true; p.discard.splice(p.discard.indexOf(c), 1); g.resetInst(c);
+      await g.shuffleIntoDeck(p, c, true);
+      g.log(`🍺 Taberna: ${p.name} baraja ${g.nm(c)} en su Mazo de Guerra.`);
+    }
+  }
+};
+EFFECTS['profesor meseeter'] = {
+  undying: true,
+  defMod(g, w) { return g.pl(w).warriors.reduce((s, x) => s + x.comps.length, 0); },
+  async onDeckDamage(g, a) {
+    const p = g.pl(a), cs = p.deck.filter(c => c.d.type === 'complemento');
+    if (!cs.length || p.deck.length < 2) return;
+    if (!(await g.ask(p, 'search', 'Profesor Meseeter: ¿buscas un Complemento de tu mazo para tu mano?', 'Buscar', 'No buscar'))) return;
+    const ch = g.searchChooser(p);
+    const c = await g.choose(ch, 'search', ch === p ? 'Profesor Meseeter: busca un Complemento de tu mazo para tu mano.' : `Aduana Imperial: escoge qué Complemento de su mazo busca ${p.name}.`, cs, { always: true });
+    if (!c) return;
+    p.deck.splice(p.deck.indexOf(c), 1); g.shuffle(p.deck); p.hand.push(c); g.log(`${p.name} busca ${g.nm(c)}.`); await g.enforceHandLimit(p);
+  }
+};
+// Milagros: una vez por turno, un dado. Par: activa un pacto propio sin pagar sangre ni acción (si cuesta X, X es 0). Impar: 2 de daño a su mazo
+const pactosGratis = (g, p) => p.pacts.filter(x => g.pactActivatable(p, x, false, true));
+EFFECTS['milagros la gran promesa'] = {
+  manual: {
+    label: 'Lanzar el dado (par: activa un Pacto gratis; impar: 2 de daño a tu mazo)',
+    can(g, p, w) { return g.isMyTurn(p) && !g.over && !w.once.milagros && !g.isLocked(w) && pactosGratis(g, p).length > 0; },
+    async run(g, p, w) {
+      w.once.milagros = true;
+      const d = await g.roll(p, 'Milagros (par: Pacto gratis; impar: 2 de daño a su mazo)', { card: w, kind: 'effect' });
+      if (d % 2) { g.log(`Milagros: dado ${d}, impar.`); await g.deckDamage(p, 2, 'Milagros, la Gran Promesa'); return; }
+      g.log(`Milagros: dado ${d}, par.`);
+      const x = await g.choose(p, 'free-pact', 'Milagros: ¿qué Pacto tuyo activas de forma gratuita?', pactosGratis(g, p), { always: true, cancel: true, cancelLabel: 'Ninguno' });
+      if (x) await g.activatePact(p, x, null, true);
+    }
+  }
+};
+EFFECTS['fosa de donacion'] = {
+  countsDead: true,
+  canActivate(g, p, self) { return self.counters > 0; },
+  async activate(g, p, self) { const n = self.counters; self.counters = 0; g.gainBlood(p, n, 'Fosa de donación'); }
+};
+EFFECTS['honor vivo'] = {
+  canActivate(g, p) { return p.warriors.some(w => !g.immune(w)) && g.allWarriors().some(w => w.pos === 'atk'); },
+  async activate(g, p) {
+    const n = g.allWarriors().filter(w => w.pos === 'atk').length;
+    for (const w of p.warriors) if (!g.immune(w)) w.temp.atk += n;
+    g.log(`Honor vivo: hay ${n} Guerrero${n === 1 ? '' : 's'} en ataque; los Guerreros de ${p.name} ganan +${n} ATK este turno.`);
+  }
+};
+// Promoción: juega la carta de abajo del mazo sin gastar acción. Si no se puede jugar, queda en la mano
+EFFECTS['promocion'] = {
+  canActivate(g, p) { return p.deck.length > 1; },
+  async activate(g, p) {
+    const c = p.deck.shift();
+    await g.anim('draw', p, c); p.hand.push(c); g.upd();
+    g.log(`Promoción: la carta de abajo del mazo de ${p.name} es ${g.nm(c)}.`);
+    if (!(await g.playFromHand(p, c, { free: true }))) { g.log(`Promoción: ${g.nm(c)} no se jugó y queda en la mano de ${p.name}.`); await g.enforceHandLimit(p); }
   }
 };
 
@@ -2821,7 +2909,13 @@ class Game {
   fieldOn(f) { return !!f && f.active && !f.offTurn; }
   activeField(key) { for (const p of this.P) if (p.field && p.field.d.key === key && this.fieldOn(p.field)) return p.field; return null; }
   hasKw(inst, k) {
+    // Terapia de partículas Qim: los Grandes dejan de serlo y los demás pasan a serlo
+    if (k === 'grande' && inst.d.type === 'guerrero' && this.activeField('terapia de particulas qim')) return !this.ownKw(inst, k);
+    return this.ownKw(inst, k);
+  }
+  ownKw(inst, k) {
     if (this.constantsOff && k !== 'grande') return false;
+    if (k === 'inmunidad' && inst.d.type === 'guerrero' && this.activeField('circulo de sal')) return true;
     const granted = () => inst.comps.some(c => c.d.grants.includes(k) || (this.fx(c).grants || []).includes(k));
     if (k !== 'grande' && inst.d.type === 'guerrero' && this.jail()) return granted(); // Cárcel del Crono-crimen
     if (inst.marked && k === 'sacrificio') return true;
@@ -2832,8 +2926,10 @@ class Game {
     return granted();
   }
   jail() { return !!this.activeField('carcel del crono crimen'); }
-  // Torre del mago: los aliados con Sacrificio del dueño del campo no ocupan casilla y adquieren Escudero
-  torreFree(w) { const t = this.activeField('torre del mago'); return !!t && w.d.type === 'guerrero' && t.owner === w.owner && this.hasKw(w, 'sacrificio'); }
+  // Torre del mago: los Guerreros con Sacrificio (de ambos jugadores) no ocupan casilla y adquieren Escudero
+  torreFree(w) { return w.d.type === 'guerrero' && !!this.activeField('torre del mago') && this.hasKw(w, 'sacrificio'); }
+  // Profesor Meseeter: no puede ser destruido de ningún modo
+  undying(w) { return !!this.fx(w).undying && !this.constantsOff; }
   immune(inst) { return this.hasKw(inst, 'inmunidad'); }
   isLocked(inst) { return !!inst.lockedBy; }
   slotsOf(w) { if (w.comps.some(c => c.d.key === 'dimension de bolsillo') || this.torreFree(w)) return 0; return this.hasKw(w, 'grande') ? 2 : 1; }
@@ -2843,7 +2939,7 @@ class Game {
   async enforceLimits() {
     for (const p of this.P) {
       while (!this.over && this.slotsUsed(p) > this.maxWarriors(p)) {
-        const v = await this.choose(p, 'make-room', `Solo hay ${this.maxWarriors(p)} casillas de Guerrero. Elige uno para destruir.`, p.warriors.filter(w => this.slotsOf(w) > 0), { always: true });
+        const v = await this.choose(p, 'make-room', `Solo hay ${this.maxWarriors(p)} casillas de Guerrero. Elige uno para destruir.`, p.warriors.filter(w => this.slotsOf(w) > 0 && !this.undying(w)), { always: true });
         if (!v || !(await this.destroy(v, this.activeField('guerra fria') ? 'Guerra fría' : 'sin casillas'))) break;
       }
       while (!this.over && p.pacts.length > this.maxPacts(p)) {
@@ -2859,7 +2955,7 @@ class Game {
     if (w.d.key === 'araqnides mater' && !this.mute(w)) return 4;
     return this.hasKw(w, 'ambidiestro') ? 2 : 1;
   }
-  canEquip(w, c) { return w.comps.length < this.compLimit(w) && (c.d.key !== BRAZO || (!w.comps.length && this.hasKw(w, 'ambidiestro'))); }
+  canEquip(w, c) { return w.comps.length < (c.d.grants.includes('ambidiestro') && !this.hasComp(w, BRAZO) ? Math.max(2, this.compLimit(w)) : this.compLimit(w)) && (c.d.key !== BRAZO || (!w.comps.length && this.hasKw(w, 'ambidiestro'))); }
   // Tierinha: solo puede atacar si porta un complemento
   mayAttack(w) { return !this.fx(w).needsComp || this.constantsOff || w.comps.length > 0; }
   // Corona bendita de Javome: mientras el Guerrero elegido siga en juego, los demás del dueño no pueden salir
@@ -2867,7 +2963,7 @@ class Game {
     const o = this.P[inst.owner], f = o && o.field;
     return f && f.blessed && f.d.key === 'corona bendita de javome' && this.fieldOn(f) && o.warriors.includes(inst) && inst !== f.blessed && o.warriors.includes(f.blessed) ? f : null;
   }
-  canLeave(inst) { return !this.blessedBy(inst); }
+  canLeave(inst) { return !this.blessedBy(inst) && !this.undying(inst); } // si su dueño puede destruirlo
   // Orden para efectos que sacan a todos a la vez: primero el elegido por la Corona, porque si sale él los demás también pueden
   leaveOrder(ws) { const b = this.P.map(p => p.field && p.field.blessed).filter(Boolean); return ws.slice().sort((x, y) => b.includes(y) - b.includes(x)); }
   // Américas Unidas: sin deuda pendiente, su dueño puede gastar hasta 5 de sangre que no tiene
@@ -2948,7 +3044,10 @@ class Game {
     const owner = this.P[inst.owner];
     const OWN = /^(para hacer espacio|reemplazado|Autodestrucción|Torre del mago|Guerra fría|sin casillas|El Último llamado|Sangre por sangre)/; // lo destruye su propio dueño
     if (this.blessedBy(inst) && !/^(Torre del mago|Guerra fría|sin casillas|El Último llamado)/.test(cause)) { this.log(`👑 Corona bendita de Javome: ${this.nm(inst)} no puede salir del juego mientras siga ${this.nm(owner.field.blessed)}.`); return false; }
+    if (dest === 'discard' && this.undying(inst)) { this.log(`${this.nm(inst)} no puede ser destruido de ningún modo.`); return false; }
     if (dest === 'discard' && inst.indestructible) { this.log(`${this.nm(inst)} es indestructible.`); return false; }
+    // Collar del destino: si él mismo fuera a salir del juego, vuelve a la mano de su dueño (con su portador, ver abajo)
+    if (dest !== 'hand' && inst.d.key === 'collar del destino') { dest = 'hand'; cause = cause ? cause + '; Collar del destino' : 'Collar del destino'; }
     // Réplica: si fuera a ser destruido, su dueño puede pagar 1 de sangre para impedirlo (no aplica si lo destruye su propio dueño a propósito)
     if (dest === 'discard' && this.canPay(owner, 1) && this.hasKw(inst, 'replica') && !OWN.test(cause)
       && (owner.warriors.includes(inst) || owner.pacts.includes(inst) || this.allWarriors().some(w => w.comps.includes(inst)))) { // también complementos (p. ej. Cruz de Virmel)
@@ -2980,10 +3079,13 @@ class Game {
     if (zone === owner.pacts) for (const w of this.allWarriors()) if (w.cells === inst) w.cells = null;
     const verb = { discard: 'es destruido', hand: 'vuelve a la mano', deck: 'se baraja en el mazo' }[dest];
     this.log(`${this.nm(inst)} ${verb}${cause ? ' (' + cause + ')' : ''}.`);
+    const sacrificio = this.hasKw(inst, 'sacrificio'); // antes de soltar los complementos: el Collar del destino lo otorga
     // complementos del guerrero
+    let collarOf = null;
     for (const c of [...inst.comps]) {
       if (c.home != null) { c.owner = c.home; c.home = null; }
       if (c.stolenFrom != null) { this.P[c.stolenFrom].hand.push(c); this.resetInst(c); c.owner = c.stolenFrom; c.stolenFrom = null; this.log(`${this.nm(c)} vuelve a la mano de su dueño.`); }
+      else if (c.d.key === 'collar del destino') { this.resetInst(c); this.P[c.owner].hand.push(c); collarOf = this.P[c.owner]; this.log(`📿 ${this.nm(c)} vuelve a la mano de ${collarOf.name}.`); }
       else if (!c.token) { this.resetInst(c); this.P[c.owner].discard.push(c); }
     }
     inst.comps = [];
@@ -2992,7 +3094,6 @@ class Game {
     if (inst.lockedBy) { inst.lockedBy.lockTarget = null; inst.lockedBy.jaulaFree = true; }
     for (const x of this.inPlay(x => x.lockedBy === inst)) x.lockedBy = null;
     const ladron = inst.counters;
-    const sacrificio = this.hasKw(inst, 'sacrificio');
     const onDestroyed = dest === 'discard' ? this.fx(inst).onDestroyed : null;
     const stolen = inst.stolenFrom;
     const under = inst.under || []; inst.under = null;
@@ -3020,8 +3121,11 @@ class Game {
     if (dest === 'discard' && zone === owner.warriors && owner.field && owner.field.d.key === 'ruinas celestiales de shamaim' && this.fieldOn(owner.field)) {
       owner.field.counters = (owner.field.counters || 0) + 1; this.log(`Ruinas Celestiales de Shamaim suma un contador (${owner.field.counters}).`);
     }
+    // Fosa de donación: un contador por cada Guerrero destruido bajo el control de su dueño
+    if (dest === 'discard' && zone === owner.warriors) for (const x of owner.pacts) if (this.fx(x).countsDead) { x.counters = (x.counters || 0) + 1; this.log(`${this.nm(x)} suma un contador (${x.counters}).`); }
     if (onDestroyed) await onDestroyed(this, inst, ladron);
     if (dest === 'hand') await this.enforceHandLimit(owner);
+    if (collarOf && !(dest === 'hand' && collarOf === owner)) await this.enforceHandLimit(collarOf);
     this.upd();
     return true;
   }
@@ -3066,9 +3170,23 @@ class Game {
     if (this.activeField('plaga de svaba')) { this.log(`Plaga de Svaba: ${p.name} bota una carta de su Mazo de Guerra por realizar una acción.`); await this.deckDamage(p, 1, 'Plaga de Svaba'); }
   }
 
-  // Lista de jugadas posibles para una carta de la mano
-  handPlayable(p, c) {
-    if (!this.canAct(p)) return false;
+  // Administrador de tareas: una vez por turno, el rival puede pagar 1 de sangre para cancelar una acción.
+  // Quien la hacía pierde la acción (y lo que ya pagó), pero conserva la carta.
+  async actionCancelled(p, what, c, kind) {
+    const f = this.activeField('administrador de tareas'), o = this.opp(p);
+    if (!f || f.once.admin || !this.canPay(o, 1)) return false;
+    if (!(await this.ask(o, 'cancel-action', `Administrador de tareas: ${p.name} va a ${what}. ¿Pagas 1 de sangre para cancelar esa acción? Tienes ${o.blood}.`, 'Pagar 1 y cancelarla', 'Dejar que la haga', { c, kind }))) return false;
+    f.once.admin = true;
+    await this.payBlood(o, 1);
+    this.log(`🖥 Administrador de tareas: ${o.name} paga 1 de sangre y cancela la acción de ${p.name} (${what}).`);
+    await this.spendAction(p);
+    this.upd();
+    return true;
+  }
+
+  // Lista de jugadas posibles para una carta de la mano. free: la juega un efecto, sin gastar acción
+  handPlayable(p, c, free = false) {
+    if (free ? this.over : !this.canAct(p)) return false;
     if (this.uniqueBlocked(c.d)) return false;
     if (c.d.type === 'guerrero') return this.canEnter(c);
     if (c.d.type === 'pacto') return !this.activeField('terra sancta');
@@ -3078,23 +3196,27 @@ class Game {
   compTargets(p, c) { return p.warriors.filter(w => this.canEquip(w, c)); }
 
   async playFromHand(p, c, opts = {}) {
-    if (!this.handPlayable(p, c)) return false;
-    if (opts.replace && !this.canLeave(opts.replace)) { this.log(`👑 Corona bendita de Javome: ${this.nm(opts.replace)} no puede salir del juego.`); return false; }
+    if (!this.handPlayable(p, c, opts.free)) return false;
+    if (opts.replace && !this.canLeave(opts.replace)) { this.log(`${this.undying(opts.replace) ? '' : '👑 Corona bendita de Javome: '}${this.nm(opts.replace)} no puede salir del juego.`); return false; }
+    const spend = async () => { if (!opts.free) await this.spendAction(p); };
+    const cancelled = async what => !opts.free && await this.actionCancelled(p, what, c, 'play');
     const doReplace = async () => { if (opts.replace && (p.warriors.includes(opts.replace) || p.pacts.includes(opts.replace))) await this.destroy(opts.replace, `reemplazado por ${c.d.name}`); };
     if (c.d.type === 'guerrero') {
-      const need = c.d.kw.includes('grande') ? 2 : 1;
+      const need = this.slotsOf(c);
       // Primero la posición (se puede cancelar sin consecuencias); recién después se destruye algo para hacer espacio
       const pos = opts.pos && (opts.pos === 'atk' ? !this.hasKw(c, 'escudero') : !this.hasKw(c, 'gladiador')) ? opts.pos : await this.choosePosition(p, c, null, !p.ai);
       if (!pos) return false;
+      if (await cancelled(`jugar ${this.nm(c)}`)) return true;
       await doReplace();
       if (!(await this.makeRoomWarrior(p, need, true))) return false;
       p.hand.splice(p.hand.indexOf(c), 1);
       c.pos = pos; p.warriors.push(c);
-      await this.spendAction(p);
+      await spend();
       this.log(`${p.name} juega el Guerrero ${this.nm(c)} en ${pos === 'atk' ? 'ataque' : 'defensa'}.`);
       await this.anim('play', c);
       if (this.fx(c).onEnter) await this.fx(c).onEnter(this, c);
     } else if (c.d.type === 'pacto') {
+      if (await cancelled(`jugar ${this.nm(c)}`)) return true;
       await doReplace();
       if (p.pacts.length >= this.maxPacts(p)) {
         const v = await this.choose(p, 'make-room', 'No hay casillas de Pacto libres. Elige un Pacto tuyo para destruir.', p.pacts, { cancel: true });
@@ -3103,14 +3225,16 @@ class Game {
       }
       p.hand.splice(p.hand.indexOf(c), 1);
       c.tapped = false; p.pacts.push(c);
-      await this.spendAction(p);
+      await spend();
       this.log(`${p.name} juega el Pacto ${this.nm(c)}.`);
       await this.anim('play', c);
     } else if (c.d.type === 'complemento') {
       const t = opts.target && this.compTargets(p, c).includes(opts.target) ? opts.target : await this.choose(p, 'comp-target', `¿A qué Guerrero equipas ${this.nm(c)}?`, this.compTargets(p, c), { cancel: true, ctx: { c } });
       if (!t) return false;
+      if (await cancelled(`equipar ${this.nm(c)} a ${this.nm(t)}`)) return true;
       await doReplace();
-      if (c.d.grants.includes('grande') && !this.hasKw(t, 'grande') && this.slotsOf(t) > 0 && this.slotsUsed(p) + 1 > this.maxWarriors(p)) {
+      const s0 = this.slotsOf(t); t.comps.push(c); const extra = this.slotsOf(t) - s0; t.comps.pop();
+      if (extra > 0 && this.slotsUsed(p) + extra > this.maxWarriors(p)) {
         const others = p.warriors.filter(w => w !== t && this.slotsOf(w) > 0 && this.canLeave(w));
         const v = await this.choose(p, 'make-room', `${c.d.name} hace Grande al portador y no hay espacio. Elige un Guerrero para destruir.`, others, { cancel: true });
         if (!v) return false;
@@ -3118,7 +3242,7 @@ class Game {
       }
       p.hand.splice(p.hand.indexOf(c), 1);
       t.comps.push(c);
-      await this.spendAction(p);
+      await spend();
       this.log(`${p.name} equipa ${this.nm(c)} a ${this.nm(t)}.`);
       await this.anim('play', t);
     }
@@ -3136,6 +3260,7 @@ class Game {
   }
   async changePos(p, w) {
     if (!this.canChangePos(p, w)) return false;
+    if (await this.actionCancelled(p, `cambiar ${this.nm(w)} a ${w.pos === 'atk' ? 'defensa' : 'ataque'}`, w, 'pos')) return true;
     w.pos = w.pos === 'atk' ? 'def' : 'atk';
     await this.spendAction(p);
     this.log(`${p.name} cambia ${this.nm(w)} a ${w.pos === 'atk' ? 'ataque' : 'defensa'}.`);
@@ -3144,7 +3269,8 @@ class Game {
   }
 
   // ---------- pactos ----------
-  pactActivatable(p, pact, inCombat = false) {
+  // free: la activa Milagros, sin sangre ni acción
+  pactActivatable(p, pact, inCombat = false, free = false) {
     if (this.over || pact.owner !== p.idx || pact.tapped || this.isLocked(pact)) return false;
     if (pact.noActivateUntil >= this.turnNo) return false;
     if (pact.lockTarget) return false; // Jaula Láser con objetivo
@@ -3154,23 +3280,27 @@ class Game {
     if (fx.reactionOnly && !inCombat) return false;
     if (fx.attackPact && !inCombat && !this.canAttackNow(p)) return false;
     if (fx.canActivate && !fx.canActivate(this, p, pact)) return false;
+    if (free) return !!fx.activate && !fx.minX;
     if (this.isMyTurn(p) && !inCombat && !this.canAct(p) && !(this.hasKw(pact, 'tramite') && !this.over && this.isMyTurn(p) && !p.noMoreActions)) return false;
     return this.canPay(p, this.pactCost(pact));
   }
-  async activatePact(p, pact, runner) {
+  async activatePact(p, pact, runner, free = false) {
     const fx = this.fx(pact);
-    let cost = this.pactCost(pact);
+    let cost = free ? 0 : this.pactCost(pact);
     let x = 0;
-    if (pact.d.cost === 'X') {
-      const max = Math.max(0, this.budget(p) - cost), own = Math.max(0, p.blood - cost);
-      const opts = []; for (let i = 0; i <= max; i++) opts.push({ label: `${i} de sangre`, value: i + 1 });
+    if (pact.d.cost === 'X' && !free) {
+      const min = fx.minX || 0, max = Math.min(Math.max(0, this.budget(p) - cost), fx.maxX ? fx.maxX(this, p) : Infinity), own = Math.max(0, p.blood - cost - min);
+      const opts = []; for (let i = min; i <= max; i++) opts.push({ label: `${i} de sangre`, value: i + 1 });
       const r = await this.io.choose(p.idx, { kind: 'amount', prompt: `¿Cuánta sangre usas para ${pact.d.name}?`, options: opts, cancel: true, game: this, ctx: { max, own } });
       if (!r) return false;
       x = r - 1; cost += x;
     }
     const inMyTurn = this.isMyTurn(p) && !runner;
     await this.payBlood(p, cost);
-    if (inMyTurn && !this.hasKw(pact, 'tramite')) await this.spendAction(p);
+    if (inMyTurn && !free && !this.hasKw(pact, 'tramite')) {
+      if (await this.actionCancelled(p, `activar ${this.nm(pact)}`, pact, 'pact')) return true;
+      await this.spendAction(p);
+    }
     await this.anim('pact', pact);
     pact.tapped = true;
     this.upd();
@@ -3289,8 +3419,7 @@ class Game {
       if (fx.manual && (x.owner === p.idx || fx.manual.any) && fx.manual.can(this, p, x)) r.push({ inst: x, label: fx.manual.label, run: () => fx.manual.run(this, p, x) });
     }
     for (const c of p.discard) { const fd = this.fx(c).fromDiscard; if (fd && fd.can(this, p, c)) r.push({ inst: c, label: fd.label, run: () => fd.run(this, p, c) }); }
-    if (p.field && this.fx(p.field).manual && this.fx(p.field).manual.can(this, p, p.field))
-      r.push({ inst: p.field, label: this.fx(p.field).manual.label, run: () => this.fx(p.field).manual.run(this, p, p.field) });
+    for (const f of [p.field, this.opp(p).field]) { const m = f && this.fx(f).manual; if (m && (f === p.field || m.any) && m.can(this, p, f)) r.push({ inst: f, label: m.label, run: () => m.run(this, p, f) }); }
     return r;
   }
 
@@ -3441,7 +3570,9 @@ class Game {
     if (!this.mayAttack(a)) { this.log(`${this.nm(a)} no porta ningún complemento y no puede atacar.`); return; }
     await this.withFought(async () => {
       this.markFought(a);
+      const magma = this.activeField('planeta de magma');
       try { await this.runAttack(a, opts); } finally { a.potion = null; }
+      if (magma && !this.over && this.allWarriors().includes(a)) await this.destroy(a, 'Planeta de magma');
     });
   }
   // Buque espacial y Compuesto W: cada uno suma un dado a la tirada
@@ -3719,6 +3850,12 @@ class Game {
     return r;
   }
 
+  // Florete: si la defensa del portador supera al ataque, el atacante es destruido
+  async florete(a, ctx, flo) {
+    if (!flo || ctx.def.total <= ctx.atk.total || !this.allWarriors().includes(a)) return;
+    this.log(`🤺 Florete: la defensa supera al ataque y ${this.nm(a)} es destruido.`);
+    await this.destroy(a, 'Florete');
+  }
   async resolveClash(a, victim, ctx, blocker) {
     const p = this.P[a.owner], o = this.P[victim.owner];
     const guad = this.hasComp(a, 'guadana de la muerte');
@@ -3726,7 +3863,7 @@ class Game {
       this.log(`${this.nm(victim)}: dado de defensa ${ctx.def.dice[0]}, no puede defender. El daño llega al mazo.`);
       await this.deckDamage(o, ctx.atk.total, a.d.name, a); await this.afterDeckDamage(a, ctx); return;
     }
-    const vest = this.hasComp(victim, 'chaleco explosivo');
+    const vest = this.hasComp(victim, 'chaleco explosivo'), flo = this.hasComp(victim, 'florete');
     if (!vest && this.fx(victim).defFails && !this.constantsOff && this.fx(victim).defFails(this, victim, ctx)) {
       this.log(`Tirada de defensa ${ctx.def.total} < 5: ${this.nm(victim)} se retira y el daño llega al mazo.`);
       await this.leavePlay(victim, 'hand', 'Jóvenes pandilleros');
@@ -3751,6 +3888,7 @@ class Game {
     }
     else this.log(ctx.atk.total === ctx.def.total ? 'Empate: no ocurre nada.' : 'La defensa resiste.');
     if (this.over) return;
+    await this.florete(a, ctx, flo);
     if (died && !vest && this.fx(a).onKill) await this.fx(a).onKill(this, a, victim);
     if (this.hasComp(a, 'gancho a vapor')) { this.log('Gancho a vapor: el daño llega igual al mazo.'); await this.deckDamage(o, ctx.atk.total, 'Gancho a vapor', a); await this.afterDeckDamage(a, ctx); }
     if (!died && o.warriors.includes(victim)) {
@@ -3784,7 +3922,7 @@ class Game {
     this.log(`━━━ Turno ${this.turnNo}: ${p.name} ━━━`);
     await this.anim('turn', p);
     await this.enforceLimits();
-    if (!this.firstTurn(p)) await this.draw(p, 1);
+    if (!this.firstTurn(p)) await (this.activeField('el pais de los oraculos') ? this.oracleDraw(p) : this.draw(p, 1));
     else this.log(`Primer turno de ${p.name}: no roba.`);
     for (const w of [...p.warriors]) {
       if (this.fx(w).onStartTurn) await this.fx(w).onStartTurn(this, w);
@@ -3792,6 +3930,17 @@ class Game {
     }
     if (p.field && this.fieldOn(p.field) && this.fx(p.field).onStartTurn) await this.fx(p.field).onStartTurn(this, p.field);
     this.upd();
+  }
+  // El país de los oráculos: roba 2, se queda con una y descarta la otra
+  async oracleDraw(p) {
+    const two = [];
+    for (let i = 0; i < 2 && p.deck.length; i++) { const c = p.deck.pop(); two.push(c); this.checkDeck(p, { kind: 'draw', card: c }); }
+    if (!two.length) return;
+    const c = await this.choose(p, 'oracle', 'El país de los oráculos: robaste estas 2 cartas. ¿Con cuál te quedas? La otra se descarta.', two);
+    await this.anim('draw', p, c);
+    p.hand.push(c); this.log(`${p.name} roba 2 cartas y se queda con una.`);
+    for (const x of two) if (x !== c) { this.resetInst(x); p.discard.push(x); this.log(`El país de los oráculos: ${p.name} descarta ${this.nm(x)}.`); }
+    this.upd(); await this.enforceHandLimit(p);
   }
   // skip: se acabó su tiempo, el turno termina sin fase de ataque
   async endTurn(skip) {
@@ -3803,7 +3952,8 @@ class Game {
     if (mimo) { this.mimoOn = null; if (this.mimoVal != null) p.mimo = false; this.mimoVal = null; }
     if (res === 'cancel') { this.log(`${p.name} vuelve a su turno.`); return false; }
     await this.rajatabla();
-    this.gainBlood(p, 1, 'fin de turno');
+    const osu = this.activeField('bosque sagrado de osu osu') && p.warriors.filter(w => w.pos === 'atk').length >= 2;
+    this.gainBlood(p, osu ? 2 : 1, osu ? 'fin de turno, Bosque sagrado de Osu-osu' : 'fin de turno');
     for (const pl of this.P) if (pl.field && this.fieldOn(pl.field) && this.fx(pl.field).onEndOfTurn) await this.fx(pl.field).onEndOfTurn(this, pl.field);
     // limpiar efectos temporales
     for (const w of this.allWarriors()) { w.temp = { atk: 0, def: 0 }; w.indestructible = false; w.flat = null; if (w.savedPos) { w.pos = w.savedPos; w.savedPos = null; } }
@@ -3872,6 +4022,12 @@ const AI = {
       }
       case 'bless': return opts.slice().sort((a, b) => g.defBonus(b.value) - g.defBonus(a.value))[0].value;
       case 'save-discard': return true;
+      case 'oracle': return byPow(opts)[0].value;
+      case 'free-pact': return opts.slice().sort((a, b) => AI.pactScore(g, me, b.value) - AI.pactScore(g, me, a.value))[0].value;
+      case 'cancel-action': { // Administrador de tareas: guarda la sangre para lo que vale la pena
+        const { c, kind } = req.ctx, cost = typeof c.d.cost === 'number' ? c.d.cost : 0;
+        return kind === 'pact' ? cost >= 2 || c.d.cost === 'X' : kind === 'play' && (c.d.type === 'guerrero' ? AI.power(g, c) >= 5 : c.d.type === 'complemento' ? AI.power(g, c) >= 4 : cost >= 3);
+      }
       case 'tar': { // conviene si baja más de lo que cuesta: defensas rivales menos ataques propios
         const sum = (ws, f) => ws.reduce((s, w) => s + f(w) - 1, 0);
         return sum(g.opp(me).warriors.filter(w => w.pos === 'def'), w => g.defBonus(w)) - sum(me.warriors.filter(w => w.pos === 'atk'), w => g.atkBonus(w)) >= 2;
@@ -3950,7 +4106,7 @@ const AI = {
     const o = g.opp(p), k = pact.d.key;
     const atkers = p.warriors.filter(w => w.pos === 'atk').length;
     switch (k) {
-      case 'silencio': return o.warriors.length >= 2 ? 8 : o.warriors.length ? 3 : -1;
+      case 'silencio': { const n = o.warriors.filter(w => !g.immune(w)).length; return n >= 2 ? 8 : n ? 3 : -1; }
       case 'interceptor de fuerza': return o.pacts.some(x => !g.immune(x)) && p.hand.length >= 3 ? 4 : -1;
       case 'dragon embotellado': return 8;
       case 'sello partoriano': return p.blood >= g.pactCost(pact) + 2 ? 6 : 2;
@@ -3979,6 +4135,10 @@ const AI = {
       case 'celulas del doctor bacter': return o.warriors.some(w => !g.immune(w) && !w.cells && (w.d.kw.length || w.d.gen || w.d.atkText || w.d.defText)) ? 3 : -1;
       case 'sangre por sangre': return o.blood - p.blood >= 9 ? 5 : -1; // cuesta 2 Guerreros propios
       case 'rejilla de emancipacion': { const n = pl => pl.warriors.reduce((s, w) => s + w.comps.length, 0); return n(o) > n(p) ? 2 + 2 * (n(o) - n(p)) : -1; }
+      case 'maestro ectobiologico': return p.deck.length <= 20 && p.blood >= g.pactCost(pact) + 2 ? 3 : -1;
+      case 'fosa de donacion': return pact.counters >= g.pactCost(pact) + 2 ? 5 : -1;
+      case 'honor vivo': { const n = p.warriors.filter(w => w.pos === 'atk' && !g.immune(w)).length; return n ? n * g.allWarriors().filter(w => w.pos === 'atk').length : -1; }
+      case 'promocion': return 4;
       default: return -1;
     }
   },
@@ -3991,8 +4151,8 @@ const AI = {
       if (!g.handPlayable(p, c)) continue;
       let s = -1;
       if (c.d.type === 'guerrero') {
-        if (free >= (c.d.kw.includes('grande') ? 2 : 1)) s = 10 + AI.power(g, c) / 2;
-        else { const weak = Math.min(...p.warriors.map(w => AI.power(g, w))); s = AI.power(g, c) - weak > 2 ? 2 : -1; }
+        if (free >= g.slotsOf(c)) s = 10 + AI.power(g, c) / 2;
+        else { const weak = Math.min(...p.warriors.filter(w => g.slotsOf(w) > 0 && g.canLeave(w)).map(w => AI.power(g, w))); s = AI.power(g, c) - weak > 2 ? 2 : -1; }
       }
       else if (c.d.type === 'complemento') s = c.d.key === 'pocion de locura liquida' && !g.compTargets(p, c).some(w => g.atkBonus(w) < 3) ? -1 : 6 + ((c.d.atk || 0) + (c.d.def || 0)) / 2;
       else if (c.d.type === 'pacto') s = p.pacts.length < g.maxPacts(p) ? 5 + (c.d.cost && c.d.cost !== 'X' ? c.d.cost : 2) / 3 : 0;
@@ -4006,7 +4166,7 @@ const AI = {
       const want = !g.mayAttack(w) ? 'def' : g.atkBonus(w) > g.defBonus(w) + 1 ? 'atk' : g.defBonus(w) > g.atkBonus(w) + 1 ? 'def' : w.pos;
       if (want !== w.pos) m.push({ s: 2, run: () => g.changePos(p, w), what: 'posición ' + w.d.name });
     }
-    for (const ab of g.manualAbilities(p)) m.push({ s: (g.fx(ab.inst).manual || {}).noAI ? -1 : ab.inst.d.key === 'corona maldita de vejoma' ? 9 : ab.inst.d.key === 'vasija de ritual' ? 100 : ab.inst.d.key === 'el corazon vivo de gurrdenm' ? 20 : ab.inst.d.key === 'sombra remanente' ? (p.warriors.some(w => AI.power(g, w) < 3) ? 4 : -1) : 3, run: ab.run, what: ab.label });
+    for (const ab of g.manualAbilities(p)) m.push({ s: (g.fx(ab.inst).manual || {}).noAI ? -1 : ab.inst.d.key === 'corona maldita de vejoma' ? 9 : ab.inst.d.key === 'vasija de ritual' ? 100 : ab.inst.d.key === 'el corazon vivo de gurrdenm' ? 20 : ab.inst.d.key === 'milagros la gran promesa' ? (p.pacts.some(x => g.pactActivatable(p, x, false, true) && AI.pactScore(g, p, x) >= 3) ? 4 : -1) : ab.inst.d.key === 'sombra remanente' ? (p.warriors.some(w => AI.power(g, w) < 3) ? 4 : -1) : 3, run: ab.run, what: ab.label });
     return m;
   },
 
@@ -4373,10 +4533,11 @@ const Comp = {
 // ---- Recompensa en MID ----
 // Por juego:  MID = G·(300 + 25·máx(0, 20 − T)) + (1 − G)·75 + máx(0, 300 − 8·D)·(G ? 1 : ½)
 //   G = 1 si ganaste el juego, 0 si no · T = turnos que jugaste · D = cartas que perdiste del Mazo de Guerra por daño
-// Por batalla (mejor de 3) ganada: +500, y +250 más si fue 2–0.
+// Por batalla (mejor de 3: campaña y multijugador) ganada: +500, y +250 más si fue 2–0. La partida rápida es de un juego y no lleva este bono.
 const REWARD_TEXT = `<b>Por cada juego:</b> MID = G·(300 + 25·máx(0, 20 − T)) + (1 − G)·75 + máx(0, 300 − 8·D)·(½ si perdiste)<br>
 <span class="mutetxt">G = 1 si ganaste el juego · T = turnos que jugaste · D = cartas que perdiste de tu Mazo de Guerra por daño.</span><br>
-<b>Por ganar la batalla</b> (mejor de 3): +500 MID, y +250 más si ganas 2–0.`;
+<b>Por ganar la batalla</b> (mejor de 3, en la campaña y el multijugador): +500 MID, y +250 más si ganas 2–0.<br>
+<b>Partida rápida contra la COM:</b> es de un solo juego, sin el bono de batalla y con la mitad de XP.`;
 function gameReward(won, turns, dmg) {
   const parts = [];
   if (won) { parts.push(['Victoria', 300]); const sp = 25 * Math.max(0, 20 - turns); parts.push([`Rapidez (${turns} turnos)`, sp]); }
@@ -4859,7 +5020,7 @@ const TIPS = [
   'Quien desactiva un Campo de Batalla paga su coste. Si un Campo te perjudica, apagarlo en el momento justo puede salvar a un Guerrero.',
   'Un Campo sin Memoria vuelve a su estado al terminar el turno. Uno con Memoria, si se desactiva, solo vuelve a activarse pagando su coste.',
   'Cada mazo lleva 3 Campos de Batalla y eliges uno antes de cada juego. Mira el mazo del rival y elige el que más lo incomode.',
-  'Las partidas son al mejor de 3 y quien pierde un juego empieza el siguiente. Un mal primer juego no está perdido.',
+  'La campaña y el multijugador son al mejor de 3, y quien pierde un juego empieza el siguiente. Un mal primer juego no está perdido.',
   'Los Complementos se equipan a un Guerrero y le suman bonificadores y habilidades. Si el portador sale del juego, el Complemento se va con él.',
   'No equipes un Complemento a cualquiera: uno que suma ataque rinde más en un Guerrero que ataca, y uno que suma defensa en uno que defiende.',
   'Unicidad: solo puede haber una copia de esa carta en juego. Llevar 3 copias igual sirve para tener repuesto cuando la destruyan.',
@@ -5118,15 +5279,23 @@ function zoneHTML(p) {
     ${MOVIL && eloSeat(p.idx) ? `<div class="belo">${eloTag(eloSeat(p.idx))}</div>` : ''}
   </div>`;
 }
+// Torre Oscura: los jugadores juegan con la mano descubierta
+const handsOpen = () => !SPEC && !!G && !!G.activeField('torre oscura');
+document.addEventListener('click', e => {
+  if (!e.target.closest || !e.target.closest('#foelook') || !G || !handsOpen()) return;
+  if ($('#modal').classList.contains('show')) return toast({ text: 'Primero termina la elección abierta' });
+  const h = G.P[1 - ME].hand;
+  modal(`<h3>🗼 Torre Oscura: la mano de ${esc(MATCH.foeName || 'la computadora')}</h3><div class="pick">${h.map(c => cardHTML(c, { sel: false })).join('')}</div>`, [{ label: 'Cerrar', value: null }]);
+});
 function render() {
   if (!G) return;
   const me = G.P[ME], foe = G.P[1 - ME];
-  $('#foehand').innerHTML = `<span class="mutetxt">${SPEC ? 'Mano de ' + esc(specName(1)) : 'Mano rival'}:</span>` + foe.hand.slice(0, 8).map(() => `<div class="cardback ${backCls(1 - ME)}"></div>`).join('') + (foe.hand.length > 8 ? `<b class="foemore">+${foe.hand.length - 8}</b>` : '') + `<span class="mutetxt">(${foe.hand.length})</span>`;
+  $('#foehand').innerHTML = `<span class="mutetxt">${SPEC ? 'Mano de ' + esc(specName(1)) : 'Mano rival'}:</span>` + foe.hand.slice(0, 8).map(c => handsOpen() ? `<div class="cardback faceup" data-prev="${esc(c.d.key)}" style="background-image:url('${artUrl(c.d)}')"></div>` : `<div class="cardback ${backCls(1 - ME)}"></div>`).join('') + (foe.hand.length > 8 ? `<b class="foemore">+${foe.hand.length - 8}</b>` : '') + `<span class="mutetxt">(${foe.hand.length})</span>` + (handsOpen() && foe.hand.length ? '<button id="foelook" class="secondary" title="Torre Oscura: ver la mano de tu rival">👁 Ver</button>' : '');
   $('#board-foe').innerHTML = zoneHTML(foe);
   $('#board-me').innerHTML = zoneHTML(me);
   renderHand();
   const mine = G.isMyTurn(me) && !G.over;
-  const sc = MATCH && !MATCH.tut ? (MATCH.tour ? 'Torneo · Juego único · ' : `Juego ${MATCH.gameNo}/3 · ${tx('Marcador ', '')}${MATCH.score[0]}–${MATCH.score[1]} · `) : '';
+  const sc = MATCH && !MATCH.tut ? (MATCH.tour ? 'Torneo · Juego único · ' : MATCH.quick ? 'Partida rápida · ' : `Juego ${MATCH.gameNo}/3 · ${tx('Marcador ', '')}${MATCH.score[0]}–${MATCH.score[1]} · `) : '';
   if (SPEC) $('#turninfo').innerHTML = `👁 Observando: ${esc(specName(0))} vs ${esc(specName(1))} · Turno ${G.turnNo}${G.over ? ' · Juego terminado' : ` · Juega <b>${esc(specName(G.current))}</b>`}`;
   else $('#turninfo').innerHTML = G.over ? sc + 'Juego terminado' :
     `${sc}Turno ${G.turnNo} · ${mine ? `<b>Tu turno</b> · Acciones: <b>${G.actions}</b>/2${G.actionCost() ? ' (1 sangre c/u)' : ''}` : `<b>Turno ${MP ? 'de ' + esc(MATCH.foeName) : esc(comDe())}</b>`}`;
@@ -5364,7 +5533,7 @@ async function dropCard(c, slot) {
   }
   const why = G.whyNot(me, 'play', c); if (why) return toast(why);
   if (occ) {
-    if (!G.canLeave(occ)) return toast({ text: `«${occ.d.name}» no puede salir del juego`, card: 'Corona bendita de Javome' });
+    if (!G.canLeave(occ)) return toast({ text: `«${occ.d.name}» no puede salir del juego`, card: G.undying(occ) ? occ.d.name : 'Corona bendita de Javome' });
     const ok = await modal(`<h3>¿Deseas reemplazar a «${esc(occ.d.name)}» por «${esc(c.d.name)}»?</h3><p class="mutetxt">«${esc(occ.d.name)}» será destruido (va a la pila de descartes).</p>`, [{ label: 'Sí, reemplazar', value: 1 }, { label: 'No', value: null, cls: 'secondary' }]);
     if (ok) { if (MP && MP.game) mpSendAct({ k: 'play', u: c.uid, r: occ.uid }); guarded(() => G.playFromHand(me, c, { replace: occ })); }
     return;
@@ -5760,7 +5929,7 @@ function endGameModal(e) {
   const won = e.winner === ME;
   MATCH.score[won ? 0 : 1]++;
   MATCH.starter = 1 - e.winner; // empieza quien perdió
-  const NEED = MATCH.tour ? 1 : 2; // torneos: un solo juego
+  const NEED = MATCH.tour || MATCH.quick ? 1 : 2; // torneos y partidas rápidas: un solo juego
   const done = MATCH.score[0] >= NEED || MATCH.score[1] >= NEED;
   if (MATCH.mp && done) mpMatchOver();
   const head = done ? (MATCH.score[0] >= NEED ? `🏆 ¡Ganaste la partida ${MATCH.score[0]}–${MATCH.score[1]}!` : `💀 ${MATCH.foeName ? esc(MATCH.foeName) : 'La computadora'} gana la partida ${MATCH.score[1]}–${MATCH.score[0]}`)
@@ -5771,10 +5940,10 @@ function endGameModal(e) {
     const st = Comp.load().stats; st.games++; if (won) st.wins++;
     const gr = gameReward(won, G.P[ME].turns || 0, G.P[ME].dmgTaken || 0);
     let rows = gr.parts, total = gr.total;
-    if (done) { st.battles++; const br = battleReward(MATCH.score); if (br.total) st.battleWins++; rows = rows.concat(br.parts); total += br.total; }
+    if (done) { st.battles++; const br = battleReward(MATCH.score); if (MATCH.score[0] >= NEED) st.battleWins++; rows = rows.concat(br.parts); total += br.total; }
     Comp.add(total); MATCH.earned += total;
     rewardHTML = `<table class="rtable">${rows.map(([l, v]) => `<tr><td>${esc(l)}</td><td>+${v} MID</td></tr>`).join('')}<tr class="tot"><td>Total de este juego</td><td>+${total} MID</td></tr></table>
-      <p class="mutetxt">${done ? `Ganaste ${MATCH.earned} MID en esta batalla. ` : ''}Saldo: <b style="color:#ffd36b">${Comp.load().mid} MID</b></p>`;
+      <p class="mutetxt">${done ? `Ganaste ${MATCH.earned} MID en esta ${MATCH.quick ? 'partida' : 'batalla'}. ` : ''}Saldo: <b style="color:#ffd36b">${Comp.load().mid} MID</b></p>`;
   }
   const btns = done && MATCH.mp ? [{ label: 'Volver al modo competitivo', value: 'home' }, { label: 'Ver tablero', value: null, cls: 'secondary' }] : done && MATCH.tour ? [{ label: 'Volver al torneo', value: 'tour' }, { label: 'Ver tablero', value: null, cls: 'secondary' }] : done && MATCH.rival ? [{ label: 'Volver a la campaña', value: 'home' }, { label: 'Revancha', value: 'again', cls: 'secondary' }, { label: 'Ver tablero', value: null, cls: 'secondary' }] : done ? [{ label: 'Revancha', value: 'again' }, { label: MATCH.comp ? 'Volver al modo competitivo' : 'Volver al menú', value: 'home', cls: 'secondary' }, { label: 'Ver tablero', value: null, cls: 'secondary' }]
     : [{ label: `Siguiente juego (${MATCH.gameNo + 1} de 3)`, value: 'next' }, { label: 'Ver tablero', value: null, cls: 'secondary' }];
@@ -5820,13 +5989,13 @@ function shuffled(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 
 function startMatch(deck) {
   const pool = MODE === 'comp' ? AI_DECKS : AI_DECKS.filter(d => d.id !== deck.id);
-  MATCH = { deckP: deck, deckAI: AI.pickDeck(AI.LEVEL, shuffled(pool), deck.id), score: [0, 0], gameNo: 1, starter: null, comp: MODE === 'comp', earned: 0, backAI: randomBackId(Cosmetics.equipped()), diceAI: randomDiceId() };
+  MATCH = { deckP: deck, deckAI: AI.pickDeck(AI.LEVEL, shuffled(pool), deck.id), score: [0, 0], gameNo: 1, starter: null, comp: MODE === 'comp', quick: true, earned: 0, backAI: randomBackId(Cosmetics.equipped()), diceAI: randomDiceId() };
   showFieldSel();
 }
 function showFieldSel() {
   go('fieldsel');
   const r = resolveDeck(MATCH.deckP, DEFS);
-  $('#fs-title').textContent = MATCH.tour ? 'Combate de torneo (juego único): elige tu Campo de Batalla' : `Juego ${MATCH.gameNo} de 3: elige tu Campo de Batalla`;
+  $('#fs-title').textContent = MATCH.tour ? 'Combate de torneo (juego único): elige tu Campo de Batalla' : MATCH.quick ? 'Partida rápida (juego único): elige tu Campo de Batalla' : `Juego ${MATCH.gameNo} de 3: elige tu Campo de Batalla`;
   $('#fs-score').innerHTML = `Tú <b>${MATCH.score[0]}</b> – <b>${MATCH.score[1]}</b> ${MATCH.mp || MATCH.rival ? esc(MATCH.foeName) : 'Computadora'}`;
   if (MATCH.mp) $('#fs-sub').textContent = `Tu mazo: ${MATCH.deckP.name}. Rival: ${MATCH.foeName} (mazo oculto). ${MATCH.starter == null ? 'Quién empieza el juego 1 se decide con una moneda: tú o tu rival eligen cara o sello y el otro la lanza.' : (MATCH.starter === ME ? 'Empiezas tú.' : 'Empieza tu rival.')}`;
   else $('#fs-sub').textContent = `Tu mazo: ${MATCH.deckP.name} (${r.cards.length} cartas). Rival: ${MATCH.foeName ? MATCH.foeName + ' con ' : ''}${MATCH.deckAI.name} (dificultad ${({facil:'fácil',medio:'media',dificil:'difícil'})[MATCH.level || AI.LEVEL]}). ${MATCH.starter == null ? 'Quién empieza se decide con una moneda.' : (MATCH.starter === 0 ? 'Empiezas tú, porque perdiste el juego anterior.' : 'Empieza la computadora, porque perdió el juego anterior.')}`;
@@ -8457,8 +8626,8 @@ class CQGame extends Game {
   canChangePos() { return false; }
   async enforceLimits() { }
   checkDeck() { } // sin Mazo de Guerra que perder: quedarse sin cartas no hace perder
-  handPlayable(p, c) {
-    if (!this.canAct(p) || this.uniqueBlocked(c.d)) return false;
+  handPlayable(p, c, free = false) {
+    if (!(free ? !this.over : this.canAct(p)) || this.uniqueBlocked(c.d)) return false;
     if (c.d.type === 'guerrero') return this.canEnter(c) && this.freeZones(p) >= (c.d.kw.includes('grande') ? 2 : 1);
     if (c.d.type === 'pacto') return this.freeZones(p) >= 1;
     if (c.d.type === 'complemento') return this.compTargets(p, c).length > 0;
@@ -8583,13 +8752,14 @@ class CQGame extends Game {
     this.log(`🔷 ${this.nm(w)} pierde 1 de escudo (le quedan ${w.shield}).`);
     await this.anim('shield', w);
     this.upd();
+    if (w.shield <= 0 && this.undying(w)) return await this.leavePlay(w, 'hand', 'sin escudo');
     if (w.shield <= 0) { this.log(`${this.nm(w)} se queda sin escudo y es destruido.`); return await this.destroy(w, 'sin escudo'); }
     return false;
   }
   async resolveClash(a, victim, ctx, blocker) {
     const p = this.P[a.owner], o = this.P[victim.owner];
     const guad = this.hasComp(a, 'guadana de la muerte');
-    const vest = this.hasComp(victim, 'chaleco explosivo');
+    const vest = this.hasComp(victim, 'chaleco explosivo'), flo = this.hasComp(victim, 'florete');
     if ((this.fx(victim).cantDefend && !this.constantsOff && this.fx(victim).cantDefend(this, victim, ctx)) ||
       (!vest && this.fx(victim).defFails && !this.constantsOff && this.fx(victim).defFails(this, victim, ctx))) {
       this.log(`${this.nm(victim)} no logra defender.`);
@@ -8601,6 +8771,7 @@ class CQGame extends Game {
     let died = false;
     if (vest) died = await this.vestBlast(a, victim);
     else if (guad) { this.log('Guadaña de la muerte: el defensor es destruido.'); died = !(await this.defenderSaved(victim)) && await this.destroy(victim, 'Guadaña'); }
+    else if (A > D && this.undying(victim)) died = await this.loseShield(victim); // Profesor Meseeter: solo pierde escudos
     else if (A > D) {
       let saved = false;
       if (this.fx(victim).saveByComp && !this.constantsOff && victim.comps.length) {
@@ -8612,6 +8783,7 @@ class CQGame extends Game {
     } else if (A < D) died = await this.loseShield(victim);
     else { died = await this.loseShield(victim); await this.loseShield(a); }
     if (this.over) return;
+    await this.florete(a, ctx, flo);
     if (died && !vest && this.fx(a).onKill && p.warriors.includes(a)) await this.fx(a).onKill(this, a, victim);
     if (this.hasComp(a, 'gancho a vapor')) { this.log('Gancho a vapor: el golpe llega igual.'); await this.deckDamage(o, A, 'Gancho a vapor', a); await this.afterDeckDamage(a, ctx); }
     if (!died && o.warriors.includes(victim)) {
@@ -9743,7 +9915,7 @@ function renderProfile() {
 }
 
 // ================= NIVELES, PREMIOS Y ESTADÍSTICAS =================
-// XP solo por victorias contra la computadora en el modo competitivo: de 10 a 20 por partida según el rendimiento. Perder no da XP.
+// XP solo por victorias contra la computadora en el modo competitivo: de 10 a 20 por partida según el rendimiento (de 5 a 9 en la partida rápida, que es de un juego). Perder no da XP.
 // Cada 100 XP se sube un nivel. Todo vive en la partida competitiva: s.lv (nivel y premios) y s.stats (conteos).
 const LV_XP = 100, LV_MID = 1000, LV_LAST = 100, LV_DECADA = { n: 6, holo: true };
 const LV_BIG = {
@@ -9793,6 +9965,12 @@ function lvAddXP(n) {
 // ---------- rendimiento ----------
 // Partida normal: 10 por ganar, 2–0 (+3), rapidez (hasta +3), poco daño (hasta +2) y dificultad (hasta +2)
 function lvPerfXP(p) {
+  if (p.quick) { // partida rápida (un juego): la mitad
+    const r = [['Victoria', 5]], sp = p.t <= 5 ? 2 : p.t <= 9 ? 1 : 0; if (sp) r.push(['Rapidez', sp]);
+    if (p.d <= 12) r.push(['Poco daño', 1]);
+    if (p.level === 'dificil') r.push(['Rival difícil', 1]);
+    return r;
+  }
   const T = p.t / p.n, D = p.d / p.n, r = [['Victoria', 10]];
   if (p.sweep) r.push(['2–0', 3]);
   const sp = T <= 4 ? 3 : T <= 6 ? 2 : T <= 9 ? 1 : 0; if (sp) r.push(['Rapidez', sp]);
@@ -9819,7 +9997,7 @@ function lvAfterGame(done) {
   const won = MATCH.score[0] > MATCH.score[1]; lvCount(mode, won);
   if (mode === 'creativo') return '';
   if (!won) return '<div class="lvres"><small>Las derrotas no dan XP.</small></div>';
-  return lvGainHTML(lvPerfXP({ ...p, sweep: MATCH.score[0] === 2 && !MATCH.score[1], level: MATCH.level || AI.LEVEL }));
+  return lvGainHTML(lvPerfXP({ ...p, quick: MATCH.quick, sweep: MATCH.score[0] === 2 && !MATCH.score[1], level: MATCH.level || AI.LEVEL }));
 }
 // Campaña de Cuadrilla terminada (una sola vez por campaña)
 function lvCuadrilla(s) {
@@ -9977,7 +10155,7 @@ function lvStatsHTML() {
 }
 function lvPrizesHTML() {
   const L = lvState(), lv = lvLevel();
-  return `<div class="lvprem">${lvBadgeHTML()}<p class="mutetxt">Ganar partidas contra la computadora en el modo competitivo da de 10 a 20 XP, según tu rendimiento. Cada nivel entrega ${lvNum(LV_MID)} MID y hay cuatro niveles con premio especial:</p>
+  return `<div class="lvprem">${lvBadgeHTML()}<p class="mutetxt">Ganar partidas contra la computadora en el modo competitivo da de 10 a 20 XP (de 5 a 9 en la partida rápida), según tu rendimiento. Cada nivel entrega ${lvNum(LV_MID)} MID y hay cuatro niveles con premio especial:</p>
     <div class="lvplist">${Object.keys(LV_BIG).map(v => `<div class="lvp${lv >= v ? ' got' : ''}"><span class="lvchip">Nivel ${v}</span>${lvPrizeRow(+v)}<span class="lvok">${lv >= v ? '✔' : '🔒'}</span></div>`).join('')}</div>
     ${L.packs ? `<button id="lv-usepk">🎁 Abrir sobre Década (${L.packs})</button>` : ''}${L.forge ? `<button id="lv-usefg">⚒️ Mejorar cartas (${L.forge})</button>` : ''}</div>`;
 }
@@ -10971,7 +11149,7 @@ function rvStart(id, deck) {
 function rvField(level, fields) { const n = level === 'dificil' ? 1 : level === 'medio' ? 2 : fields.length; return fields.length ? fields[Math.floor(Math.random() * Math.min(n, fields.length))] : null; }
 function rvPickTip() {
   const r = RV_PICK && RV_BY_ID.get(RV_PICK);
-  $('#pd-tip').textContent = r ? `Rival: ${r.name}, ${r.title.replace(/^(El|La|Un|Una) /, m => m.toLowerCase())}. Dificultad ${RV_LVN[r.level].toLowerCase()}. Juega con su propio mazo.` : 'La computadora usará otro mazo: uno de los armados o uno de los que solo juega ella. Cada mazo trae hasta 3 Campos de Batalla; antes de cada juego eliges uno.';
+  $('#pd-tip').textContent = r ? `Rival: ${r.name}, ${r.title.replace(/^(El|La|Un|Una) /, m => m.toLowerCase())}. Dificultad ${RV_LVN[r.level].toLowerCase()}. Juega con su propio mazo.` : 'La computadora usará otro mazo: uno de los armados o uno de los que solo juega ella. Cada mazo trae hasta 3 Campos de Batalla; antes de jugar eliges uno.';
   $('#pickdeck [data-go]').textContent = r ? '← Volver a la campaña' : '← Volver al inicio';
 }
 
@@ -11060,7 +11238,7 @@ function rvEndHTML(won, done) {
 // ================= MULTIJUGADOR (PeerJS, modo competitivo) =================
 // Paso sincronizado: ambos navegadores corren la misma partida con la misma semilla.
 // Solo viajan las decisiones (índice de opción) y las jugadas ({k, u}) de cada jugador.
-const VERSION = '1.19.3';
+const VERSION = '1.20.0';
 const MP_FORFEIT = 3000, MP_PENDING_KEY = 'portals.mp.pending';
 const MP_PREFIX = 'portals-v1-';
 // ---------- salas públicas (Cloud Firestore de Firebase, por REST) ----------
@@ -11336,7 +11514,7 @@ async function mpReplay(g) {
 
 // ---------- inicio: elegir modo de batalla ----------
 function mpChooseBattle() {
-  modal(`<h2>⚔ Jugar batalla</h2><p class="mutetxt">Al mejor de 3 juegos. Elige contra quién juegas.</p>`,
+  modal(`<h2>⚔ Jugar batalla</h2><p class="mutetxt">La campaña y el multijugador son al mejor de 3 juegos. La partida rápida es de un solo juego y da menos MID y XP.</p>`,
     [{ label: '🗺 Campaña de rivales', value: 'camp' }, { label: '🤖 Partida rápida contra la COM', value: 'com' }, { label: '🌐 Multijugador', value: 'mp' }, { label: 'Volver', value: null, cls: 'secondary' }]).then(v => {
       if (v === 'camp') { RV_SEL = null; go('campaign'); }
       if (v === 'com') go('pickdeck');
