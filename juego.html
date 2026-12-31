@@ -7140,6 +7140,7 @@ function renderDev() {
   const s = Comp.load();
   const hist = G ? HIST.map((h, i) => `<div class="snap"><span>${esc(h.label)}</span><button data-rw="${i}">⏪ Volver</button></div>`).reverse().join('') : '';
   box.innerHTML = `<button class="x" id="dv-x">✕</button><b>🛠 Consola de desarrollo</b><div class="mutetxt tip" style="color:#8fbfa8">${tx('Se abre y se cierra con p p p', 'Se abre tocando 3 veces la versión en Opciones')}</div>
+    <div id="dv-top"></div>
     <h4>MID (modo competitivo)</h4>
     <div class="row2">Saldo: <b>${s.mid.toLocaleString('es-CL')}</b></div>
     <div class="row2"><input id="dv-mid" type="number" value="${s.mid}"><button id="dv-set">Fijar</button><button data-add="1500">+1500</button><button data-add="10000">+10000</button></div>
@@ -7175,8 +7176,8 @@ function renderDev() {
     })() : '<div class="mutetxt">Entra a una partida para editar la sangre, robar cartas o retroceder turnos.</div>'}`;
   const refresh = () => { renderDev(); const cur = document.querySelector('.screen:not(.hidden)'); if (cur && cur.id === 'comp') renderComp(); if (cur && cur.id === 'shop' && PK.phase === 'idle') renderShop(); if (cur && cur.id === 'decks') renderDeckScreen(); };
   box.querySelector('#dv-x').onclick = () => { DEV_OPEN = false; renderDev(); };
+  const top = box.querySelector('#dv-top'); rangoDev(top); rvDevSection(top); btDevSection(top); // lo que más se prueba, arriba
   lvDevSection(box);
-  btDevSection(box);
   if (typeof cqDevSection === 'function') cqDevSection(box);
   box.querySelector('#dv-set').onclick = () => { s.mid = Math.max(0, Math.floor(+box.querySelector('#dv-mid').value || 0)); Comp.save(); refresh(); };
   box.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { s.mid += +b.dataset.add; Comp.save(); refresh(); });
@@ -10660,11 +10661,14 @@ function rangoAnim(de, a, elo) {
   });
 }
 // Consola: ver las animaciones sin jugar (no cambia el Elo)
-let RANGO_DEMO = 0;
+let RANGO_DEMO = 1; // rango al que se sube; avanza solo en cada prueba
 function rangoDev(box) {
-  const d = document.createElement('div'); d.innerHTML = `<h4>Rangos (solo la animación)</h4><div class="row2"><button data-rg="n">Entrar en un rango</button><button data-rg="s">Ascender</button></div>`; box.appendChild(d);
+  const d = document.createElement('div');
+  d.innerHTML = `<h4>Subida de rango (simulación)</h4><div class="row2">Subir a <select id="dv-rgto" style="width:auto">${RANKS.slice(1).map(r => `<option value="${r.i}"${r.i === RANGO_DEMO ? ' selected' : ''}>${r.name}</option>`).join('')}</select><button data-rg="s">Simular subida de rango</button></div><div class="row2"><button data-rg="n">Simular el primer rango</button></div><div class="mutetxt" style="color:#8fbfa8">Solo muestra la animación: tu Elo no cambia.</div>`;
+  box.appendChild(d); const sel = d.querySelector('#dv-rgto');
+  sel.onchange = () => { RANGO_DEMO = +sel.value; };
   d.querySelector('[data-rg=n]').onclick = () => rangoAnim(-1, 0, 480);
-  d.querySelector('[data-rg=s]').onclick = () => { const i = RANGO_DEMO++ % (RANKS.length - 1); rangoAnim(i, i + 1, RANKS[i + 1].min + 12); };
+  d.querySelector('[data-rg=s]').onclick = () => { const i = +sel.value; rangoAnim(i - 1, i, RANKS[i].min + 12); RANGO_DEMO = i % (RANKS.length - 1) + 1; sel.value = RANGO_DEMO; };
 }
 {
   const st = document.createElement('style'); st.id = 'rgstyles';
@@ -10932,7 +10936,7 @@ function lvPrizesHTML() {
 function lvDevSection(box) {
   const L = lvState(), d = document.createElement('div');
   d.innerHTML = `<h4>Nivel (modo competitivo)</h4><div class="row2">Nivel <b>${lvLevel()}</b> · ${L.xp} XP</div><div class="row2"><button data-lvx="20">+20 XP</button><button data-lvx="100">+1 nivel</button><button data-lvx="1000">+10 niveles</button><button id="dv-lvp">+1 sobre Década</button><button id="dv-lvf">+1 mejora de Forja</button></div>`;
-  box.appendChild(d); rangoDev(box);
+  box.appendChild(d);
   d.querySelectorAll('[data-lvx]').forEach(b => b.onclick = () => { lvAddXP(+b.dataset.lvx); renderDev(); const c = document.querySelector('.screen:not(.hidden)'); if (c) { if (c.id === 'comp') renderComp(); if (c.id === 'profile') renderProfile(); lvAnnounce(c.id); } });
   d.querySelector('#dv-lvp').onclick = () => { L.packs++; Comp.save(); renderDev(); if (!$('#shop').classList.contains('hidden')) renderShop(); };
   d.querySelector('#dv-lvf').onclick = () => { L.forge++; Comp.save(); renderDev(); if (!$('#profile').classList.contains('hidden')) renderProfile(); };
@@ -11868,16 +11872,25 @@ const comDe = () => { const r = rvNow(); return r ? (r.u === RV_LAST ? 'del ' : 
 function rvState() { const s = Comp.load(); s.camp = s.camp || {}; s.camp.won = s.camp.won || {}; s.camp.lost = s.camp.lost || {}; return s.camp; }
 const rvWonIn = u => RIVALS.filter(r => r.u === u && rvState().won[r.id]).length;
 const rvWonAll = () => RIVALS.filter(r => rvState().won[r.id]).length;
-const rvOpen = u => u === 1 || (u === RV_LAST ? rvWonAll() >= RV_LAST_NEED : rvWonIn(u - 1) >= RV_NEED || rvWonIn(u) > 0);
+const rvEarned = u => u === 1 || (u === RV_LAST ? rvWonAll() >= RV_LAST_NEED : rvWonIn(u - 1) >= RV_NEED || rvWonIn(u) > 0);
+const rvOpen = u => !!DEV.rvNoclip || rvEarned(u); // el noclip de la consola abre todo el mapa, sin tocar el avance guardado
 function rvLockText(u) {
   if (u === RV_LAST) return `Vence a ${RV_LAST_NEED} rivales distintos para llegar hasta aquí. Llevas ${rvWonAll()}.`;
   const f = RV_NEED - rvWonIn(u - 1);
   return rvOpen(u - 1) ? `Vence a ${f} ${f === 1 ? 'rival más' : 'rivales'} de ${rvUni(u - 1).n} para abrir este universo.` : `Este universo se abre después de ${rvUni(u - 1).n}.`;
 }
 
+// Consola: noclip de la campaña. Dura hasta apagarlo o cerrar el juego
+function rvDevSection(box) {
+  const d = document.createElement('div');
+  d.innerHTML = `<h4>Campaña de rivales</h4><div class="row2"><label><input type="checkbox" id="dv-rvnc"${DEV.rvNoclip ? ' checked' : ''}> Noclip: desafiar a cualquier rival del mapa</label></div><div class="mutetxt" style="color:#8fbfa8">Encenderlo no cambia tu avance. Si juegas y ganas, esa victoria sí se guarda.</div>`;
+  box.appendChild(d);
+  d.querySelector('#dv-rvnc').onchange = e => { DEV.rvNoclip = e.target.checked; if (!$('#campaign').classList.contains('hidden')) renderCampaign(); };
+}
+
 // ---------- pantalla ----------
 let RV_SEL = null, RV_PICK = null; // universo elegido en el mapa · rival contra el que se está eligiendo mazo
-function rvNext() { for (let u = 1; u <= RV_LAST; u++) if (rvOpen(u) && !rvWonIn(u)) return u; for (let u = 1; u <= RV_LAST; u++) if (rvOpen(u) && RIVALS.some(r => r.u === u && !rvState().won[r.id])) return u; return 1; }
+function rvNext() { for (let u = 1; u <= RV_LAST; u++) if (rvEarned(u) && !rvWonIn(u)) return u; for (let u = 1; u <= RV_LAST; u++) if (rvEarned(u) && RIVALS.some(r => r.u === u && !rvState().won[r.id])) return u; return 1; }
 function renderCampaign() {
   if (!Comp.load().started) return go('compstart');
   const st = rvState(); if (RV_SEL == null) RV_SEL = rvNext();
@@ -11994,7 +12007,7 @@ function rvEndHTML(won, done) {
   const r = rvNow(); if (!r) return ''; rvHide();
   let extra = '';
   if (done) {
-    const st = rvState(), abiertos = () => [...Array(RV_LAST)].map((_, i) => rvOpen(i + 1)), antes = abiertos();
+    const st = rvState(), abiertos = () => [...Array(RV_LAST)].map((_, i) => rvEarned(i + 1)), antes = abiertos();
     const t = won ? st.won : st.lost, primera = won && !st.won[r.id]; t[r.id] = (t[r.id] || 0) + 1; Comp.save();
     const nuevos = abiertos().map((o, i) => o && !antes[i] ? i + 1 : 0).filter(Boolean);
     if (nuevos.length) { RV_SEL = nuevos[0]; extra = nuevos.map(u => `<p class="rvnew">🗺 ${u === RV_LAST ? 'Apareció un lugar sin nombre en el mapa' : `Se abrió un nuevo universo: <b>${esc(rvUni(u).n)}</b>`}</p>`).join(''); }
@@ -12064,10 +12077,19 @@ setInterval(() => {
 }, 500);
 
 // ---------- consola de desarrollo ----------
+// Abre un botín de prueba al instante, desde cualquier pantalla fuera de una partida
+function btDevOpen() {
+  if (G || CQ.g || MATCH && !$('#fieldsel').classList.contains('hidden')) return toast({ text: 'Termina o sal de la partida para abrir un sobre' });
+  if (!Comp.load().started) return toast({ text: 'Primero elige tu mazo inicial en el modo competitivo' });
+  if (!$('#shop').classList.contains('hidden') && !['idle', 'summary'].includes(PK.phase)) return toast({ text: 'Termina de abrir el sobre que tienes en pantalla' });
+  Snd.init(); MODE = 'comp'; DEV_OPEN = false; renderDev(); // la consola taparía el sobre en el celular
+  PK.phase = 'idle'; $('#phint').textContent = ''; $('#pstage').innerHTML = ''; $('#pstage').style.width = ''; SHOP_TAB = 'packs'; go('shop');
+  btState().loot++; btOpen();
+}
 function btDevSection(box) {
   const d = document.createElement('div');
-  d.innerHTML = `<h4>Botín de batalla y límite de sobres</h4><div class="row2">Botines: <b>${btState().loot}</b> · Compras seguidas: <b>${PACK_LIMIT - Comp.packsLeft()}</b> de ${PACK_LIMIT}</div><div class="row2"><button id="dv-btp">+1 Botín de batalla</button><button id="dv-pkr">Reabrir compra de sobres</button></div>`;
-  box.appendChild(d);
+  d.innerHTML = `<h4>Sobres de campaña (Botín de batalla)</h4><div class="row2"><button id="dv-bto">⚔️ Abrir un Botín ahora</button></div><div class="mutetxt" style="color:#8fbfa8">No gasta los que tengas guardados. Las cartas que salgan quedan en tu colección.</div><div class="row2">Botines: <b>${btState().loot}</b> · Compras seguidas: <b>${PACK_LIMIT - Comp.packsLeft()}</b> de ${PACK_LIMIT}</div><div class="row2"><button id="dv-btp">+1 Botín de batalla</button><button id="dv-pkr">Reabrir compra de sobres</button></div>`;
+  box.appendChild(d); d.querySelector('#dv-bto').onclick = btDevOpen;
   const re = () => { Comp.save(); renderDev(); if (!$('#shop').classList.contains('hidden')) renderShop(); };
   d.querySelector('#dv-btp').onclick = () => { btState().loot++; re(); };
   d.querySelector('#dv-pkr').onclick = () => { Comp.load().pk = null; re(); };
@@ -12091,7 +12113,7 @@ if (typeof document !== 'undefined') {
 // ================= MULTIJUGADOR (PeerJS, modo competitivo) =================
 // Paso sincronizado: ambos navegadores corren la misma partida con la misma semilla.
 // Solo viajan las decisiones (índice de opción) y las jugadas ({k, u}) de cada jugador.
-const VERSION = '1.24.4';
+const VERSION = '1.24.5';
 const MP_FORFEIT = 3000, MP_PENDING_KEY = 'portals.mp.pending';
 const MP_PREFIX = 'portals-v1-';
 // ---------- salas públicas (Cloud Firestore de Firebase, por REST) ----------
